@@ -6,11 +6,18 @@ Every form on the site writes a ready-to-send WhatsApp message. The website stor
 
 ## Look and feel
 
-- **Home hero:** full-screen photo of a plane climbing through sunset clouds, a see-through header that turns solid as you scroll, and a split-flap "Now boarding" board that cycles through destinations.
-- **Boarding-pass quote form:** shaped like a real ticket with a stub, a plane that flies along the dashed route between the airport codes, example codes that rotate in the empty "To" field, and a "Cleared for takeoff" stamp (the brand's slogan).
-- **Destination gallery:** Dubai, London, Toronto, Ha Long Bay, New York, Sydney, the Maldives and the Maasai Mara. Each tile asks for fares on WhatsApp. On phones it becomes a swipeable carousel.
-- **Photo banners** on every service, visa, OCI, package and office page; photo cards for services and visa countries.
-- **Motion:** gentle photo zoom, sections that slide in as you scroll, hover lifts on cards. Everything still works without motion for people who turn it off in their phone settings.
+**Theme: "Peacock and marigold."** Deep peacock teal from the brand's peacock-feather K, marigold from Gujarat's garlands and the Kenyan sunset, and a bandhani pink (Gujarati tie-dye) for the "Cleared for takeoff" stamp. Dark sections carry a subtle bandhani dot pattern.
+
+**Type:** [Anek](https://github.com/EkType/Anek) by Ek Type, an Indian type foundry. Headlines use its wide cut for a bold travel-poster feel; body text uses the normal width. Anek also has Gujarati and Devanagari versions for future Gujarati and Hindi pages. Cinzel is kept only for the Krish Consultancy wordmark.
+
+**Interactive pieces**
+
+- **Home hero:** full-screen photo of a plane climbing through sunset clouds, a see-through header that turns solid on scroll, and a split-flap "Now boarding" board cycling through destinations.
+- **Quote pass with tabs:** Flights, Visa, OCI and Holidays, each writing its own WhatsApp message. Shaped like a boarding pass with a stub; a plane flies the route between the airport codes, example codes rotate in the empty "To" field, the visa tab shows the chosen country's flag, and the stamp lands on load.
+- **Route explorer:** a dotted world map (generated at build time from Natural Earth data) with routes from Nairobi and Anand. Pick a destination to draw its route, fly a plane along it and see a photo card with a one-tap fare request. It cycles on its own until someone interacts.
+- **Departures ticker:** a marigold strip of routes scrolling under the services.
+- **Photography:** banners on every service, visa, OCI, package and office page; photo cards for services, visa countries and packages; a destination gallery on the holidays page.
+- **Motion:** gentle photo zoom, sections that slide in, 3D tilt on cards for mouse users, and swipeable rows on phones. All animation switches off for people who turn it off in their phone settings.
 
 ## What's on the site (27 pages)
 
@@ -57,14 +64,15 @@ The build is plain static files in `dist/`, so it works on any static host for f
 ## Quality checks at handover (2 December 2026)
 
 - axe-core (WCAG 2.1 A/AA and best practices): 0 issues on all 27 HTML pages
-- Lighthouse (mobile): home and Canada visa pages 100 in all four categories; holidays page Performance 95, others 100
+- Lighthouse (mobile): home page 100 in all four categories; Canada visa page Performance 98, others 100
 - 0 broken internal links
 
 ## Built with open-source tools
 
 - [Astro](https://astro.build) (MIT): static site builder
 - [@astrojs/sitemap](https://github.com/withastro/astro) (MIT)
-- [Overpass](https://overpassfont.org) and [Cinzel](https://fonts.google.com/specimen/Cinzel) fonts via Fontsource (SIL Open Font Licence)
+- [Anek Latin](https://github.com/EkType/Anek) and [Cinzel](https://fonts.google.com/specimen/Cinzel) fonts via Fontsource (SIL Open Font Licence)
+- [world-atlas](https://github.com/topojson/world-atlas), [d3-geo](https://github.com/d3/d3-geo) and [topojson-client](https://github.com/topojson/topojson-client) (ISC): build the dotted world map; nothing loads from a map service
 - [flag-icons](https://github.com/lipis/flag-icons) (MIT): country flags in `public/flags/`
 - Plane icon from [Lucide](https://lucide.dev) (ISC). Other icons were drawn for this site.
 

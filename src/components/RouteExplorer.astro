@@ -1,0 +1,139 @@
+---
+// Interactive route map: pick a destination to see the flight path from Nairobi
+// or Anand, a photo, and a one-tap WhatsApp fare request.
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { destinations, hubs, coords } from '../data/destinations';
+import { site } from '../data/site';
+import { project, arc, MAP_W, MAP_H } from '../lib/map';
+import { url } from '../lib/url';
+import { waLink } from '../lib/wa';
+
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const nbo = project(hubs.NBO.lon, hubs.NBO.lat);
+const amd = project(hubs.AMD.lon, hubs.AMD.lat);
+const items = destinations.map((d) => {
+  const a = d.from === 'AMD' ? amd : nbo;
+  const [lon, lat] = coords[d.name];
+  const b = project(lon, lat);
+  return { ...d, id: slug(d.name), a, b, path: arc(a, b) };
+});
+const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] / MAP_H) * 100}%`;
+---
+<section class="routes" aria-labelledby="routes-title" data-routes>
+  <div class="wrap">
+    <div class="routes__head" data-reveal>
+      <h2 id="routes-title">From Nairobi and Anand to the world</h2>
+      <p>Pick a destination to see the route, then ask for today’s fares in one tap.</p>
+    </div>
+
+    <div class="routes__chips" role="group" aria-label="Destinations" data-reveal>
+      {items.map((i, idx) => (
+        <button type="button" class="chip" data-pick={i.id} aria-pressed={idx === 0 ? 'true' : 'false'} aria-controls="routes-cards">{i.name}</button>
+      ))}
+    </div>
+
+    <div class="routes__stage" data-reveal>
+      <div class="routes__map">
+        <img class="routes__land" src={url('world-map.svg')} alt="" width={MAP_W} height={MAP_H} loading="lazy" />
+        <svg class="routes__svg" viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="arc-grad" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#ffb627" />
+              <stop offset="1" stop-color="#ff5c8a" />
+            </linearGradient>
+          </defs>
+          {items.map((i) => <path class="arc-base" d={i.path} />)}
+          {items.map((i, idx) => <path class:list={['arc-live', { 'is-active': idx === 0 }]} id={`arc-${i.id}`} data-arc={i.id} d={i.path} pathLength="1" />)}
+          {items.map((i, idx) => (
+            <g class:list={['dest-dot', { 'is-active': idx === 0 }]} data-dot={i.id}>
+              <circle cx={i.b[0]} cy={i.b[1]} r="10" class="dest-dot__halo" />
+              <circle cx={i.b[0]} cy={i.b[1]} r="4.5" />
+            </g>
+          ))}
+          {[[nbo, 'NAIROBI'], [amd, 'ANAND']].map(([p, label]) => (
+            <g class="hub">
+              <circle class="hub__pulse" cx={(p as number[])[0]} cy={(p as number[])[1]} r="7" />
+              <circle class="hub__dot" cx={(p as number[])[0]} cy={(p as number[])[1]} r="6" />
+              <text x={(p as number[])[0] + 12} y={(p as number[])[1] + (label === 'ANAND' ? -10 : 18)} class="hub__label">{label}</text>
+            </g>
+          ))}
+          {items.map((i, idx) => (
+            <g class:list={['rplane', { 'is-active': idx === 0 }]} data-plane={i.id}>
+              <path d="M11 0 4 -1.8-2.5 -9h-3l3.2 7.3-6.2.2-2.4-3.2h-1.8l1.2 4.7-1.2 4.7h1.8l2.4-3.2 6.2.2-3.2 7.3h3L4 1.8Z" />
+              <animateMotion begin={idx === 0 ? '0.8s' : 'indefinite'} dur="2.6s" fill="freeze" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.4 0 0.2 1">
+                <mpath href={`#arc-${i.id}`} />
+              </animateMotion>
+            </g>
+          ))}
+        </svg>
+        {items.map((i, idx) => (
+          <button type="button" class:list={['map-pin', { 'is-active': idx === 0 }]} style={pct(i.b)} data-pick={i.id} tabindex="-1" aria-hidden="true">
+            <span>{i.name}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="routes__cards" id="routes-cards">
+        {items.map((i, idx) => (
+          <article class="rcard" data-card={i.id} hidden={idx !== 0}>
+            <div class="rcard__img"><Photo name={i.photo} decorative sizes="(min-width: 1000px) 380px, 92vw" /></div>
+            <div class="rcard__body">
+              <p class="rcard__route"><span>{i.from}</span><Icon name="plane" /><span>{i.to}</span></p>
+              <h3>{i.name}</h3>
+              <p class="muted">{i.country}. {i.note}.</p>
+              <div class="btn-row">
+                <a class="btn btn--wa" href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please send me fares to ${i.name} (${i.from} to ${i.to}).`)} rel="noopener"><Icon name="chat" /> Get fares</a>
+                {i.visa && <a class="btn btn--ghost" href={url(i.visa)}>Visa help</a>}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-routes]');
+  if (root) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ids = [...root.querySelectorAll<HTMLButtonElement>('.chip')].map((c) => c.dataset.pick as string);
+    let current = ids[0];
+    let userTouched = false;
+    let visible = false;
+
+    const pick = (id: string) => {
+      if (id === current && !reduce) {
+        // Replay the flight when the same destination is picked again.
+      }
+      current = id;
+      root.querySelectorAll<HTMLElement>('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.pick === id)));
+      root.querySelectorAll<HTMLElement>('.map-pin').forEach((p) => p.classList.toggle('is-active', p.dataset.pick === id));
+      root.querySelectorAll<SVGElement>('[data-arc]').forEach((a) => a.classList.toggle('is-active', a.dataset.arc === id));
+      root.querySelectorAll<SVGElement>('[data-dot]').forEach((d) => d.classList.toggle('is-active', d.dataset.dot === id));
+      root.querySelectorAll<HTMLElement>('[data-card]').forEach((c) => (c.hidden = c.dataset.card !== id));
+      root.querySelectorAll<SVGGElement>('[data-plane]').forEach((g) => {
+        const on = g.dataset.plane === id;
+        g.classList.toggle('is-active', on && !reduce);
+        if (on && !reduce) (g.querySelector('animateMotion') as unknown as { beginElement: () => void })?.beginElement();
+      });
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) =>
+      el.addEventListener('click', () => { userTouched = true; pick(el.dataset.pick as string); }),
+    );
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(root);
+    }
+    if (!reduce) {
+      setInterval(() => {
+        if (userTouched || !visible || document.hidden) return;
+        pick(ids[(ids.indexOf(current) + 1) % ids.length]);
+      }, 5200);
+    } else {
+      root.querySelectorAll<SVGGElement>('[data-plane]').forEach((g) => g.classList.remove('is-active'));
+    }
+  }
+</script>

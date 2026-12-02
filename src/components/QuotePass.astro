@@ -1,98 +1,191 @@
 ---
-// The flight quote form, shaped like a real boarding pass: main section + stub.
-// It writes the trip out as a WhatsApp message. Nothing is sent to or stored on the website.
+// The quote form, shaped like a boarding pass (main section + stub), with a tab
+// for each service. It writes the request as a WhatsApp message; nothing is
+// sent to or stored on the website.
 import Icon from './Icon.astro';
 import { site, offices } from '../data/site';
 import { airports } from '../data/airports';
+import { visas } from '../data/visas';
+import { ociServices } from '../data/oci';
+import { packages } from '../data/packages';
+import { url } from '../lib/url';
+
+interface Props { tab?: 'flight' | 'visa' | 'oci' | 'holiday' }
+const { tab = 'flight' } = Astro.props;
 
 const routing = {
   default: site.whatsappDigits,
   nairobi: offices.find((o) => o.slug === 'nairobi')?.whatsappDigits ?? site.whatsappDigits,
   anand: offices.find((o) => o.slug === 'anand')?.whatsappDigits ?? site.whatsappDigits,
 };
+const tabs = [
+  { id: 'flight', label: 'Flights', icon: 'plane', cta: 'Get my fare on WhatsApp' },
+  { id: 'visa', label: 'Visa', icon: 'passport', cta: 'Get visa help on WhatsApp' },
+  { id: 'oci', label: 'OCI', icon: 'card', cta: 'Get OCI help on WhatsApp' },
+  { id: 'holiday', label: 'Holidays', icon: 'suitcase', cta: 'Get a holiday quote' },
+] as const;
+const flags = Object.fromEntries(visas.map((v) => [v.country, url(`flags/${v.flag}.svg`)]));
+const active = tabs.find((t) => t.id === tab) ?? tabs[0];
 ---
-<form class="pass" data-quote-pass data-routing={JSON.stringify(routing)} novalidate aria-labelledby="pass-title">
+<form class="pass" data-quote-pass data-routing={JSON.stringify(routing)} data-flags={JSON.stringify(flags)} novalidate aria-label="Quote request">
   <svg class="stamp" viewBox="0 0 160 110" aria-hidden="true" focusable="false">
-      <rect x="4" y="4" width="152" height="102" rx="14" fill="none" stroke="currentColor" stroke-width="4" />
-      <rect x="12" y="12" width="136" height="86" rx="9" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <text x="80" y="50" text-anchor="middle" fill="currentColor" font-family="Overpass Variable, sans-serif" font-weight="900" font-size="27" letter-spacing="2">CLEARED</text>
-      <text x="80" y="72" text-anchor="middle" fill="currentColor" font-family="Overpass Variable, sans-serif" font-weight="800" font-size="13.5" letter-spacing="3">FOR TAKEOFF</text>
-      <path d="M58 86h44" stroke="currentColor" stroke-width="2" />
-    </svg>
+    <rect x="4" y="4" width="152" height="102" rx="14" fill="none" stroke="currentColor" stroke-width="4" />
+    <rect x="12" y="12" width="136" height="86" rx="9" fill="none" stroke="currentColor" stroke-width="1.6" />
+    <text x="80" y="50" text-anchor="middle" fill="currentColor" font-family="Anek Latin Variable, sans-serif" font-weight="800" font-stretch="100%" font-size="27" letter-spacing="1">CLEARED</text>
+    <text x="80" y="72" text-anchor="middle" fill="currentColor" font-family="Anek Latin Variable, sans-serif" font-weight="700" font-stretch="100%" font-size="13" letter-spacing="2.2">FOR TAKEOFF</text>
+    <path d="M58 86h44" stroke="currentColor" stroke-width="2" />
+  </svg>
+
   <div class="pass__main">
-    <div class="pass__top">
-      <h2 class="pass__title" id="pass-title">Flight quote</h2>
+    <div class="pass__tabs" role="tablist" aria-label="What do you need?">
+      {tabs.map((t) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${t.id}`}
+          aria-selected={t.id === active.id ? 'true' : 'false'}
+          aria-controls={`panel-${t.id}`}
+          tabindex={t.id === active.id ? 0 : -1}
+          data-tab={t.id}
+          data-cta={t.cta}
+        ><Icon name={t.icon} /> {t.label}</button>
+      ))}
+    </div>
+
+    <div class="pass__panel" role="tabpanel" id="panel-flight" aria-labelledby="tab-flight" hidden={active.id !== 'flight'}>
       <fieldset class="pass__trip">
         <legend class="visually-hidden">Trip type</legend>
         <label><input type="radio" name="trip" value="Return" checked /><span>Return</span></label>
         <label><input type="radio" name="trip" value="One way" /><span>One way</span></label>
       </fieldset>
+      <div class="pass__route">
+        <div class="code-field">
+          <label for="q-from">From</label>
+          <input id="q-from" name="from" list="airport-list" value="NBO" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </div>
+        <div class="flightpath" aria-hidden="true">
+          <svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid meet" data-flightpath>
+            <path id="fp-arc" d="M10 46 C 70 2, 170 2, 230 46" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity="0.6" />
+            <circle cx="10" cy="46" r="4.5" fill="currentColor" />
+            <circle cx="230" cy="46" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
+            <g class="flightpath__plane">
+              <path d="M11 0 4 -1.8-2.5 -9h-3l3.2 7.3-6.2.2-2.4-3.2h-1.8l1.2 4.7-1.2 4.7h1.8l2.4-3.2 6.2.2-3.2 7.3h3L4 1.8Z" />
+              <animateMotion dur="5s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 0.4 1">
+                <mpath href="#fp-arc" />
+              </animateMotion>
+            </g>
+          </svg>
+        </div>
+        <div class="code-field code-field--to">
+          <label for="q-to">To</label>
+          <input id="q-to" name="to" list="airport-list" placeholder="LHR" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="q-error q-hint" />
+        </div>
+      </div>
+      <p class="visually-hidden" id="q-hint">Type a city or a three-letter airport code.</p>
+      <datalist id="airport-list">
+        {airports.map(([code, city]) => <option value={code}>{city}</option>)}
+      </datalist>
+      <div class="pass__grid">
+        <div class="field"><label for="q-depart">Depart</label><input id="q-depart" name="depart" type="date" /></div>
+        <div class="field" data-return-field><label for="q-return">Return</label><input id="q-return" name="return" type="date" /></div>
+        <div class="field">
+          <label for="q-travellers">Travellers</label>
+          <select id="q-travellers" name="travellers">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option value={n}>{n === 1 ? '1 adult' : `${n} people`}</option>)}
+            <option value="10+">10 or more</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-class">Cabin</label>
+          <select id="q-class" name="cabin"><option>Economy</option><option>Premium economy</option><option>Business</option><option>First</option></select>
+        </div>
+      </div>
     </div>
 
-    <div class="pass__route">
-      <div class="code-field">
-        <label for="q-from">From</label>
-        <input id="q-from" name="from" list="airport-list" value="NBO" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+    <div class="pass__panel" role="tabpanel" id="panel-visa" aria-labelledby="tab-visa" hidden={active.id !== 'visa'}>
+      <div class="big-pick">
+        <img src={flags['Canada']} alt="" width="54" height="40" data-flag-preview />
+        <div class="big-pick__field">
+          <label for="v-country">Visa for</label>
+          <select id="v-country" name="v-country" data-flag-select>
+            {visas.map((v) => <option>{v.country}</option>)}
+            <option>Another country</option>
+          </select>
+        </div>
       </div>
-      <div class="flightpath" aria-hidden="true">
-        <svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid meet" data-flightpath>
-          <path id="fp-arc" d="M10 46 C 70 2, 170 2, 230 46" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity="0.55" />
-          <circle cx="10" cy="46" r="4.5" fill="currentColor" />
-          <circle cx="230" cy="46" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
-          <g class="flightpath__plane">
-            <path d="M11 0 4 -1.8-2.5 -9h-3l3.2 7.3-6.2.2-2.4-3.2h-1.8l1.2 4.7-1.2 4.7h1.8l2.4-3.2 6.2.2-3.2 7.3h3L4 1.8Z" />
-            <animateMotion dur="5s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 0.4 1">
-              <mpath href="#fp-arc" />
-            </animateMotion>
-          </g>
-        </svg>
-      </div>
-      <div class="code-field code-field--to">
-        <label for="q-to">To</label>
-        <input id="q-to" name="to" list="airport-list" placeholder="LHR" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="q-error q-hint" />
+      <div class="pass__grid">
+        <div class="field">
+          <label for="v-passport">Your passport</label>
+          <select id="v-passport" name="v-passport"><option>Kenyan</option><option>Indian</option><option>British</option><option>Other</option></select>
+        </div>
+        <div class="field">
+          <label for="v-type">Reason for travel</label>
+          <select id="v-type" name="v-type"><option>Holiday</option><option>Visiting family</option><option>Study</option><option>Business</option></select>
+        </div>
+        <div class="field"><label for="v-month">Travel month</label><input id="v-month" name="v-month" type="month" /></div>
+        <div class="field">
+          <label for="v-people">Applicants</label>
+          <select id="v-people" name="v-people">{[1, 2, 3, 4, 5, 6].map((n) => <option>{n}</option>)}<option>7 or more</option></select>
+        </div>
       </div>
     </div>
-    <p class="visually-hidden" id="q-hint">Type a city or a three-letter airport code.</p>
-    <datalist id="airport-list">
-      {airports.map(([code, city]) => <option value={code}>{city}</option>)}
-    </datalist>
 
-    <div class="pass__grid">
-      <div class="field">
-        <label for="q-depart">Depart</label>
-        <input id="q-depart" name="depart" type="date" />
+    <div class="pass__panel" role="tabpanel" id="panel-oci" aria-labelledby="tab-oci" hidden={active.id !== 'oci'}>
+      <div class="big-pick">
+        <span class="big-pick__icon" aria-hidden="true"><Icon name="card" /></span>
+        <div class="big-pick__field">
+          <label for="o-service">OCI service</label>
+          <select id="o-service" name="o-service">
+            {ociServices.map((o) => <option>{o.name}</option>)}
+            <option>Not sure yet</option>
+          </select>
+        </div>
       </div>
-      <div class="field" data-return-field>
-        <label for="q-return">Return</label>
-        <input id="q-return" name="return" type="date" />
+      <div class="pass__grid">
+        <div class="field">
+          <label for="o-people">Applicants</label>
+          <select id="o-people" name="o-people">{[1, 2, 3, 4, 5, 6].map((n) => <option>{n}</option>)}</select>
+        </div>
+        <div class="field">
+          <label for="o-where">You live in</label>
+          <select id="o-where" name="o-where"><option>Kenya</option><option>India</option><option>Somewhere else</option></select>
+        </div>
       </div>
-      <div class="field">
-        <label for="q-travellers">Travellers</label>
-        <select id="q-travellers" name="travellers">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <option value={n}>{n === 1 ? '1 adult' : `${n} people`}</option>)}
-          <option value="10+">10 or more</option>
-        </select>
+    </div>
+
+    <div class="pass__panel" role="tabpanel" id="panel-holiday" aria-labelledby="tab-holiday" hidden={active.id !== 'holiday'}>
+      <div class="big-pick">
+        <span class="big-pick__icon" aria-hidden="true"><Icon name="suitcase" /></span>
+        <div class="big-pick__field">
+          <label for="h-package">Holiday</label>
+          <select id="h-package" name="h-package">
+            {packages.map((p) => <option>{p.name}</option>)}
+            <option>Plan a trip for me</option>
+          </select>
+        </div>
       </div>
-      <div class="field">
-        <label for="q-class">Cabin</label>
-        <select id="q-class" name="cabin">
-          <option>Economy</option>
-          <option>Premium economy</option>
-          <option>Business</option>
-          <option>First</option>
-        </select>
+      <div class="pass__grid">
+        <div class="field"><label for="h-month">Travel month</label><input id="h-month" name="h-month" type="month" /></div>
+        <div class="field">
+          <label for="h-people">Travellers</label>
+          <select id="h-people" name="h-people">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option>{n}</option>)}<option>9 or more</option></select>
+        </div>
+        <div class="field">
+          <label for="h-from">Flying from</label>
+          <select id="h-from" name="h-from"><option>Nairobi</option><option>Ahmedabad</option><option>Mumbai</option><option>Somewhere else</option></select>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="pass__stub">
     <div class="field">
-      <label for="q-name">Passenger name</label>
+      <label for="q-name">Your name</label>
       <input id="q-name" name="name" autocomplete="name" placeholder="As on your passport" />
     </div>
     <p class="form-error" id="q-error" role="alert" hidden>Add where you are flying to, as a city or airport code.</p>
-    <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> Get my fare on WhatsApp</button>
-    <p class="pass__note">Opens WhatsApp with your trip written out. Nothing is stored here and no payment is taken.</p>
+    <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> <span data-cta-label>{active.cta}</span></button>
+    <p class="pass__note">Opens WhatsApp with your request written out. Nothing is stored here and no payment is taken.</p>
   </div>
 </form>
 
@@ -102,62 +195,116 @@ const routing = {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nice = (v: string) =>
     v ? new Date(`${v}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const niceMonth = (v: string) =>
+    v ? new Date(`${v}-15T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : '';
 
   document.querySelectorAll<HTMLFormElement>('[data-quote-pass]').forEach((form) => {
     const routing = JSON.parse(form.dataset.routing || '{}');
+    const flags = JSON.parse(form.dataset.flags || '{}');
+    const tabs = [...form.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const ctaLabel = form.querySelector<HTMLElement>('[data-cta-label]');
     const returnField = form.querySelector<HTMLElement>('[data-return-field]');
     const error = form.querySelector<HTMLElement>('#q-error');
     const to = form.querySelector<HTMLInputElement>('#q-to');
     const svg = form.querySelector<SVGSVGElement>('[data-flightpath]');
     if (reduce) svg?.pauseAnimations();
+    let current = tabs.find((t) => t.getAttribute('aria-selected') === 'true')?.dataset.tab || 'flight';
+
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute('aria-controls') || '');
+        if (panel) panel.hidden = !on;
+      });
+      current = tab.dataset.tab || 'flight';
+      if (ctaLabel) ctaLabel.textContent = tab.dataset.cta || '';
+      if (error) error.hidden = true;
+      if (focus) tab.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (e.key === 'Home') { e.preventDefault(); select(tabs[0], true); }
+        if (e.key === 'End') { e.preventDefault(); select(tabs[tabs.length - 1], true); }
+        if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
+      });
+    });
+
+    // Flag preview follows the chosen visa country.
+    const flagSelect = form.querySelector<HTMLSelectElement>('[data-flag-select]');
+    const flagImg = form.querySelector<HTMLImageElement>('[data-flag-preview]');
+    flagSelect?.addEventListener('change', () => {
+      const src = flags[flagSelect.value];
+      if (flagImg) { flagImg.style.visibility = src ? 'visible' : 'hidden'; if (src) flagImg.src = src; }
+    });
 
     // Cycle example destinations in the empty "To" field, like a departures board.
     const examples = ['LHR', 'DXB', 'YYZ', 'JFK', 'SYD', 'BOM'];
-    let i = 0;
+    let n = 0;
     if (to && !reduce) {
       setInterval(() => {
         if (document.activeElement === to || to.value) return;
-        i = (i + 1) % examples.length;
-        to.placeholder = examples[i];
+        n = (n + 1) % examples.length;
+        to.placeholder = examples[n];
       }, 2200);
     }
-
     form.querySelectorAll<HTMLInputElement>('input[name="trip"]').forEach((r) =>
-      r.addEventListener('change', () => {
-        if (returnField) returnField.hidden = r.value === 'One way' && r.checked;
-      }),
+      r.addEventListener('change', () => { if (returnField) returnField.hidden = r.value === 'One way' && r.checked; }),
     );
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const d = new FormData(form);
       const get = (k: string) => String(d.get(k) || '').trim();
-      if (!get('to')) {
-        if (error) error.hidden = false;
-        to?.setAttribute('aria-invalid', 'true');
-        to?.focus();
-        return;
+      let lines: (string | false)[] = [];
+      let number = routing.default;
+
+      if (current === 'flight') {
+        if (!get('to')) {
+          if (error) error.hidden = false;
+          to?.setAttribute('aria-invalid', 'true');
+          to?.focus();
+          return;
+        }
+        to?.removeAttribute('aria-invalid');
+        const from = get('from').toUpperCase() || 'NBO';
+        const trip = get('trip');
+        lines = [
+          'Hi Krish Consultancy, please quote this flight:',
+          `Trip: ${trip}`, `From: ${from}`, `To: ${get('to').toUpperCase()}`,
+          !!get('depart') && `Depart: ${nice(get('depart'))}`,
+          trip === 'Return' && !!get('return') && `Return: ${nice(get('return'))}`,
+          `Travellers: ${get('travellers')}`, `Cabin: ${get('cabin')}`,
+        ];
+        number = kenya.includes(from) ? routing.nairobi : gujarat.includes(from) ? routing.anand : routing.default;
+      } else if (current === 'visa') {
+        lines = [
+          `Hi Krish Consultancy, I need help with a ${get('v-country')} visa.`,
+          `Passport: ${get('v-passport')}`, `Reason: ${get('v-type')}`,
+          !!get('v-month') && `Travel month: ${niceMonth(get('v-month'))}`,
+          `Applicants: ${get('v-people')}`,
+        ];
+        number = get('v-passport') === 'Indian' ? routing.anand : routing.nairobi;
+      } else if (current === 'oci') {
+        lines = [
+          `Hi Krish Consultancy, I need help with OCI: ${get('o-service')}.`,
+          `Applicants: ${get('o-people')}`, `I live in: ${get('o-where')}`,
+        ];
+        number = get('o-where') === 'India' ? routing.anand : routing.nairobi;
+      } else {
+        lines = [
+          `Hi Krish Consultancy, I would like a quote for: ${get('h-package')}.`,
+          !!get('h-month') && `Travel month: ${niceMonth(get('h-month'))}`,
+          `Travellers: ${get('h-people')}`, `Flying from: ${get('h-from')}`,
+        ];
+        number = get('h-from') === 'Nairobi' ? routing.nairobi : get('h-from') === 'Somewhere else' ? routing.default : routing.anand;
       }
-      if (error) error.hidden = true;
-      to?.removeAttribute('aria-invalid');
-
-      const from = get('from').toUpperCase();
-      const trip = get('trip');
-      const lines = [
-        'Hi Krish Consultancy, please quote this flight:',
-        `Trip: ${trip}`,
-        `From: ${from}`,
-        `To: ${get('to').toUpperCase()}`,
-        get('depart') && `Depart: ${nice(get('depart'))}`,
-        trip === 'Return' && get('return') && `Return: ${nice(get('return'))}`,
-        `Travellers: ${get('travellers')}`,
-        `Cabin: ${get('cabin')}`,
-        get('name') && `Name: ${get('name')}`,
-      ].filter(Boolean);
-
-      const number = kenya.includes(from) ? routing.nairobi : gujarat.includes(from) ? routing.anand : routing.default;
+      if (get('name')) lines.push(`Name: ${get('name')}`);
       const a = document.createElement('a');
-      a.href = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
+      a.href = `https://wa.me/${number}?text=${encodeURIComponent(lines.filter(Boolean).join('\n'))}`;
       a.target = '_blank';
       a.rel = 'noopener';
       a.click();

@@ -1,0 +1,14 @@
+---
+// A departures-style ticker of popular routes. Decorative: the same routes are
+// listed in the route explorer that follows it.
+import Icon from './Icon.astro';
+import { destinations } from '../data/destinations';
+const items = [...destinations, ...destinations];
+---
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    {items.map((d) => (
+      <span class="ticker__item"><b>{d.from}</b><Icon name="plane" /><b>{d.to}</b><span>{d.name}</span></span>
+    ))}
+  </div>
+</div>

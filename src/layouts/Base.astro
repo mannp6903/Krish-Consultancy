@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/overpass';
+import '@fontsource-variable/anek-latin/wdth.css';
 import '@fontsource/cinzel/600.css';
 import '../styles/global.css';
 import BrandMark from '../components/BrandMark.astro';
@@ -91,7 +91,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
-    <meta name="theme-color" content="#0f2547" />
+    <meta name="theme-color" content="#062f36" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
@@ -248,6 +248,20 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
         all.forEach((el) => el.classList.add('is-in'));
       }
       void items;
+
+      // Gentle 3D tilt on cards for mouse and trackpad users.
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll<HTMLElement>('.svc, .dest, .ccard, .ticket, .rcard').forEach((card) => {
+          card.dataset.tilt = '';
+          card.addEventListener('pointermove', (e) => {
+            const r = card.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
+          });
+          card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+        });
+      }
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
           toggle.click();

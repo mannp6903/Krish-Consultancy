@@ -4,7 +4,8 @@ import QuotePass from '../components/QuotePass.astro';
 import Icon from '../components/Icon.astro';
 import PackageCard from '../components/PackageCard.astro';
 import Photo from '../components/Photo.astro';
-import Destinations from '../components/Destinations.astro';
+import RouteExplorer from '../components/RouteExplorer.astro';
+import Ticker from '../components/Ticker.astro';
 import DepartureBoard from '../components/DepartureBoard.astro';
 import OfficeCard from '../components/OfficeCard.astro';
 import Faq from '../components/Faq.astro';
@@ -105,9 +106,8 @@ const faqSchema = {
     </div>
   </section>
 
-  <div class="section--white" style="border-top: 0">
-    <Destinations />
-  </div>
+  <Ticker />
+  <RouteExplorer />
 
   <section class="section" aria-labelledby="packages-title">
     <div class="wrap">
