@@ -1,0 +1,24 @@
+{
+  "name": "krish-consultancy",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website for Krish Consultancy — flights, visas, OCI services and holiday packages from Nairobi and Anand.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "node scripts/check-links.mjs"
+  },
+  "overrides": {
+    "@babel/helper-validator-identifier": "7.29.7",
+    "@babel/helper-string-parser": "7.29.15"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/overpass": "^5.3.0",
+    "@fontsource/cinzel": "^5.3.0",
+    "astro": "^7.4.14",
+    "flag-icons": "^7.6.0"
+  }
+}

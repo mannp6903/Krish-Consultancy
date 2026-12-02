@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import BrandMark from '../components/BrandMark.astro';
+import Checklist from '../components/Checklist.astro';
+import OfficeCard from '../components/OfficeCard.astro';
+import { site, offices } from '../data/site';
+---
+<Base
+  title="About Krish Consultancy"
+  description={`Krish Consultancy is a travel and documentation service led by ${site.founder}, with offices in Nairobi, Kenya and Anand, Gujarat.`}
+  crumbs={[{ label: 'About' }]}
+>
+  <section class="page-hero wrap">
+    <h1>One team for the ticket, the visa and the paperwork</h1>
+    <p class="lead">Krish Consultancy was set up by {site.founder} so that travellers in Nairobi and Anand have people they can call, who know their case, from the first question to the boarding gate.</p>
+  </section>
+
+  <section class="section--tight" style="padding-top:0">
+    <div class="wrap founder">
+      <div class="founder__portrait" aria-hidden="true"><BrandMark class="" /></div>
+      <div class="prose">
+        <h2>How we work</h2>
+        <Checklist items={[
+          'Every enquiry is answered by our own team, not a call centre.',
+          'You see the full price, timings and baggage before anything is booked.',
+          'Our service fee is shown separately from airline, hotel and government charges.',
+          'We give honest advice, including when a cheaper option or a different visa suits you better.',
+          'We never promise a visa or OCI outcome. Only the government decides.',
+        ]} />
+        {site.licences.length > 0 && (
+          <>
+            <h2>Registrations</h2>
+            <ul>{site.licences.map((l) => <li>{l.label}: {l.number}</li>)}</ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>Our offices</h2></div>
+      <div class="offices">{offices.map((o) => <OfficeCard office={o} />)}</div>
+    </div>
+  </section>
+</Base>

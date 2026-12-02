@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { waLink } from '../lib/wa';
+---
+<Base title="Privacy policy" description="How Krish Consultancy handles the personal information you share when you ask for a quote or book with us." crumbs={[{ label: 'Privacy' }]}>
+  <article class="wrap prose article section--tight">
+    <h1 style="font-size: var(--step-3)">Privacy policy</h1>
+    <p class="muted small">Last updated 2 December 2026</p>
+
+    <h2>This website</h2>
+    <p>This website does not use cookies, advertising trackers or analytics. The quote and enquiry forms do not send anything to us or store anything: they write your message into WhatsApp, and nothing leaves your phone until you press send there.</p>
+
+    <h2>What you send us</h2>
+    <p>When you message, call or visit us, you may share your name, contact details, travel plans and, for visa and OCI work, passport and personal documents. We use this only to quote, book and prepare your application.</p>
+
+    <h2>Who we share it with</h2>
+    <p>Only the parties your booking or application needs: airlines, hotels and tour operators, and government portals or missions for visas and OCI. We do not sell your information or use it for advertising.</p>
+
+    <h2>How long we keep it</h2>
+    <p>We keep booking and application records for as long as the law and our accounting require, then delete them. Copies of passports and personal documents are deleted once your application is complete, unless you ask us to keep them for a future application.</p>
+
+    <h2>Sending documents safely</h2>
+    <p>Please ask us for a secure way to send passport scans rather than posting them in a group chat or by ordinary email.</p>
+
+    <h2>Your rights</h2>
+    <p>You can ask to see, correct or delete the information we hold about you. We handle personal data in line with the laws that apply to us, including Kenya’s Data Protection Act, 2019 and India’s Digital Personal Data Protection Act, 2023.</p>
+
+    <h2>Contact</h2>
+    <p>For any privacy question, <a href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a privacy question.')} rel="noopener">message us on WhatsApp</a>{site.email && <> or email <a href={`mailto:${site.email}`}>{site.email}</a></>}.</p>
+  </article>
+</Base>

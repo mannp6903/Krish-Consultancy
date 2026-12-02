@@ -1,0 +1,166 @@
+---
+import Base from '../layouts/Base.astro';
+import QuotePass from '../components/QuotePass.astro';
+import Icon from '../components/Icon.astro';
+import PackageCard from '../components/PackageCard.astro';
+import OfficeCard from '../components/OfficeCard.astro';
+import Faq from '../components/Faq.astro';
+import { site, offices } from '../data/site';
+import { packages } from '../data/packages';
+import { url } from '../lib/url';
+import { waLink, telLink } from '../lib/wa';
+
+const services = [
+  { href: 'flights/', icon: 'plane', title: 'Flight bookings', text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage rules explained before you book.' },
+  { href: 'visas/', icon: 'passport', title: 'Visa help', text: 'Visitor and student visas for Canada, the USA, the UK, Australia, the UAE and India, with your documents checked before you submit.' },
+  { href: 'oci/', icon: 'card', title: 'OCI services', text: 'New OCI cards, new passport updates and corrections for applicants in Kenya, prepared for the High Commission of India.' },
+  { href: 'packages/', icon: 'suitcase', title: 'Holiday packages', text: 'Dubai, Vietnam and trips built around your dates, with flights, hotel and visa in one price.' },
+] as const;
+
+const faqs = [
+  { q: 'Do you take payment on this website?', a: 'No. You tell us your trip, we send the full price, timings and baggage details, and nothing is booked until you approve. We explain the ways to pay when we confirm.' },
+  { q: 'Can you submit my OCI application for me?', a: 'Not in Kenya. The High Commission of India in Nairobi only accepts new OCI applications from the applicant in person, with an appointment. We fill in the form, organise your documents and book the appointment, so your visit is quick.' },
+  { q: 'Can you guarantee my visa?', a: 'No one can. Only the embassy or immigration department decides. What we can do is make sure your application is complete, consistent and submitted on time.' },
+  { q: 'Which countries do you help with?', a: 'Visas for Canada, the United States, the United Kingdom, Australia, the UAE and India; OCI services for applicants in Kenya; and flights and holidays to anywhere.' },
+  { q: 'What does it cost?', a: 'Before we start, we send a written quote that shows our service fee separately from airline, hotel or government charges, so you can see exactly what you are paying for.' },
+];
+
+const proof = [
+  site.proof.yearsInBusiness && { value: `${site.proof.yearsInBusiness}`, label: 'years helping travellers' },
+  site.proof.travellersHelped && { value: site.proof.travellersHelped.toLocaleString('en'), label: 'travellers helped' },
+  site.proof.ociApplicationsPrepared && { value: site.proof.ociApplicationsPrepared.toLocaleString('en'), label: 'OCI applications prepared' },
+  site.googleRating && { value: `${site.googleRating.value}`, label: `on Google from ${site.googleRating.count} reviews` },
+].filter(Boolean) as { value: string; label: string }[];
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base
+  title="Krish Consultancy | Flights, visas and OCI help"
+  fullTitle
+  description={site.description}
+  schema={[faqSchema]}
+>
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div>
+        <h1>Flights, visas and OCI help from people who answer the phone.</h1>
+        <p class="lead">
+          Krish Consultancy books flights and holidays and prepares visa and OCI applications for families in Nairobi, Anand and beyond.
+          Tell us your trip and we reply personally, with the full price before you pay.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--ink" href={url('oci/')}>OCI help</a>
+          <a class="btn btn--ghost" href={url('visas/')}>Visa help</a>
+        </div>
+        <p class="hero__offices">
+          <span><Icon name="pin" /> Nairobi, Kenya</span>
+          <span><Icon name="pin" /> Anand, Gujarat</span>
+          <span><Icon name="clock" /> {site.openingNote}</span>
+          {site.googleRating && (
+            <a href={site.googleRating.url} rel="noopener"><Icon name="star" /> {site.googleRating.value} on Google ({site.googleRating.count} reviews)</a>
+          )}
+        </p>
+      </div>
+      <QuotePass />
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="services-title">Four things we handle, start to finish</h2>
+        <p>One team for the ticket, the visa and the paperwork, so nothing falls between two offices.</p>
+      </div>
+      <ul class="services">
+        {services.map((s) => (
+          <li>
+            <a href={url(s.href)}>
+              <span class="services__icon"><Icon name={s.icon} /></span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {proof.length > 0 && (
+        <dl class="proof" style="margin-top: 3rem">
+          {proof.map((p) => <div><dt>{p.label}</dt><dd>{p.value}</dd></div>)}
+        </dl>
+      )}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="packages-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="packages-title">Holidays with the paperwork already done</h2>
+        <p>Flights, hotels and the visa in one booking. Want somewhere else? We build trips around your dates.</p>
+      </div>
+      <div class="tickets">
+        {packages.map((p) => <PackageCard pkg={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-title">How a booking works</h2>
+      </div>
+      <ol class="steps steps--row">
+        <li><div><h3>Tell us the trip</h3><p>Send your dates and destination on WhatsApp, or fill in the flight quote at the top of this page.</p></div></li>
+        <li><div><h3>Approve the full price</h3><p>We check the options and send the total price, timings and baggage. You decide, with no call-centre pressure.</p></div></li>
+        <li><div><h3>Booked and confirmed</h3><p>Once you approve, we book and send your confirmation. You are ready to fly.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="countries-title">
+    <div class="wrap">
+      <h2 id="countries-title" style="font-size: var(--step-2)">Where our travellers go most</h2>
+      <ul class="flag-row" style="margin-top: 1rem">
+        {site.servedCountries.map((c) => (
+          <li><img src={url(`flags/${c.code}.svg`)} alt="" width="28" height="21" />{c.name}</li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="band section" aria-labelledby="direct-title">
+    <div class="wrap">
+      <div class="section-head" style="margin-bottom: 1.5rem">
+        <h2 id="direct-title">Talk to the team directly, not a call centre</h2>
+        <p class="lead">Every enquiry is answered by our own team. We check the options and confirm the full price before anything is booked.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
+        <a class="btn btn--ghost" style="border-color: #fff; color: #fff" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="offices-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="offices-title">Two offices, one team</h2>
+        <p>Visit us, or message the office nearest you.</p>
+      </div>
+      <div class="offices">
+        {offices.map((o) => <OfficeCard office={o} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="faq-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-title">Questions people ask first</h2>
+      </div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+</Base>

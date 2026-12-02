@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import OfficeCard from '../components/OfficeCard.astro';
+import Icon from '../components/Icon.astro';
+import { site, offices } from '../data/site';
+import { waLink, telLink } from '../lib/wa';
+---
+<Base
+  title="Contact Krish Consultancy"
+  description={`WhatsApp, call or visit Krish Consultancy in Nairobi or Anand. ${site.openingNote}.`}
+  crumbs={[{ label: 'Contact' }]}
+>
+  <section class="page-hero wrap">
+    <h1>Talk to us</h1>
+    <p class="lead">WhatsApp is the quickest way to reach us. Send your question any time; we are {site.openingNote.toLowerCase()}.</p>
+    <div class="btn-row">
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question.')} rel="noopener"><Icon name="chat" /> WhatsApp {site.phoneDisplay}</a>
+      <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call</a>
+      <a class="btn btn--ghost" href={`https://www.instagram.com/${site.instagram}/`} rel="noopener"><Icon name="instagram" /> @{site.instagram}</a>
+      {site.email && <a class="btn btn--ghost" href={`mailto:${site.email}`}><Icon name="mail" /> {site.email}</a>}
+    </div>
+  </section>
+
+  <section class="section--tight">
+    <div class="wrap offices">{offices.map((o) => <OfficeCard office={o} level="h2" />)}</div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="max-width: 760px">
+      <EnquiryForm id="contact-enquiry" heading="Or write it all out here" />
+    </div>
+  </section>
+</Base>

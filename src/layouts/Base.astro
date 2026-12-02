@@ -1,0 +1,228 @@
+---
+import '@fontsource-variable/overpass';
+import '@fontsource/cinzel/600.css';
+import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
+import Icon from '../components/Icon.astro';
+import { site, offices, nav } from '../data/site';
+import { url } from '../lib/url';
+import { waLink, telLink } from '../lib/wa';
+
+interface Crumb { label: string; href?: string }
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  waMessage?: string;
+  fullTitle?: boolean;
+}
+
+const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false } = Astro.props;
+const suffixed = `${title} | ${site.name}`;
+const pageTitle = fullTitle || suffixed.length > 65 ? title : suffixed;
+// Search results cut descriptions at about 160 characters, so trim at a word boundary.
+const metaDescription = description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description;
+const siteUrl = Astro.site ?? new URL('https://krishconsultancy.com');
+const canonical = new URL(Astro.url.pathname, siteUrl).href;
+const ogImage = new URL(url('og.png'), siteUrl).href;
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => path.startsWith(url(href));
+const year = new Date().getFullYear();
+
+const orgId = new URL('/#org', siteUrl).href;
+const agency = {
+  '@context': 'https://schema.org',
+  '@type': 'TravelAgency',
+  '@id': orgId,
+  name: site.name,
+  slogan: site.tagline,
+  description: site.description,
+  url: new URL(url(''), siteUrl).href,
+  logo: new URL(url('favicon.svg'), siteUrl).href,
+  telephone: `+${site.phoneDigits}`,
+  ...(site.email ? { email: site.email } : {}),
+  founder: { '@type': 'Person', name: site.founder },
+  sameAs: [`https://www.instagram.com/${site.instagram}/`],
+  areaServed: ['Kenya', 'India', ...site.servedCountries.map((c) => c.name)],
+  ...(site.googleRating
+    ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: site.googleRating.value, reviewCount: site.googleRating.count } }
+    : {}),
+  department: offices.map((o) => ({
+    '@type': 'TravelAgency',
+    name: `${site.name}, ${o.city}`,
+    url: new URL(url(`offices/${o.slug}/`), siteUrl).href,
+    telephone: `+${o.phoneDigits}`,
+    address: {
+      '@type': 'PostalAddress',
+      ...(o.street ? { streetAddress: o.street } : {}),
+      ...(o.postalCode ? { postalCode: o.postalCode } : {}),
+      addressLocality: o.city,
+      addressRegion: o.region,
+      addressCountry: o.countryCode,
+    },
+  })),
+};
+
+const breadcrumbSchema = crumbs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [{ label: 'Home', href: '' }, ...crumbs].map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.label,
+        ...(c.href !== undefined ? { item: new URL(url(c.href), siteUrl).href } : {}),
+      })),
+    }
+  : null;
+
+const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...schema];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={metaDescription} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    <meta name="theme-color" content="#0f2547" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap site-header__inner">
+        <a class="brand" href={url('')}>
+          <BrandMark />
+          <span>
+            <span class="brand__name">Krish Consultancy</span>
+            <span class="brand__sub">Nairobi and Anand</span>
+          </span>
+        </a>
+        <nav class="nav" aria-label="Main">
+          <ul>
+            {nav.map((item) => (
+              <li><a href={url(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <a class="btn btn--wa header-wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener">
+          <Icon name="chat" /> WhatsApp us
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
+          <Icon name="menu" /> <span data-menu-label>Menu</span>
+        </button>
+      </div>
+      <nav class="mobile-nav" id="mobile-nav" aria-label="Main" hidden>
+        <ul class="wrap">
+          {nav.map((item) => (
+            <li><a href={url(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </header>
+
+    {crumbs.length > 0 && (
+      <nav class="crumbs wrap" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={url('')}>Home</a></li>
+          {crumbs.map((c, i) => (
+            <li>{c.href !== undefined && i < crumbs.length - 1 ? <a href={url(c.href)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>
+          ))}
+        </ol>
+      </nav>
+    )}
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer on-ink">
+      <div class="wrap">
+        <div class="footer__grid">
+          <div class="footer__brand">
+            <a class="brand" href={url('')}>
+              <BrandMark />
+              <span>
+                <span class="brand__name">Krish Consultancy</span>
+                <span class="brand__sub">{site.tagline}</span>
+              </span>
+            </a>
+            <p>Flights, visas, OCI help and holidays, handled personally by {site.founder} and the team in Nairobi and Anand.</p>
+          </div>
+          <div>
+            <h2>Services</h2>
+            <ul>
+              <li><a href={url('flights/')}>Flight bookings</a></li>
+              <li><a href={url('visas/')}>Visa help</a></li>
+              <li><a href={url('oci/')}>OCI services</a></li>
+              <li><a href={url('packages/')}>Holiday packages</a></li>
+              <li><a href={url('guides/')}>Guides</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Offices</h2>
+            <ul>
+              {offices.map((o) => <li><a href={url(`offices/${o.slug}/`)}>{o.city}, {o.country}</a></li>)}
+              <li><a href={url('about/')}>About us</a></li>
+              <li><a href={url('contact/')}>Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><a href={waLink(site.whatsappDigits, waMessage)} rel="noopener">WhatsApp {site.phoneDisplay}</a></li>
+              <li><a href={telLink(site.phoneDigits)}>Call {site.phoneDisplay}</a></li>
+              {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+              <li><a href={`https://www.instagram.com/${site.instagram}/`} rel="noopener">Instagram @{site.instagram}</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer__legal">
+          {site.licences.length > 0 && (
+            <p>{site.licences.map((l, i) => <>{i > 0 && ', '}{l.label} {l.number}</>)}</p>
+          )}
+          <p>Krish Consultancy is a private travel and documentation service, not a government office. Visa and OCI decisions are made only by the relevant government.</p>
+          <p>© {year} {site.name}. <a href={url('privacy/')}>Privacy</a>, <a href={url('terms/')}>Terms and refunds</a>.</p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="action-bar" role="region" aria-label="Quick contact">
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> WhatsApp</a>
+      <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call</a>
+    </div>
+
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const menu = document.getElementById('mobile-nav');
+      const label = document.querySelector('[data-menu-label]');
+      toggle?.addEventListener('click', () => {
+        const open = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!open));
+        if (menu) menu.hidden = open;
+        if (label) label.textContent = open ? 'Menu' : 'Close';
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
+          toggle.click();
+          toggle.focus();
+        }
+      });
+    </script>
+  </body>
+</html>

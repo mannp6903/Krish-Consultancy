@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import OfficeCard from '../../components/OfficeCard.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import Icon from '../../components/Icon.astro';
+import { site, offices, type Office } from '../../data/site';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return offices.map((o) => ({ params: { slug: o.slug }, props: { office: o } }));
+}
+interface Props { office: Office }
+const { office: o } = Astro.props;
+const siteUrl = Astro.site!;
+const local = {
+  '@context': 'https://schema.org',
+  '@type': 'TravelAgency',
+  name: `${site.name}, ${o.city}`,
+  url: new URL(url(`offices/${o.slug}/`), siteUrl).href,
+  telephone: `+${o.phoneDigits}`,
+  parentOrganization: { '@id': new URL('/#org', siteUrl).href },
+  currenciesAccepted: o.currency,
+  address: {
+    '@type': 'PostalAddress',
+    ...(o.street ? { streetAddress: o.street } : {}),
+    ...(o.postalCode ? { postalCode: o.postalCode } : {}),
+    addressLocality: o.city,
+    addressRegion: o.region,
+    addressCountry: o.countryCode,
+  },
+  ...(o.mapUrl ? { hasMap: o.mapUrl } : {}),
+};
+const links = [
+  { href: 'flights/', icon: 'plane', label: `Flights from ${o.airport} and nearby airports` },
+  { href: 'visas/', icon: 'passport', label: 'Visas for Canada, the USA, the UK, Australia, the UAE and India' },
+  { href: 'oci/', icon: 'card', label: o.countryCode === 'KE' ? 'OCI applications for the High Commission of India, Nairobi' : 'OCI questions for family members abroad' },
+  { href: 'packages/', icon: 'suitcase', label: 'Holiday packages' },
+] as const;
+---
+<Base
+  title={`Travel agent in ${o.city}: flights, visas and OCI help`}
+  description={`${site.name} in ${o.city}, ${o.country}. ${o.intro}`}
+  crumbs={[{ label: 'Contact', href: 'contact/' }, { label: o.city }]}
+  schema={[local]}
+  waMessage={`Hi Krish Consultancy ${o.city}, I have a question.`}
+>
+  <section class="page-hero wrap">
+    <h1>Krish Consultancy in {o.city}</h1>
+    <p class="lead">{o.intro}</p>
+  </section>
+  <section class="section--tight" style="padding-top:0">
+    <div class="wrap split">
+      <div>
+        <OfficeCard office={o} detailed level="h2" />
+        <h2 style="margin-top: 2.5rem">What this office helps with</h2>
+        <ul class="services">
+          {links.map((l) => (
+            <li><a href={url(l.href)}><span class="services__icon"><Icon name={l.icon} /></span><h3>{l.label}</h3></a></li>
+          ))}
+        </ul>
+      </div>
+      <div class="split__aside">
+        <EnquiryForm id="office-enquiry" office={o.city} heading={`Message the ${o.city} desk`} />
+      </div>
+    </div>
+  </section>
+</Base>

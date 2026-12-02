@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import PackageCard from '../../components/PackageCard.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { packages } from '../../data/packages';
+---
+<Base
+  title="Holiday packages from Nairobi: Dubai and Vietnam"
+  description="Holiday packages with flights, hotels and visas in one booking. Dubai Essential, Vietnam Highlights, or a trip planned around your dates."
+  crumbs={[{ label: 'Holidays' }]}
+  waMessage="Hi Krish Consultancy, I am interested in a holiday package."
+>
+  <section class="page-hero wrap">
+    <h1>Holidays with flights, hotel and visa in one booking</h1>
+    <p class="lead">Every package is confirmed with full inclusions before you book. Prices depend on your dates, so we quote the current fare and hotel rate for you.</p>
+  </section>
+  <section class="section--tight" style="padding-top:0">
+    <div class="wrap tickets">
+      {packages.map((p) => <PackageCard pkg={p} headingLevel="h2" />)}
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <div class="prose">
+        <h2>Somewhere else in mind?</h2>
+        <p>Tell us the destination, your dates and who is travelling. We put together flights, hotels, transfers and the visa, and send one price for the whole trip before anything is booked.</p>
+      </div>
+      <EnquiryForm id="trip-enquiry" service="Holiday package" heading="Plan a trip with us" placeholder="Destination, dates, number of travellers and your rough budget" />
+    </div>
+  </section>
+</Base>
