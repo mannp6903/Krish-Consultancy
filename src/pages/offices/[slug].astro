@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import OfficeCard from '../../components/OfficeCard.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Icon from '../../components/Icon.astro';
+import PhotoHero from '../../components/PhotoHero.astro';
 import { site, offices, type Office } from '../../data/site';
 import { url } from '../../lib/url';
 
@@ -44,11 +45,10 @@ const links = [
   schema={[local]}
   waMessage={`Hi Krish Consultancy ${o.city}, I have a question.`}
 >
-  <section class="page-hero wrap">
-    <h1>Krish Consultancy in {o.city}</h1>
-    <p class="lead">{o.intro}</p>
-  </section>
-  <section class="section--tight" style="padding-top:0">
+  <PhotoHero photo={o.photo} title={`Krish Consultancy in ${o.city}`} lead={o.intro}>
+    <p class="photo-hero__kicker" slot="kicker"><Icon name="pin" /> {o.city}, {o.country}</p>
+  </PhotoHero>
+  <section class="section">
     <div class="wrap split">
       <div>
         <OfficeCard office={o} detailed level="h2" />

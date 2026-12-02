@@ -3,6 +3,8 @@ import Base from '../../layouts/Base.astro';
 import PackageCard from '../../components/PackageCard.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import { packages } from '../../data/packages';
+import PhotoHero from '../../components/PhotoHero.astro';
+import Destinations from '../../components/Destinations.astro';
 ---
 <Base
   title="Holiday packages from Nairobi: Dubai and Vietnam"
@@ -10,15 +12,13 @@ import { packages } from '../../data/packages';
   crumbs={[{ label: 'Holidays' }]}
   waMessage="Hi Krish Consultancy, I am interested in a holiday package."
 >
-  <section class="page-hero wrap">
-    <h1>Holidays with flights, hotel and visa in one booking</h1>
-    <p class="lead">Every package is confirmed with full inclusions before you book. Prices depend on your dates, so we quote the current fare and hotel rate for you.</p>
-  </section>
-  <section class="section--tight" style="padding-top:0">
-    <div class="wrap tickets">
+  <PhotoHero photo="maldives" title="Holidays with flights, hotel and visa in one booking" lead="Every package is confirmed with full inclusions before you book. Prices depend on your dates, so we quote the current fare and hotel rate for you." />
+  <section class="section">
+    <div class="wrap tickets" data-reveal-stagger>
       {packages.map((p) => <PackageCard pkg={p} headingLevel="h2" />)}
     </div>
   </section>
+  <div class="section--white"><Destinations id="more-destinations" heading="Or pick a destination" intro="Tap a destination and we will send flight and hotel options for your dates on WhatsApp." /></div>
   <section class="section">
     <div class="wrap split">
       <div class="prose">

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import QuotePass from '../components/QuotePass.astro';
 import Checklist from '../components/Checklist.astro';
 import Icon from '../components/Icon.astro';
+import PhotoHero from '../components/PhotoHero.astro';
 import { site } from '../data/site';
 import { waLink } from '../lib/wa';
 
@@ -21,21 +22,19 @@ const routes = [
   crumbs={[{ label: 'Flights' }]}
   waMessage="Hi Krish Consultancy, I would like a flight quote."
 >
-  <section class="page-hero wrap">
-    <div class="split">
-      <div>
-        <h1>Flights from Nairobi, Ahmedabad and anywhere you start</h1>
-        <p class="lead">Tell us where and when. We compare airlines and routes, explain the baggage and change rules, and send the full price on WhatsApp before anything is booked.</p>
-        <h2 style="font-size: var(--step-1); margin-top: 2rem">What we check before you book</h2>
-        <Checklist items={[
-          'The total price, including taxes and fees',
-          'Baggage allowance on every leg, including connecting flights',
-          'Layover times, and whether a stop needs a transit visa',
-          'Change and cancellation rules for the fare',
-          'Names spelled exactly as they appear in each passport',
-        ]} />
-      </div>
-      <div class="split__aside"><QuotePass /></div>
+  <PhotoHero photo="window-wing" overlap title="Flights from Nairobi, Ahmedabad and anywhere you start" lead="Tell us where and when. We compare airlines and routes, explain the baggage and change rules, and send the full price on WhatsApp before anything is booked." />
+  <div class="wrap pass-overlap"><QuotePass /></div>
+
+  <section class="section">
+    <div class="wrap prose" data-reveal>
+      <h2>What we check before you book</h2>
+      <Checklist items={[
+        'The total price, including taxes and fees',
+        'Baggage allowance on every leg, including connecting flights',
+        'Layover times, and whether a stop needs a transit visa',
+        'Change and cancellation rules for the fare',
+        'Names spelled exactly as they appear in each passport',
+      ]} />
     </div>
   </section>
 
@@ -45,7 +44,7 @@ const routes = [
         <h2 id="routes-title">Routes our travellers book most</h2>
         <p>Tap a route to ask for today's fare. Different city? Use the quote form or send us a message.</p>
       </div>
-      <ul class="countries">
+      <ul class="countries" data-reveal-stagger>
         {routes.map(([a, b, ca, cb]) => (
           <li>
             <a class="country" href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please quote a flight from ${ca} (${a}) to ${cb} (${b}).`)} rel="noopener">

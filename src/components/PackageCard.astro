@@ -1,5 +1,5 @@
 ---
-import PackageArt from './PackageArt.astro';
+import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import type { Package } from '../data/packages';
 import { url } from '../lib/url';
@@ -9,7 +9,7 @@ const { pkg, headingLevel = 'h3' } = Astro.props;
 const Heading = headingLevel;
 ---
 <a class="ticket" href={url(`packages/${pkg.slug}/`)}>
-  <div class="ticket__art"><PackageArt art={pkg.art} /></div>
+  <div class="ticket__art"><Photo name={pkg.photo} sizes="(min-width: 860px) 50vw, 100vw" /></div>
   <div class="ticket__body">
     <p class="ticket__route"><span>{pkg.routeFrom}</span><Icon name="plane" /><span>{pkg.routeTo}</span></p>
     <Heading>{pkg.name}</Heading>

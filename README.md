@@ -4,6 +4,14 @@ The website for **Krish Consultancy**: flight bookings, visa help, OCI services 
 
 Every form on the site writes a ready-to-send WhatsApp message. The website stores nothing and takes no payments.
 
+## Look and feel
+
+- **Home hero:** full-screen photo of a plane climbing through sunset clouds, a see-through header that turns solid as you scroll, and a split-flap "Now boarding" board that cycles through destinations.
+- **Boarding-pass quote form:** shaped like a real ticket with a stub, a plane that flies along the dashed route between the airport codes, example codes that rotate in the empty "To" field, and a "Cleared for takeoff" stamp (the brand's slogan).
+- **Destination gallery:** Dubai, London, Toronto, Ha Long Bay, New York, Sydney, the Maldives and the Maasai Mara. Each tile asks for fares on WhatsApp. On phones it becomes a swipeable carousel.
+- **Photo banners** on every service, visa, OCI, package and office page; photo cards for services and visa countries.
+- **Motion:** gentle photo zoom, sections that slide in as you scroll, hover lifts on cards. Everything still works without motion for people who turn it off in their phone settings.
+
 ## What's on the site (27 pages)
 
 | Section | Pages |
@@ -49,7 +57,7 @@ The build is plain static files in `dist/`, so it works on any static host for f
 ## Quality checks at handover (2 December 2026)
 
 - axe-core (WCAG 2.1 A/AA and best practices): 0 issues on all 27 HTML pages
-- Lighthouse (mobile), home and OCI pages: Performance 100, Accessibility 100, Best Practices 100, SEO 100
+- Lighthouse (mobile): home and Canada visa pages 100 in all four categories; holidays page Performance 95, others 100
 - 0 broken internal links
 
 ## Built with open-source tools
@@ -58,7 +66,11 @@ The build is plain static files in `dist/`, so it works on any static host for f
 - [@astrojs/sitemap](https://github.com/withastro/astro) (MIT)
 - [Overpass](https://overpassfont.org) and [Cinzel](https://fonts.google.com/specimen/Cinzel) fonts via Fontsource (SIL Open Font Licence)
 - [flag-icons](https://github.com/lipis/flag-icons) (MIT): country flags in `public/flags/`
-- Plane icon from [Lucide](https://lucide.dev) (ISC). Other icons and the skyline illustrations were drawn for this site.
+- Plane icon from [Lucide](https://lucide.dev) (ISC). Other icons were drawn for this site.
+
+## Photos
+
+14 photos from [Unsplash](https://unsplash.com), free for commercial use under the [Unsplash License](https://unsplash.com/license). They are stored as resized WebP files in `public/images/`, and their sources are listed in `src/data/photos.ts`. The airline lettering on the hero plane's tail was removed so the photo does not suggest a partnership. Swap in real photos of Dhruv, the team and both offices whenever they are ready: replace the files and keep the names.
 
 ## Design references
 

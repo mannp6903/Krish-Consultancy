@@ -5,6 +5,7 @@ import Notice from '../../components/Notice.astro';
 import Icon from '../../components/Icon.astro';
 import { ociServices, ociSources, ociCheckedOn } from '../../data/oci';
 import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
 
 const visitText = { yes: 'In-person visit needed', no: 'Online only', depends: 'Visit depends on timing' };
 ---
@@ -14,16 +15,15 @@ const visitText = { yes: 'In-person visit needed', no: 'Online only', depends: '
   crumbs={[{ label: 'OCI services' }]}
   waMessage="Hi Krish Consultancy, I need help with an OCI application."
 >
-  <section class="page-hero wrap">
-    <h1>OCI services for applicants in Kenya</h1>
-    <p class="lead">We prepare new OCI applications, passport updates and corrections for the High Commission of India in Nairobi: the online form, your documents, photo and appointment.</p>
+  <PhotoHero photo="taj-mahal" title="OCI services for applicants in Kenya" lead="We prepare new OCI applications, passport updates and corrections for the High Commission of India in Nairobi: the online form, your documents, photo and appointment." />
+  <section class="wrap" style="padding-top: 2rem">
     <Notice>We are not the High Commission. New OCI applications must be handed in by you, in person, with an appointment; the High Commission does not accept third-party submissions. We make sure you arrive with everything right the first time.</Notice>
   </section>
 
   <section class="section--tight" aria-labelledby="oci-services-title">
     <div class="wrap">
       <h2 id="oci-services-title" style="font-size: var(--step-2)">Choose what you need</h2>
-      <ul class="services" style="margin-top: 1rem">
+      <ul class="services" style="margin-top: 1rem" data-reveal-stagger>
         {ociServices.map((s) => (
           <li>
             <a href={url(`oci/${s.slug}/`)}>

@@ -2,8 +2,12 @@
 // that changes often (fees, processing times) is linked to the official source
 // instead of copied, so the site never shows an out-of-date number.
 
+import type { PhotoName } from './photos';
+
 export type Visa = {
   slug: string;
+  photo: PhotoName;
+  route: string;
   country: string;
   flag: string;
   summary: string;
@@ -24,6 +28,8 @@ const commonDocs = [
 export const visas: Visa[] = [
   {
     slug: 'canada',
+    photo: 'toronto',
+    route: 'YYZ',
     country: 'Canada',
     flag: 'ca',
     summary:
@@ -43,6 +49,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'usa',
+    photo: 'new-york',
+    route: 'JFK',
     country: 'United States',
     flag: 'us',
     summary:
@@ -60,6 +68,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'uk',
+    photo: 'london',
+    route: 'LHR',
     country: 'United Kingdom',
     flag: 'gb',
     summary:
@@ -77,6 +87,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'australia',
+    photo: 'sydney',
+    route: 'SYD',
     country: 'Australia',
     flag: 'au',
     summary:
@@ -91,6 +103,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'uae',
+    photo: 'dubai',
+    route: 'DXB',
     country: 'United Arab Emirates',
     flag: 'ae',
     summary:
@@ -106,6 +120,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'india',
+    photo: 'taj-mahal',
+    route: 'DEL',
     country: 'India',
     flag: 'in',
     summary:

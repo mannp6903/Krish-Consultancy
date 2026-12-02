@@ -1,6 +1,7 @@
 // Holiday packages. Set fromPrice once Dhruv confirms it; until then the page
 // says the price is quoted for your dates instead of inventing one.
 // Add a day-by-day plan to `days` and it appears on the package page.
+import type { PhotoName } from './photos';
 
 export type Package = {
   slug: string;
@@ -8,7 +9,8 @@ export type Package = {
   destination: string;
   routeFrom: string;
   routeTo: string;
-  art: 'dubai' | 'vietnam';
+  photo: PhotoName;
+  gallery: PhotoName[];
   summary: string;
   highlights: string[];
   includes: string[];
@@ -25,7 +27,8 @@ export const packages: Package[] = [
     destination: 'Dubai, UAE',
     routeFrom: 'NBO',
     routeTo: 'DXB',
-    art: 'dubai',
+    photo: 'dubai',
+    gallery: ['dubai'],
     summary:
       'The classic Dubai trip: the Burj Khalifa, the old souks, the marina and an evening in the desert, with flights, hotel and visa taken care of.',
     highlights: ['Burj Khalifa', 'Gold and spice souks', 'Dubai Marina', 'Desert evening'],
@@ -41,7 +44,8 @@ export const packages: Package[] = [
     destination: 'Vietnam',
     routeFrom: 'NBO',
     routeTo: 'VN',
-    art: 'vietnam',
+    photo: 'ha-long-bay',
+    gallery: ['ha-long-bay', 'hoi-an'],
     summary:
       'Ha Long Bay, lantern-lit Hoi An and the best of Vietnam in one complete tour, with a guide, transfers and most meals included.',
     highlights: ['Ha Long Bay', 'Hoi An old town', 'Guided sightseeing'],

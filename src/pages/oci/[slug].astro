@@ -5,6 +5,8 @@ import Checklist from '../../components/Checklist.astro';
 import Notice from '../../components/Notice.astro';
 import { ociServices, ociSources, ociCheckedOn, type OciService } from '../../data/oci';
 import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
+import Icon from '../../components/Icon.astro';
 
 export function getStaticPaths() {
   return ociServices.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
@@ -25,12 +27,11 @@ const howTo = {
   schema={[howTo]}
   waMessage={`Hi Krish Consultancy, I need help with OCI: ${s.name}.`}
 >
-  <section class="page-hero wrap">
-    <h1>{s.title}</h1>
-    <p class="lead">{s.short}</p>
-  </section>
+  <PhotoHero photo="taj-mahal" title={s.title} lead={s.short}>
+    <p class="photo-hero__kicker" slot="kicker"><Icon name="card" /> OCI services</p>
+  </PhotoHero>
 
-  <section class="section--tight" style="padding-top:0">
+  <section class="section">
     <div class="wrap split">
       <div>
         <dl class="facts">

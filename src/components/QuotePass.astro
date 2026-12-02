@@ -1,5 +1,5 @@
 ---
-// The home page's main tool: a boarding-pass shaped flight quote form.
+// The flight quote form, shaped like a real boarding pass: main section + stub.
 // It writes the trip out as a WhatsApp message. Nothing is sent to or stored on the website.
 import Icon from './Icon.astro';
 import { site, offices } from '../data/site';
@@ -12,38 +12,47 @@ const routing = {
 };
 ---
 <form class="pass" data-quote-pass data-routing={JSON.stringify(routing)} novalidate aria-labelledby="pass-title">
-  <div class="pass__head">
-    <strong id="pass-title">Flight quote</strong>
-    <span>We reply personally on WhatsApp</span>
-  </div>
-
   <svg class="stamp" viewBox="0 0 160 110" aria-hidden="true" focusable="false">
-    <rect x="4" y="4" width="152" height="102" rx="14" fill="none" stroke="currentColor" stroke-width="4" />
-    <rect x="12" y="12" width="136" height="86" rx="9" fill="none" stroke="currentColor" stroke-width="1.6" />
-    <text x="80" y="50" text-anchor="middle" fill="currentColor" font-family="Overpass Variable, sans-serif" font-weight="900" font-size="27" letter-spacing="2">CLEARED</text>
-    <text x="80" y="72" text-anchor="middle" fill="currentColor" font-family="Overpass Variable, sans-serif" font-weight="800" font-size="13.5" letter-spacing="3">FOR TAKEOFF</text>
-    <path d="M58 86h44" stroke="currentColor" stroke-width="2" />
-    <text x="80" y="93" text-anchor="middle" fill="currentColor" font-family="Overpass Variable, sans-serif" font-weight="700" font-size="8" letter-spacing="2">KRISH</text>
-  </svg>
-
-  <div class="pass__body">
-    <fieldset class="pass__trip">
-      <legend class="visually-hidden">Trip type</legend>
-      <label><input type="radio" name="trip" value="Return" checked /><span>Return</span></label>
-      <label><input type="radio" name="trip" value="One way" /><span>One way</span></label>
-    </fieldset>
+      <rect x="4" y="4" width="152" height="102" rx="14" fill="none" stroke="currentColor" stroke-width="4" />
+      <rect x="12" y="12" width="136" height="86" rx="9" fill="none" stroke="currentColor" stroke-width="1.6" />
+      <text x="80" y="50" text-anchor="middle" fill="currentColor" font-family="Overpass Variable, sans-serif" font-weight="900" font-size="27" letter-spacing="2">CLEARED</text>
+      <text x="80" y="72" text-anchor="middle" fill="currentColor" font-family="Overpass Variable, sans-serif" font-weight="800" font-size="13.5" letter-spacing="3">FOR TAKEOFF</text>
+      <path d="M58 86h44" stroke="currentColor" stroke-width="2" />
+    </svg>
+  <div class="pass__main">
+    <div class="pass__top">
+      <h2 class="pass__title" id="pass-title">Flight quote</h2>
+      <fieldset class="pass__trip">
+        <legend class="visually-hidden">Trip type</legend>
+        <label><input type="radio" name="trip" value="Return" checked /><span>Return</span></label>
+        <label><input type="radio" name="trip" value="One way" /><span>One way</span></label>
+      </fieldset>
+    </div>
 
     <div class="pass__route">
       <div class="code-field">
         <label for="q-from">From</label>
         <input id="q-from" name="from" list="airport-list" value="NBO" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
       </div>
-      <Icon name="plane" class="plane" />
+      <div class="flightpath" aria-hidden="true">
+        <svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid meet" data-flightpath>
+          <path id="fp-arc" d="M10 46 C 70 2, 170 2, 230 46" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" opacity="0.55" />
+          <circle cx="10" cy="46" r="4.5" fill="currentColor" />
+          <circle cx="230" cy="46" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
+          <g class="flightpath__plane">
+            <path d="M11 0 4 -1.8-2.5 -9h-3l3.2 7.3-6.2.2-2.4-3.2h-1.8l1.2 4.7-1.2 4.7h1.8l2.4-3.2 6.2.2-3.2 7.3h3L4 1.8Z" />
+            <animateMotion dur="5s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 0.4 1">
+              <mpath href="#fp-arc" />
+            </animateMotion>
+          </g>
+        </svg>
+      </div>
       <div class="code-field code-field--to">
         <label for="q-to">To</label>
-        <input id="q-to" name="to" list="airport-list" placeholder="City or code" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="q-error" />
+        <input id="q-to" name="to" list="airport-list" placeholder="LHR" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-describedby="q-error q-hint" />
       </div>
     </div>
+    <p class="visually-hidden" id="q-hint">Type a city or a three-letter airport code.</p>
     <datalist id="airport-list">
       {airports.map(([code, city]) => <option value={code}>{city}</option>)}
     </datalist>
@@ -73,25 +82,24 @@ const routing = {
           <option>First</option>
         </select>
       </div>
-      <div class="field field--full">
-        <label for="q-name">Your name</label>
-        <input id="q-name" name="name" autocomplete="name" />
-      </div>
     </div>
+  </div>
 
-    <div class="pass__perf" aria-hidden="true"></div>
-
-    <div class="pass__foot">
-      <p class="form-error" id="q-error" role="alert" hidden>Add where you are flying to, as a city or airport code.</p>
-      <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> Get my fare on WhatsApp</button>
-      <p class="pass__note">Opens WhatsApp with your trip written out. Nothing is stored on this website and no payment is taken here.</p>
+  <div class="pass__stub">
+    <div class="field">
+      <label for="q-name">Passenger name</label>
+      <input id="q-name" name="name" autocomplete="name" placeholder="As on your passport" />
     </div>
+    <p class="form-error" id="q-error" role="alert" hidden>Add where you are flying to, as a city or airport code.</p>
+    <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> Get my fare on WhatsApp</button>
+    <p class="pass__note">Opens WhatsApp with your trip written out. Nothing is stored here and no payment is taken.</p>
   </div>
 </form>
 
 <script>
   const kenya = ['NBO', 'MBA', 'KIS', 'EBB', 'DAR', 'ZNZ', 'ADD', 'JNB'];
   const gujarat = ['AMD', 'BDQ', 'STV', 'BOM'];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nice = (v: string) =>
     v ? new Date(`${v}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
 
@@ -100,6 +108,19 @@ const routing = {
     const returnField = form.querySelector<HTMLElement>('[data-return-field]');
     const error = form.querySelector<HTMLElement>('#q-error');
     const to = form.querySelector<HTMLInputElement>('#q-to');
+    const svg = form.querySelector<SVGSVGElement>('[data-flightpath]');
+    if (reduce) svg?.pauseAnimations();
+
+    // Cycle example destinations in the empty "To" field, like a departures board.
+    const examples = ['LHR', 'DXB', 'YYZ', 'JFK', 'SYD', 'BOM'];
+    let i = 0;
+    if (to && !reduce) {
+      setInterval(() => {
+        if (document.activeElement === to || to.value) return;
+        i = (i + 1) % examples.length;
+        to.placeholder = examples[i];
+      }, 2200);
+    }
 
     form.querySelectorAll<HTMLInputElement>('input[name="trip"]').forEach((r) =>
       r.addEventListener('change', () => {
@@ -135,9 +156,8 @@ const routing = {
       ].filter(Boolean);
 
       const number = kenya.includes(from) ? routing.nairobi : gujarat.includes(from) ? routing.anand : routing.default;
-      const link = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
       const a = document.createElement('a');
-      a.href = link;
+      a.href = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
       a.target = '_blank';
       a.rel = 'noopener';
       a.click();

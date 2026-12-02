@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PackageArt from '../../components/PackageArt.astro';
+import Photo from '../../components/Photo.astro';
+import PhotoHero from '../../components/PhotoHero.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Checklist from '../../components/Checklist.astro';
 import Icon from '../../components/Icon.astro';
@@ -29,22 +30,18 @@ const trip = {
   schema={[trip]}
   waMessage={`Hi Krish Consultancy, I am interested in the ${p.name} package.`}
 >
-  <section class="page-hero wrap">
-    <p class="ticket__route"><span>{p.routeFrom}</span><Icon name="plane" /><span>{p.routeTo}</span></p>
-    <h1>{p.name}</h1>
-    <p class="lead">{p.summary}</p>
-  </section>
-  <div class="wrap">
-    <div style="border-radius: var(--radius); overflow: hidden; aspect-ratio: 16 / 6;">
-      <PackageArt art={p.art} />
-    </div>
-  </div>
+  <PhotoHero photo={p.photo} title={p.name} lead={p.summary}>
+    <p class="photo-hero__kicker" slot="kicker"><span>{p.routeFrom}</span><Icon name="plane" /><span>{p.routeTo}</span></p>
+  </PhotoHero>
 
   <section class="section">
     <div class="wrap split">
       <div>
         <h2>What the trip covers</h2>
         <ul class="chips">{p.highlights.map((h) => <li>{h}</li>)}</ul>
+        {p.gallery.length > 1 && (
+          <div class="gallery">{p.gallery.map((g) => <Photo name={g} sizes="(min-width: 960px) 30vw, 100vw" />)}</div>
+        )}
 
         <div class="facts" style="margin-top: 2rem">
           <div class="fact fact--no"><h3>Included</h3><Checklist items={p.includes} /></div>
@@ -64,7 +61,7 @@ const trip = {
         {p.fromPrice
           ? <p class="lead" style="color:var(--ink)"><strong>From {p.fromPrice.currency} {p.fromPrice.amount.toLocaleString('en')}</strong> {p.fromPrice.per}. The final price depends on your dates and is confirmed before you book.</p>
           : <p>Flight fares and hotel rates change daily, so we quote this trip for your exact dates and number of travellers. You see the full price, with everything included, before anything is booked.</p>}
-        {p.art === 'dubai' && <p>The UAE tourist visa is included. Read about <a href={url('visas/uae/')}>UAE visa requirements</a>.</p>}
+        {p.slug === 'dubai-essential' && <p>The UAE tourist visa is included. Read about <a href={url('visas/uae/')}>UAE visa requirements</a>.</p>}
       </div>
       <div class="split__aside">
         <EnquiryForm id="package-enquiry" service="Holiday package" topic={p.name} heading="Get a price for your dates" placeholder="Your travel dates, number of adults and children, and departure city" />

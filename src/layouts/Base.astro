@@ -16,9 +16,10 @@ interface Props {
   schema?: Record<string, unknown>[];
   waMessage?: string;
   fullTitle?: boolean;
+  overlayHeader?: boolean;
 }
 
-const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false } = Astro.props;
+const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false, overlayHeader = false } = Astro.props;
 const suffixed = `${title} | ${site.name}`;
 const pageTitle = fullTitle || suffixed.length > 65 ? title : suffixed;
 // Search results cut descriptions at about 160 characters, so trim at a word boundary.
@@ -83,6 +84,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
@@ -104,7 +106,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="site-header">
+    <header class:list={['site-header', { 'site-header--overlay': overlayHeader }]} data-header>
       <div class="wrap site-header__inner">
         <a class="brand" href={url('')}>
           <BrandMark />
@@ -211,12 +213,41 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
       const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
       const menu = document.getElementById('mobile-nav');
       const label = document.querySelector('[data-menu-label]');
+      const header = document.querySelector<HTMLElement>('[data-header]');
+      const overlay = header?.classList.contains('site-header--overlay');
+      const setSolid = () => header?.classList.toggle('is-solid', window.scrollY > 40 || toggle?.getAttribute('aria-expanded') === 'true');
+      if (overlay) {
+        setSolid();
+        window.addEventListener('scroll', setSolid, { passive: true });
+      }
       toggle?.addEventListener('click', () => {
         const open = toggle.getAttribute('aria-expanded') === 'true';
         toggle.setAttribute('aria-expanded', String(!open));
         if (menu) menu.hidden = open;
         if (label) label.textContent = open ? 'Menu' : 'Close';
+        if (overlay) setSolid();
       });
+
+      // Reveal sections as they scroll into view; grids stagger their children.
+      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      document.querySelectorAll<HTMLElement>('[data-reveal-stagger]').forEach((group) => {
+        [...group.children].forEach((child, i) => {
+          (child as HTMLElement).dataset.reveal = '';
+          (child as HTMLElement).style.setProperty('--d', `${Math.min(i, 8) * 70}ms`);
+        });
+      });
+      const all = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach((en) => {
+            if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+          });
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        all.forEach((el) => io.observe(el));
+      } else {
+        all.forEach((el) => el.classList.add('is-in'));
+      }
+      void items;
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
           toggle.click();

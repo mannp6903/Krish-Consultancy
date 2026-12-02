@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import BrandMark from '../components/BrandMark.astro';
 import Checklist from '../components/Checklist.astro';
 import OfficeCard from '../components/OfficeCard.astro';
+import PhotoHero from '../components/PhotoHero.astro';
 import { site, offices } from '../data/site';
 ---
 <Base
@@ -10,12 +11,9 @@ import { site, offices } from '../data/site';
   description={`Krish Consultancy is a travel and documentation service led by ${site.founder}, with offices in Nairobi, Kenya and Anand, Gujarat.`}
   crumbs={[{ label: 'About' }]}
 >
-  <section class="page-hero wrap">
-    <h1>One team for the ticket, the visa and the paperwork</h1>
-    <p class="lead">Krish Consultancy was set up by {site.founder} so that travellers in Nairobi and Anand have people they can call, who know their case, from the first question to the boarding gate.</p>
-  </section>
+  <PhotoHero photo="hero-plane" title="One team for the ticket, the visa and the paperwork" lead={`Krish Consultancy was set up by ${site.founder} so that travellers in Nairobi and Anand have people they can call, who know their case, from the first question to the boarding gate.`} />
 
-  <section class="section--tight" style="padding-top:0">
+  <section class="section">
     <div class="wrap founder">
       <div class="founder__portrait" aria-hidden="true"><BrandMark class="" /></div>
       <div class="prose">

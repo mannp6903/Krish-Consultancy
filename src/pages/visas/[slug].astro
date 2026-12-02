@@ -5,6 +5,7 @@ import Checklist from '../../components/Checklist.astro';
 import Notice from '../../components/Notice.astro';
 import { visas, type Visa } from '../../data/visas';
 import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
 
 export function getStaticPaths() {
   return visas.map((v) => ({ params: { slug: v.slug }, props: { visa: v } }));
@@ -19,15 +20,11 @@ const isIndia = v.slug === 'india';
   crumbs={[{ label: 'Visas', href: 'visas/' }, { label: v.country }]}
   waMessage={`Hi Krish Consultancy, I need help with a ${v.country} visa.`}
 >
-  <section class="page-hero wrap">
-    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem">
-      <img src={url(`flags/${v.flag}.svg`)} alt="" width="48" height="36" style="border-radius:4px;box-shadow:0 0 0 1px rgba(15,37,71,.12)" />
-    </div>
-    <h1>{v.country} visa help</h1>
-    <p class="lead">{v.summary}</p>
-  </section>
+  <PhotoHero photo={v.photo} title={`${v.country} visa help`} lead={v.summary}>
+    <p class="photo-hero__kicker" slot="kicker"><img src={url(`flags/${v.flag}.svg`)} alt="" width="32" height="24" /> Visa services</p>
+  </PhotoHero>
 
-  <section class="section--tight" style="padding-top:0">
+  <section class="section">
     <div class="wrap split">
       <div>
         <dl class="facts">

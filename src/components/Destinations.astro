@@ -1,0 +1,59 @@
+---
+// Photo gallery of popular destinations. Each tile opens a ready-written WhatsApp fare request.
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { destinations } from '../data/destinations';
+import { site } from '../data/site';
+import { waLink } from '../lib/wa';
+
+interface Props { id?: string; heading?: string; intro?: string }
+const {
+  id = 'destinations',
+  heading = 'Where are you flying next?',
+  intro = 'The trips our travellers book most. Tap one and we will send you today’s fares on WhatsApp.',
+} = Astro.props;
+---
+<section class="section" aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <div class="head-row" data-reveal>
+      <div class="section-head">
+        <h2 id={`${id}-title`}>{heading}</h2>
+        <p>{intro}</p>
+      </div>
+      <div class="scroller-nav">
+        <button type="button" data-scroll="-1" aria-label="Previous destinations" aria-controls={`${id}-grid`}><Icon name="chevronLeft" /></button>
+        <button type="button" data-scroll="1" aria-label="Next destinations" aria-controls={`${id}-grid`}><Icon name="chevronRight" /></button>
+      </div>
+    </div>
+    <div class="dest-grid" id={`${id}-grid`} data-reveal-stagger>
+      {destinations.map((d, i) => (
+        <a
+          class:list={['dest', d.size && `dest--${d.size}`]}
+          href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please send me fares to ${d.name} (${d.from} to ${d.to}).`)}
+          rel="noopener"
+        >
+          <Photo name={d.photo} decorative sizes={d.size === 'big' ? '(min-width: 900px) 50vw, 80vw' : d.size === 'wide' ? '(min-width: 900px) 50vw, 80vw' : '(min-width: 900px) 25vw, 80vw'} />
+          <span class="dest__route"><span class="visually-hidden">From </span>{d.from}<Icon name="plane" /><span class="visually-hidden"> to </span>{d.to}</span>
+          {d.visa && <span class="dest__visa">Visa help</span>}
+          <span class="dest__body">
+            <h3>{d.name}</h3>
+            <p>{d.note}</p>
+            <span class="dest__cta"><Icon name="chat" /> Get fares</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-scroll]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const grid = document.getElementById(btn.getAttribute('aria-controls') || '');
+      if (!grid) return;
+      const card = grid.querySelector<HTMLElement>('.dest');
+      const step = (card?.offsetWidth || 300) + 14;
+      grid.scrollBy({ left: Number(btn.dataset.scroll) * step, behavior: 'smooth' });
+    });
+  });
+</script>

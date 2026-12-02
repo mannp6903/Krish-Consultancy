@@ -5,8 +5,11 @@
 // website never shows a made-up number. Fill these in as Dhruv confirms them.
 // ---------------------------------------------------------------------------
 
+import type { PhotoName } from './photos';
+
 export type Office = {
   slug: string;
+  photo: PhotoName;
   city: string;
   region: string;
   country: string;
@@ -69,6 +72,7 @@ export const site = {
 export const offices: Office[] = [
   {
     slug: 'nairobi',
+    photo: 'nairobi',
     city: 'Nairobi',
     region: 'Nairobi County',
     country: 'Kenya',
@@ -87,6 +91,7 @@ export const offices: Office[] = [
   },
   {
     slug: 'anand',
+    photo: 'ahmedabad',
     city: 'Anand',
     region: 'Gujarat',
     country: 'India',
