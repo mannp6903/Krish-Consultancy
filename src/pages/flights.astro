@@ -41,16 +41,16 @@ const routes = [
   <section class="section section--white" aria-labelledby="routes-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="routes-title">Routes our travellers book most</h2>
+        <h2 id="routes-title">Routes from Nairobi and Ahmedabad</h2>
         <p>Tap a route to ask for today's fare. Different city? Use the quote form or send us a message.</p>
       </div>
-      <ul class="countries">
+      <ul class="services">
         {routes.map(([a, b, ca, cb]) => (
           <li>
-            <a class="country" href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please quote a flight from ${ca} (${a}) to ${cb} (${b}).`)} rel="noopener">
-              <span class="services__icon" style="width:44px;height:44px"><Icon name="plane" /></span>
-              <strong>{ca} to {cb}</strong>
-              <span>{a} to {b}. Ask for today's fare</span>
+            <a href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please quote a flight from ${ca} (${a}) to ${cb} (${b}).`)} rel="noopener">
+              <span class="services__icon"><Icon name="plane" /></span>
+              <h3>{ca} to {cb}</h3>
+              <p>{a} to {b}. Ask for today's fare on WhatsApp.</p>
             </a>
           </li>
         ))}

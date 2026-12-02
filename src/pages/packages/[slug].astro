@@ -25,7 +25,7 @@ const trip = {
 ---
 <Base
   title={`${p.name}: holiday package from Nairobi`}
-  description={`${p.summary} Includes ${p.includes.join(', ').toLowerCase()}.`}
+  description={p.seoDescription}
   crumbs={[{ label: 'Holidays', href: 'packages/' }, { label: p.name }]}
   schema={[trip]}
   waMessage={`Hi Krish Consultancy, I am interested in the ${p.name} package.`}

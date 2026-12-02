@@ -8,6 +8,7 @@ import RouteExplorer from '../components/RouteExplorer.astro';
 import OfficeCard from '../components/OfficeCard.astro';
 import Faq from '../components/Faq.astro';
 import { site, offices } from '../data/site';
+import { visas } from '../data/visas';
 import { packages } from '../data/packages';
 import { url } from '../lib/url';
 import { waLink, telLink } from '../lib/wa';
@@ -22,7 +23,7 @@ const services = [
 ] as const;
 
 const faqs = [
-  { q: 'Do you take payment on this website?', a: 'No. You tell us your trip, we send the full price, timings and baggage details, and nothing is booked until you approve. We explain the ways to pay when we confirm.' },
+  { q: 'Do you take payment on this website?', a: 'No. This website never takes payment. We explain the ways to pay when we confirm your booking.' },
   { q: 'Can you submit my OCI application for me?', a: 'Not in Kenya. The High Commission of India in Nairobi only accepts new OCI applications from the applicant in person, with an appointment. We fill in the form, organise your documents and book the appointment, so your visit is quick.' },
   { q: 'Can you guarantee my visa?', a: 'No one can. Only the embassy or immigration department decides. What we can do is make sure your application is complete, consistent and submitted on time.' },
   { q: 'Which countries do you help with?', a: 'Visas for Canada, the United States, the United Kingdom, Australia, the UAE and India; OCI services for applicants in Kenya; and flights and holidays to anywhere.' },
@@ -54,7 +55,7 @@ const faqSchema = {
     <div class="wrap">
       <div class="hero__copy">
         <h1>Flights, visas and OCI help in Nairobi and Anand</h1>
-        <p class="lead">We book the trip and prepare the papers, and you see the full price before you pay anything.</p>
+        <p class="lead">Tell us your trip on WhatsApp and we sort out the tickets, the forms and the appointments.</p>
         <div class="btn-row">
           <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
           <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call us</a>
@@ -68,7 +69,7 @@ const faqSchema = {
           )}
         </ul>
       </div>
-      <div class="hero__pass"><QuotePass /></div>
+      <div class="hero__pass"><QuotePass intro /></div>
     </div>
   </section>
 
@@ -120,7 +121,7 @@ const faqSchema = {
       <ol class="steps steps--row">
         <li><div><h3>Tell us the trip</h3><p>Send your dates and destination on WhatsApp, or use the quote form at the top of this page.</p></div></li>
         <li><div><h3>Approve the full price</h3><p>We compare the options and send the total price, timings and baggage. Nothing is booked until you say yes.</p></div></li>
-        <li><div><h3>Booked and confirmed</h3><p>We book it and send your confirmation, with everything you need for the journey.</p></div></li>
+        <li><div><h3>Booked and confirmed</h3><p>We book it and send your confirmation, with everything you need for the trip.</p></div></li>
       </ol>
     </div>
   </section>
@@ -130,15 +131,15 @@ const faqSchema = {
     <div class="wrap">
       <div class="section-head" style="margin-bottom: 1.5rem">
         <h2 id="direct-title">Talk to {site.founder} and the team</h2>
-        <p class="lead">Every message is handled personally by our staff in Nairobi and Anand.</p>
+        <p class="lead">Message us on WhatsApp with your trip, or call to talk it through.</p>
       </div>
       <div class="btn-row">
         <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
         <a class="btn btn--ghost btn--on-photo" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
       </div>
-      <ul class="flag-row" aria-label="Countries our travellers visit most">
-        {site.servedCountries.map((c) => (
-          <li><img src={url(`flags/${c.code}.svg`)} alt="" width="28" height="21" />{c.name}</li>
+      <ul class="flag-row" aria-label="Countries we help with visas">
+        {visas.map((v) => (
+          <li><img src={url(`flags/${v.flag}.svg`)} alt="" width="28" height="21" />{v.country}</li>
         ))}
       </ul>
     </div>

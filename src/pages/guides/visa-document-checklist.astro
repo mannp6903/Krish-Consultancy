@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import { guides, articleSchema } from '../../data/guides';
 import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
 const g = guides[2];
 ---
 <Base
@@ -12,11 +13,11 @@ const g = guides[2];
   schema={[articleSchema(g.slug, Astro.site!, import.meta.env.BASE_URL)]}
   waMessage="Hi Krish Consultancy, can you check my visa documents?"
 >
-  <article class="wrap article section--tight">
-    <div class="split">
+  <article class="article">
+    <PhotoHero photo="london" compact title={g.title} lead="Every country has its own form, but the questions behind it are nearly the same: who are you, can you pay for the trip, and will you go home afterwards?" />
+    <div class="wrap section--tight split">
       <div class="prose">
-        <h1 style="font-size: var(--step-3)">{g.title}</h1>
-        <p class="lead">Every country has its own form, but the questions behind it are nearly the same: who are you, can you pay for the trip, and will you go home afterwards? Each document answers one of those questions.</p>
+        <p>Each document answers one of those questions.</p>
 
         <h2>A passport that lasts the trip</h2>
         <p>Your passport must be valid for your whole stay, and some countries want months to spare and blank pages. Check the rule for your destination before anything else; renewing first is often faster than being refused.</p>

@@ -15,7 +15,7 @@ const Heading = level;
   <Heading class="office__name">{o.city}</Heading>
   <p class="muted" style="margin:0">{o.region}, {o.country}</p>
   <ul class="office__meta">
-    <li><Icon name="pin" /><span>{o.street ? `${o.street}, ${o.city}` : 'Street address shared on WhatsApp when you book a visit'}</span></li>
+    <li><Icon name="pin" /><span>{o.street ? `${o.street}, ${o.city}` : 'Ask on WhatsApp for directions'}</span></li>
     <li><Icon name="clock" /><span>{o.hours}</span></li>
     <li><Icon name="phone" /><a href={telLink(o.phoneDigits)}>{o.phoneDisplay}</a></li>
   </ul>

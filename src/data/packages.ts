@@ -12,6 +12,8 @@ export type Package = {
   photo: PhotoName;
   gallery: PhotoName[];
   summary: string;
+  /** Search result description, 70 to 165 characters. */
+  seoDescription: string;
   highlights: string[];
   includes: string[];
   excludes: string[];
@@ -23,6 +25,8 @@ export type Package = {
 export const packages: Package[] = [
   {
     slug: 'dubai-essential',
+    seoDescription:
+      'Dubai Essential holiday package: the Burj Khalifa, the souks, the marina and a desert evening, with return flights, hotel and UAE tourist visa included.',
     name: 'Dubai Essential',
     destination: 'Dubai, UAE',
     routeFrom: 'NBO',
@@ -40,6 +44,8 @@ export const packages: Package[] = [
   },
   {
     slug: 'vietnam-highlights',
+    seoDescription:
+      'Vietnam Highlights holiday package: Ha Long Bay and Hoi An, with flights, the Vietnam visa, 4-star hotels, a tour guide and most meals included.',
     name: 'Vietnam Highlights',
     destination: 'Vietnam',
     routeFrom: 'NBO',

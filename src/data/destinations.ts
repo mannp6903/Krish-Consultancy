@@ -1,6 +1,6 @@
 import type { PhotoName } from './photos';
 
-// Popular destinations shown in the home page gallery. Each tile opens a WhatsApp fare request.
+// Destinations shown in the home page route explorer and the holidays gallery. Each opens a WhatsApp fare request.
 export type Destination = {
   name: string;
   country: string;
@@ -20,7 +20,7 @@ export const destinations: Destination[] = [
   { name: 'New York', country: 'United States', photo: 'new-york', from: 'NBO', to: 'JFK', note: 'The city that never sleeps', visa: 'visas/usa/' },
   { name: 'Sydney', country: 'Australia', photo: 'sydney', from: 'NBO', to: 'SYD', note: 'Harbour, beaches and family', visa: 'visas/australia/' },
   { name: 'Maldives', country: 'Maldives', photo: 'maldives', from: 'NBO', to: 'MLE', note: 'Overwater villas and lagoons' },
-  { name: 'Maasai Mara', country: 'Kenya', photo: 'maasai-mara', from: 'AMD', to: 'NBO', note: 'Safari from Gujarat to Kenya' },
+  { name: 'Maasai Mara', country: 'Kenya', photo: 'maasai-mara', from: 'AMD', to: 'NBO', note: 'Wildlife on the open plains of Kenya' },
 ];
 
 // Map positions (longitude, latitude) for the route explorer.

@@ -6,6 +6,7 @@ import EnquiryForm from '../../components/EnquiryForm.astro';
 import { guides, articleSchema } from '../../data/guides';
 import { ociSources, ociCheckedOn } from '../../data/oci';
 import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
 const g = guides[0];
 ---
 <Base
@@ -15,12 +16,12 @@ const g = guides[0];
   schema={[articleSchema(g.slug, Astro.site!, import.meta.env.BASE_URL)]}
   waMessage="Hi Krish Consultancy, I would like help with a new OCI application."
 >
-  <article class="wrap article section--tight">
-    <div class="split">
+  <article class="article">
+    <PhotoHero photo="taj-mahal" compact title={g.title} lead="An OCI card lets people of Indian origin, and foreign spouses of Indian citizens or OCI cardholders, visit India without applying for a visa each time.">
+      <p class="photo-hero__note">Checked against the High Commission of India, Nairobi, on {ociCheckedOn}.</p>
+    </PhotoHero>
+    <div class="wrap section--tight split">
       <div class="prose">
-        <h1 style="font-size: var(--step-3)">{g.title}</h1>
-        <p class="muted small">Checked against the High Commission of India, Nairobi, on {ociCheckedOn}.</p>
-        <p class="lead">An OCI card lets people of Indian origin, and foreign spouses of Indian citizens or OCI cardholders, visit India without applying for a visa each time. In Kenya, you apply online and then hand in your papers in person at the High Commission of India in Gigiri.</p>
 
         <Notice>The High Commission accepts new OCI applications only from the applicant in person, with a prior appointment. Third-party submissions are not allowed, so an agent can prepare everything but cannot hand it in for you.</Notice>
 

@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Notice from '../../components/Notice.astro';
-import { visas } from '../../data/visas';
+import { visas, visasCheckedOn } from '../../data/visas';
 import { url } from '../../lib/url';
 import Photo from '../../components/Photo.astro';
 import PhotoHero from '../../components/PhotoHero.astro';
@@ -15,7 +15,7 @@ import PhotoHero from '../../components/PhotoHero.astro';
 >
   <PhotoHero photo="london" title="Visa help for Canada, the USA, the UK, Australia, the UAE and India" lead="We work out which visa fits your trip, build your document checklist, fill in the forms and book your appointment. Nothing is submitted until you have checked it." />
   <section class="wrap" style="padding-top: 2rem">
-    <Notice>Only the embassy or immigration department decides a visa. We make sure your application is complete, consistent and on time. We are a private service, not a government office.</Notice>
+    <Notice>Only the embassy or immigration department decides a visa. We make sure your application is complete, consistent and on time. We are a private service, independent of any government.</Notice>
   </section>
 
   <section class="section--tight" aria-labelledby="countries-title">
@@ -42,11 +42,17 @@ import PhotoHero from '../../components/PhotoHero.astro';
         <h2 id="how-title">How we help with a visa</h2>
         <ol class="steps steps--plain" style="margin-top: 1.5rem">
           <li><p>We ask about your trip, your work or studies and your travel history, then confirm which visa fits.</p></li>
-          <li><p>You get a document checklist matched to your case, not a generic list.</p></li>
+          <li><p>You get a document checklist matched to your case.</p></li>
           <li><p>We fill in the application with you and check every answer against your documents.</p></li>
           <li><p>We book your appointment, biometrics or interview, and tell you what to bring.</p></li>
           <li><p>We follow the application with you until you have a decision.</p></li>
         </ol>
+        <div class="sources">
+          <strong>Official sources{visasCheckedOn && `, checked ${visasCheckedOn}`}</strong>
+          <ul>
+            {visas.flatMap((v) => v.official.map((o) => <li>{v.country}: <a href={o.url} rel="noopener">{o.label}</a></li>))}
+          </ul>
+        </div>
       </div>
       <div class="split__aside">
         <EnquiryForm id="visa-enquiry" service="Visa" heading="Ask about your visa" placeholder="Which country, what kind of trip, and when do you want to travel?" />

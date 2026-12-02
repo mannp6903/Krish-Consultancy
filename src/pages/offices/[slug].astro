@@ -19,8 +19,7 @@ const local = {
   name: `${site.name}, ${o.city}`,
   url: new URL(url(`offices/${o.slug}/`), siteUrl).href,
   telephone: `+${o.phoneDigits}`,
-  parentOrganization: { '@id': new URL('/#org', siteUrl).href },
-  currenciesAccepted: o.currency,
+  parentOrganization: { '@id': new URL(`${url('')}#org`, siteUrl).href },
   address: {
     '@type': 'PostalAddress',
     ...(o.street ? { streetAddress: o.street } : {}),
@@ -34,13 +33,13 @@ const local = {
 const links = [
   { href: 'flights/', icon: 'plane', label: `Flights from ${o.airport} and nearby airports` },
   { href: 'visas/', icon: 'passport', label: 'Visas for Canada, the USA, the UK, Australia, the UAE and India' },
-  { href: 'oci/', icon: 'card', label: o.countryCode === 'KE' ? 'OCI applications for the High Commission of India, Nairobi' : 'OCI questions for family members abroad' },
+  { href: 'oci/', icon: 'card', label: 'OCI services for applicants in Kenya' },
   { href: 'packages/', icon: 'suitcase', label: 'Holiday packages' },
 ] as const;
 ---
 <Base
   title={`Travel agent in ${o.city}: flights, visas and OCI help`}
-  description={`${site.name} in ${o.city}, ${o.country}. ${o.intro}`}
+  description={`Flights, visa help, OCI services and holiday packages from ${site.name} in ${o.city}, ${o.country}. ${site.openingNote}.`}
   crumbs={[{ label: 'Contact', href: 'contact/' }, { label: o.city }]}
   schema={[local]}
   waMessage={`Hi Krish Consultancy ${o.city}, I have a question.`}

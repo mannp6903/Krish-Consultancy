@@ -23,7 +23,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
 <section class="routes" aria-labelledby="routes-title" data-routes>
   <div class="wrap">
     <div class="routes__head">
-      <h2 id="routes-title">Popular routes from Nairobi and Anand</h2>
+      <h2 id="routes-title">Routes from Nairobi and Anand</h2>
       <p>Pick a destination to see the route, then ask for today’s fares in one tap.</p>
     </div>
 
@@ -35,7 +35,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
 
     <div class="routes__stage">
       <div class="routes__map">
-        <img class="routes__land" src={url('world-map.svg')} alt="" width={MAP_W} height={MAP_H} loading="lazy" />
+        <div class="routes__land" style={`--map-mask: url(${url('world-map.svg')})`}></div>
         <svg class="routes__svg" viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" focusable="false">
           {items.map((i) => <path class="arc-base" d={i.path} />)}
           {items.map((i, idx) => <path class:list={['arc-live', { 'is-active': idx === 0 }]} id={`arc-${i.id}`} data-arc={i.id} d={i.path} pathLength="1" />)}
@@ -105,8 +105,10 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
       });
     };
 
+    // A visitor's own pick cancels the first-view intro, so it never undoes their choice.
+    let io: IntersectionObserver | undefined;
     root.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) =>
-      el.addEventListener('click', () => pick(el.dataset.pick as string)),
+      el.addEventListener('click', () => { io?.disconnect(); pick(el.dataset.pick as string); }),
     );
 
     // The first route flies once when the map comes into view. After that the
@@ -114,8 +116,8 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
     if (reduce) {
       root.querySelectorAll<SVGGElement>('[data-plane]').forEach((g) => g.classList.remove('is-active'));
     } else if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) { pick(ids[0]); io.disconnect(); }
+      io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { pick(ids[0]); io?.disconnect(); }
       }, { threshold: 0.4 });
       io.observe(root);
     }

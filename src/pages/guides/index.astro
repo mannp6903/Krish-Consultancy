@@ -2,17 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import { guides } from '../../data/guides';
 import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
 ---
 <Base
   title="Travel, visa and OCI guides"
   description="Plain-language guides to OCI applications in Kenya, passport updates and visa documents, checked against official sources."
   crumbs={[{ label: 'Guides' }]}
 >
-  <section class="page-hero wrap">
-    <h1>Guides to the paperwork</h1>
-    <p class="lead">Plain-language answers to the questions we hear most, checked against the official sources and dated so you know how current they are.</p>
-  </section>
-  <section class="section--tight" style="padding-top:0">
+  <PhotoHero photo="hero-plane" title="Guides to the paperwork" lead="Plain-language answers about OCI cards and visa documents, with links to the official sources." />
+  <section class="section">
     <div class="wrap prose">
       <ul class="guide-list">
         {guides.map((g) => (

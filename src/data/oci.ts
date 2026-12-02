@@ -16,6 +16,8 @@ export type OciService = {
   name: string;
   title: string;
   short: string;
+  /** Search result description, 70 to 165 characters. */
+  seoDescription: string;
   visit: 'yes' | 'no' | 'depends';
   visitNote: string;
   feeNote?: string;
@@ -27,6 +29,8 @@ export type OciService = {
 export const ociServices: OciService[] = [
   {
     slug: 'new-application',
+    seoDescription:
+      'Apply for a new OCI card in Kenya: who qualifies, the documents, the photo rules and the in-person appointment at the High Commission of India in Nairobi.',
     name: 'New OCI card',
     title: 'Apply for a new OCI card',
     short: 'For people of Indian origin, and spouses of Indian citizens or OCI cardholders, applying for the first time.',
@@ -54,6 +58,8 @@ export const ociServices: OciService[] = [
   },
   {
     slug: 'new-passport',
+    seoDescription:
+      'Link a new passport to your OCI card. Free within three months of getting it; after that, a fee and a visit to the High Commission of India in Nairobi.',
     name: 'New passport update',
     title: 'Update your OCI after getting a new passport',
     short: 'Link your new passport number to your existing OCI card.',
@@ -79,6 +85,8 @@ export const ociServices: OciService[] = [
   },
   {
     slug: 'address-occupation',
+    seoDescription:
+      'Change the address or occupation on your OCI card online: the steps, the proof you need and how to download your updated digital card.',
     name: 'Address or occupation change',
     title: 'Change the address or occupation on your OCI',
     short: 'Update the address or occupation recorded on your OCI.',
@@ -94,6 +102,8 @@ export const ociServices: OciService[] = [
   },
   {
     slug: 'personal-details',
+    seoDescription:
+      'Change the name, date of birth or nationality on your OCI card, for example after marriage: the steps, the documents and the visit in Nairobi.',
     name: 'Name, date of birth or nationality change',
     title: 'Change your name, date of birth or nationality on your OCI',
     short: 'Correct or change personal details on your OCI, such as your name after marriage.',

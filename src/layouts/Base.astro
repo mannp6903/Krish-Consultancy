@@ -2,6 +2,7 @@
 import '@fontsource-variable/anek-latin/wdth.css';
 import '@fontsource/cinzel/600.css';
 import '../styles/global.css';
+import tokens from '../styles/global.css?raw';
 import BrandMark from '../components/BrandMark.astro';
 import Icon from '../components/Icon.astro';
 import { site, offices, nav } from '../data/site';
@@ -22,8 +23,17 @@ interface Props {
 const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false, overlayHeader = false } = Astro.props;
 const suffixed = `${title} | ${site.name}`;
 const pageTitle = fullTitle || suffixed.length > 65 ? title : suffixed;
-// Search results cut descriptions at about 160 characters, so trim at a word boundary.
-const metaDescription = description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description;
+// Titles and descriptions are written to fit search results, never cut off.
+// A page outside these limits stops the build, so it is fixed before launch.
+if (pageTitle.length < 30 || pageTitle.length > 65) {
+  throw new Error(`Title for ${Astro.url.pathname} is ${pageTitle.length} characters (needs 30 to 65): "${pageTitle}"`);
+}
+if (description.length < 70 || description.length > 165) {
+  throw new Error(`Description for ${Astro.url.pathname} is ${description.length} characters (needs 70 to 165): "${description}"`);
+}
+const metaDescription = description;
+// The browser bar colour is the brand navy, read from the --ink token so no colour lives outside :root.
+const themeColor = tokens.match(/--ink:\s*([^;]+);/)?.[1].trim();
 const siteUrl = Astro.site ?? new URL('https://krishconsultancy.com');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(url('og.jpg'), siteUrl).href;
@@ -31,7 +41,7 @@ const path = Astro.url.pathname;
 const isCurrent = (href: string) => path.startsWith(url(href));
 const year = new Date().getFullYear();
 
-const orgId = new URL('/#org', siteUrl).href;
+const orgId = new URL(`${url('')}#org`, siteUrl).href;
 const agency = {
   '@context': 'https://schema.org',
   '@type': 'TravelAgency',
@@ -45,7 +55,7 @@ const agency = {
   ...(site.email ? { email: site.email } : {}),
   founder: { '@type': 'Person', name: site.founder },
   sameAs: [`https://www.instagram.com/${site.instagram}/`],
-  areaServed: ['Kenya', 'India', ...site.servedCountries.map((c) => c.name)],
+  areaServed: [...new Set(offices.map((o) => o.country))],
   ...(site.googleRating
     ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: site.googleRating.value, reviewCount: site.googleRating.count } }
     : {}),
@@ -93,7 +103,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
     <link rel="icon" href={url('favicon-32.png')} type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
-    <meta name="theme-color" content="#0b2940" />
+    {themeColor && <meta name="theme-color" content={themeColor} />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
@@ -166,7 +176,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
                 <span class="brand__sub">{site.tagline}</span>
               </span>
             </a>
-            <p>Flights, visas, OCI help and holidays, handled personally by {site.founder} and the team in Nairobi and Anand.</p>
+            <p>Flights, visas, OCI help and holidays from {site.founder} and the team in Nairobi and Anand.</p>
           </div>
           <div>
             <h2>Services</h2>
@@ -200,7 +210,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
           {site.licences.length > 0 && (
             <p>{site.licences.map((l, i) => <>{i > 0 && ', '}{l.label} {l.number}</>)}</p>
           )}
-          <p>Krish Consultancy is a private travel and documentation service, not a government office. Visa and OCI decisions are made only by the relevant government.</p>
+          <p>Krish Consultancy is a private travel and documentation service, independent of any government. Visa and OCI decisions are made only by the relevant government.</p>
           <p>© {year} {site.name}. <a href={url('privacy/')}>Privacy</a>, <a href={url('terms/')}>Terms and refunds</a>.</p>
         </div>
       </div>

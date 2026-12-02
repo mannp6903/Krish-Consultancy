@@ -1,5 +1,5 @@
 ---
-// Photo gallery of popular destinations. Each tile opens a ready-written WhatsApp fare request.
+// Photo gallery of destinations (holidays page). Each tile opens a ready-written WhatsApp fare request.
 import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import { destinations } from '../data/destinations';
@@ -10,7 +10,7 @@ interface Props { id?: string; heading?: string; intro?: string }
 const {
   id = 'destinations',
   heading = 'Where are you flying next?',
-  intro = 'The trips our travellers book most. Tap one and we will send you today’s fares on WhatsApp.',
+  intro = 'Tap one and we will send you today’s fares on WhatsApp.',
 } = Astro.props;
 ---
 <section class="section" aria-labelledby={`${id}-title`}>

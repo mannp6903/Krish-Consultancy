@@ -14,7 +14,7 @@ export const GET: APIRoute = ({ site: siteUrl }) => {
     '',
     `> ${site.description}`,
     '',
-    `Founder: ${site.founder}. Offices: ${offices.map((o) => `${o.city}, ${o.country}`).join(' and ')}. ${site.openingNote}. Contact by WhatsApp or phone on ${site.phoneDisplay}. No payments are taken on the website. Krish Consultancy is a private service, not a government office.`,
+    `Founder: ${site.founder}. Offices: ${offices.map((o) => `${o.city}, ${o.country}`).join(' and ')}. ${site.openingNote}. Contact by WhatsApp or phone on ${site.phoneDisplay}. No payments are taken on the website. Krish Consultancy is a private service, independent of any government.`,
     '',
     '## Services',
     `- [Flight bookings](${u('flights/')}): flights from Nairobi, Ahmedabad and worldwide, priced on WhatsApp before booking`,

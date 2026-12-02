@@ -26,7 +26,6 @@ export type Office = {
   whatsappDigits: string;
   /** Google Maps link for the office. Leave '' until the Google Business Profile exists. */
   mapUrl: string;
-  currency: string;
   intro: string;
 };
 
@@ -36,7 +35,7 @@ export const site = {
   name: 'Krish Consultancy',
   tagline: 'Your dreams are cleared for takeoff',
   description:
-    'Flight bookings, visa help, OCI services and holiday packages from Nairobi and Anand. Handled personally, with the full price confirmed before you pay.',
+    'Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy, with offices in Nairobi, Kenya and Anand, Gujarat.',
   founder: 'Dhruv Patel',
   instagram: 'krishconsultancy1423',
   email: '', // TODO: e.g. hello@krishconsultancy.com
@@ -60,13 +59,6 @@ export const site = {
     ociApplicationsPrepared: null as null | number,
   },
 
-  servedCountries: [
-    { code: 'au', name: 'Australia' },
-    { code: 'us', name: 'United States' },
-    { code: 'ca', name: 'Canada' },
-    { code: 'gb', name: 'United Kingdom' },
-    { code: 'in', name: 'India' },
-  ],
 };
 
 export const offices: Office[] = [
@@ -85,7 +77,6 @@ export const offices: Office[] = [
     phoneDigits: site.phoneDigits,
     whatsappDigits: site.whatsappDigits,
     mapUrl: '',
-    currency: 'KES',
     intro:
       'Our Nairobi desk books flights out of Jomo Kenyatta International, prepares OCI applications for the High Commission of India in Gigiri, and handles visas for Australia, the USA, Canada, the UK, the UAE and India.',
   },
@@ -104,9 +95,8 @@ export const offices: Office[] = [
     phoneDigits: site.phoneDigits,
     whatsappDigits: site.whatsappDigits,
     mapUrl: '',
-    currency: 'INR',
     intro:
-      'Our Anand desk helps families across Gujarat with flights from Ahmedabad and Vadodara, visitor and student visas for Australia, the USA, Canada and the UK, and trips to see relatives in Kenya.',
+      'Our Anand desk helps families in Gujarat with flights from Ahmedabad, visitor and student visas for Canada, the USA, the UK and Australia, and holiday packages.',
   },
 ];
 

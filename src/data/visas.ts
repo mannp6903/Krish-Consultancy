@@ -4,6 +4,10 @@
 
 import type { PhotoName } from './photos';
 
+/** The date the official links below were last opened and checked, e.g. '2 December 2026'.
+ *  Leave '' until they have been checked; the date is then hidden. */
+export const visasCheckedOn = '';
+
 export type Visa = {
   slug: string;
   photo: PhotoName;
@@ -11,6 +15,8 @@ export type Visa = {
   country: string;
   flag: string;
   summary: string;
+  /** Search result description, 70 to 165 characters. */
+  seoDescription: string;
   types: { name: string; who: string }[];
   documents: string[];
   extraSteps: string[];
@@ -28,6 +34,8 @@ const commonDocs = [
 export const visas: Visa[] = [
   {
     slug: 'canada',
+    seoDescription:
+      'Canada visitor visa, Super Visa and study permit help from Nairobi and Anand: document checklist, forms, biometrics booking and the official IRCC links.',
     photo: 'toronto',
     route: 'YYZ',
     country: 'Canada',
@@ -49,6 +57,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'usa',
+    seoDescription:
+      'US B1/B2 visitor and F-1 student visa help from Nairobi and Anand: the DS-160 form, document checklist, interview preparation and official links.',
     photo: 'new-york',
     route: 'JFK',
     country: 'United States',
@@ -68,6 +78,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'uk',
+    seoDescription:
+      'UK Standard Visitor and Student visa help from Nairobi and Anand: the online form, document checklist, biometrics appointment and GOV.UK links.',
     photo: 'london',
     route: 'LHR',
     country: 'United Kingdom',
@@ -87,6 +99,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'australia',
+    seoDescription:
+      'Australia visitor (subclass 600) and student (subclass 500) visa help from Nairobi and Anand: document checklist, online lodging and official links.',
     photo: 'sydney',
     route: 'SYD',
     country: 'Australia',
@@ -103,6 +117,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'uae',
+    seoDescription:
+      'UAE tourist visa help from Nairobi and Anand, on its own or with a Dubai package: the documents you need and the official UAE government link.',
     photo: 'dubai',
     route: 'DXB',
     country: 'United Arab Emirates',
@@ -120,6 +136,8 @@ export const visas: Visa[] = [
   },
   {
     slug: 'india',
+    seoDescription:
+      'Indian e-Visa help for Kenyans and other eligible passport holders: e-Tourist, e-Business and e-Medical visas, the documents and the official portal.',
     photo: 'taj-mahal',
     route: 'DEL',
     country: 'India',

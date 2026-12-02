@@ -5,6 +5,7 @@ import EnquiryForm from '../../components/EnquiryForm.astro';
 import { guides, articleSchema } from '../../data/guides';
 import { ociSources, ociCheckedOn } from '../../data/oci';
 import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
 const g = guides[1];
 ---
 <Base
@@ -14,12 +15,12 @@ const g = guides[1];
   schema={[articleSchema(g.slug, Astro.site!, import.meta.env.BASE_URL)]}
   waMessage="Hi Krish Consultancy, I have a new passport and need to update my OCI."
 >
-  <article class="wrap article section--tight">
-    <div class="split">
+  <article class="article">
+    <PhotoHero photo="taj-mahal" compact title={g.title} lead="When you get a new passport, your OCI record still shows the old passport number. Updating it is quick, and much cheaper if you do it within three months.">
+      <p class="photo-hero__note">Checked against the High Commission of India, Nairobi, on {ociCheckedOn}.</p>
+    </PhotoHero>
+    <div class="wrap section--tight split">
       <div class="prose">
-        <h1 style="font-size: var(--step-3)">{g.title}</h1>
-        <p class="muted small">Checked against the High Commission of India, Nairobi, on {ociCheckedOn}.</p>
-        <p class="lead">When you get a new passport, your OCI record still shows the old passport number. Updating it is quick, and much cheaper if you do it within three months.</p>
 
         <h2>Within three months: free, no visit</h2>
         <p>The High Commission in Nairobi lists the passport update as free if you apply within three months of receiving the new passport, and you do not need to visit.</p>
