@@ -14,7 +14,7 @@ import Destinations from '../../components/Destinations.astro';
 >
   <PhotoHero photo="maldives" title="Holidays with flights, hotel and visa in one booking" lead="Every package is confirmed with full inclusions before you book. Prices depend on your dates, so we quote the current fare and hotel rate for you." />
   <section class="section">
-    <div class="wrap tickets" data-reveal-stagger>
+    <div class="wrap tickets">
       {packages.map((p) => <PackageCard pkg={p} headingLevel="h2" />)}
     </div>
   </section>

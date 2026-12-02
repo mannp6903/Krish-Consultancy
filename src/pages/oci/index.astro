@@ -23,7 +23,7 @@ const visitText = { yes: 'In-person visit needed', no: 'Online only', depends: '
   <section class="section--tight" aria-labelledby="oci-services-title">
     <div class="wrap">
       <h2 id="oci-services-title" style="font-size: var(--step-2)">Choose what you need</h2>
-      <ul class="services" style="margin-top: 1rem" data-reveal-stagger>
+      <ul class="services" style="margin-top: 1rem">
         {ociServices.map((s) => (
           <li>
             <a href={url(`oci/${s.slug}/`)}>

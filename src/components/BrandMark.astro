@@ -1,14 +1,9 @@
 ---
-// The gold "K" monogram on navy, redrawn as a simple vector mark.
-interface Props { class?: string }
-const { class: className = 'brand__mark' } = Astro.props;
+// The Krish Consultancy "K" with the peacock feather, taken from the brand's own
+// logo. The navy is keyed out, so it is meant to sit on the navy (ink) ground.
+import { url } from '../lib/url';
+interface Props { class?: string; size?: number }
+const { class: className = 'brand__mark', size = 48 } = Astro.props;
+const width = Math.round((size * 139) / 144);
 ---
-<svg class={className} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-  <rect width="40" height="40" rx="10" fill="#062f36" />
-  <g stroke="#ffb627" fill="none">
-    <path d="M14 10v20" stroke-width="3.4" />
-    <path d="M14.6 21.4 26.5 10" stroke-width="2.6" />
-    <path d="M18.4 18.2 27.5 30" stroke-width="3.4" />
-    <path d="M10.5 10h7M10.5 30h7M23 10h7M24 30h7" stroke-width="1.4" />
-  </g>
-</svg>
+<img class={className} src={url('logo-mark.webp')} alt="" width={width} height={size} decoding="async" />

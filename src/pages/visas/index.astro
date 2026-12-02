@@ -21,7 +21,7 @@ import PhotoHero from '../../components/PhotoHero.astro';
   <section class="section--tight" aria-labelledby="countries-title">
     <div class="wrap">
       <h2 id="countries-title" style="font-size: var(--step-2)">Choose a destination</h2>
-      <ul class="country-cards" style="margin-top: 1rem" data-reveal-stagger>
+      <ul class="country-cards" style="margin-top: 1rem">
         {visas.map((v) => (
           <li>
             <a class="ccard" href={url(`visas/${v.slug}/`)}>

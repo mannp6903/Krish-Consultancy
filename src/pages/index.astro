@@ -5,8 +5,6 @@ import Icon from '../components/Icon.astro';
 import PackageCard from '../components/PackageCard.astro';
 import Photo from '../components/Photo.astro';
 import RouteExplorer from '../components/RouteExplorer.astro';
-import Ticker from '../components/Ticker.astro';
-import DepartureBoard from '../components/DepartureBoard.astro';
 import OfficeCard from '../components/OfficeCard.astro';
 import Faq from '../components/Faq.astro';
 import { site, offices } from '../data/site';
@@ -14,11 +12,13 @@ import { packages } from '../data/packages';
 import { url } from '../lib/url';
 import { waLink, telLink } from '../lib/wa';
 
+// Four services in two rows of unequal width, so the section reads as a spread
+// rather than a row of identical cards.
 const services = [
-  { href: 'flights/', icon: 'plane', photo: 'window-wing', more: 'Get a flight quote', title: 'Flight bookings', text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage rules explained before you book.' },
-  { href: 'visas/', icon: 'passport', photo: 'london', more: 'See visa help', title: 'Visa help', text: 'Visitor and student visas for Canada, the USA, the UK, Australia, the UAE and India, checked before you submit.' },
-  { href: 'oci/', icon: 'card', photo: 'taj-mahal', more: 'See OCI services', title: 'OCI services', text: 'New OCI cards, passport updates and corrections for applicants in Kenya, prepared for the High Commission of India.' },
-  { href: 'packages/', icon: 'suitcase', photo: 'maldives', more: 'Browse holidays', title: 'Holiday packages', text: 'Dubai, Vietnam and trips built around your dates, with flights, hotel and visa in one price.' },
+  { href: 'flights/', photo: 'window-wing', more: 'Flight quotes', title: 'Flight bookings', text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage rules explained before you book.', size: 'wide' },
+  { href: 'oci/', photo: 'taj-mahal', more: 'OCI services', title: 'OCI cards and updates', text: 'New OCI cards, passport updates and corrections for applicants in Kenya, prepared for the High Commission of India.', size: 'narrow' },
+  { href: 'visas/', photo: 'london', more: 'Visa help', title: 'Visitor and student visas', text: 'Canada, the USA, the UK, Australia, the UAE and India, with every form checked before you submit.', size: 'narrow' },
+  { href: 'packages/', photo: 'maldives', more: 'Holiday packages', title: 'Holidays with the visa included', text: 'Dubai, Vietnam or a trip built around your dates, with flights, hotel and visa in one price.', size: 'wide' },
 ] as const;
 
 const faqs = [
@@ -53,16 +53,11 @@ const faqSchema = {
     <div class="hero__bg"><Photo name="hero-plane" priority sizes="100vw" decorative /></div>
     <div class="wrap">
       <div class="hero__copy">
-        <DepartureBoard />
-        <h1>Flights, visas and OCI help from people who answer the phone.</h1>
-        <p class="lead">
-          Krish Consultancy books flights and holidays and prepares visa and OCI applications for families in Nairobi, Anand and beyond.
-          Tell us your trip and we reply personally, with the full price before you pay.
-        </p>
+        <h1>Flights, visas and OCI help in Nairobi and Anand</h1>
+        <p class="lead">We book the trip and prepare the papers, and you see the full price before you pay anything.</p>
         <div class="btn-row">
           <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
-          <a class="btn btn--ghost" href={url('oci/')}>OCI help</a>
-          <a class="btn btn--ghost" href={url('visas/')}>Visa help</a>
+          <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call us</a>
         </div>
         <ul class="hero__facts">
           <li><Icon name="pin" /> Nairobi, Kenya</li>
@@ -79,43 +74,39 @@ const faqSchema = {
 
   <section class="section after-hero" aria-labelledby="services-title">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 id="services-title">Four things we handle, start to finish</h2>
-        <p>One team for the ticket, the visa and the paperwork, so nothing falls between two offices.</p>
+      <div class="section-head">
+        <h2 id="services-title">What we help with</h2>
+        <p>Each service has its own page with the steps, the documents and the official links.</p>
       </div>
-      <div class="svc-grid" data-reveal-stagger>
+      <div class="svc-grid">
         {services.map((s) => (
-          <a class="svc" href={url(s.href)}>
-            <div class="svc__img">
-              <div class="svc__clip"><Photo name={s.photo} decorative sizes="(min-width: 1100px) 25vw, (min-width: 700px) 50vw, 100vw" /></div>
-              <span class="svc__icon"><Icon name={s.icon} /></span>
-            </div>
+          <a class:list={['svc', `svc--${s.size}`]} href={url(s.href)}>
+            <div class="svc__img"><Photo name={s.photo} decorative sizes={s.size === 'wide' ? '(min-width: 900px) 58vw, 100vw' : '(min-width: 900px) 40vw, 100vw'} /></div>
             <div class="svc__body">
               <h3>{s.title}</h3>
               <p>{s.text}</p>
-              <span class="svc__more">{s.more} <Icon name="arrow" /></span>
+              <span class="svc__more">{s.more}</span>
             </div>
           </a>
         ))}
       </div>
       {proof.length > 0 && (
-        <dl class="proof" style="margin-top: 3rem" data-reveal>
+        <dl class="proof" style="margin-top: 3rem">
           {proof.map((p) => <div><dt>{p.label}</dt><dd>{p.value}</dd></div>)}
         </dl>
       )}
     </div>
   </section>
 
-  <Ticker />
   <RouteExplorer />
 
   <section class="section" aria-labelledby="packages-title">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 id="packages-title">Holidays with the paperwork already done</h2>
-        <p>Flights, hotels and the visa in one booking. Want somewhere else? We build trips around your dates.</p>
+      <div class="section-head">
+        <h2 id="packages-title">Holiday packages</h2>
+        <p>Flights, hotel and the visa in one booking, or a trip built around your own dates.</p>
       </div>
-      <div class="tickets" data-reveal-stagger>
+      <div class="tickets">
         {packages.map((p) => <PackageCard pkg={p} />)}
       </div>
     </div>
@@ -123,29 +114,29 @@ const faqSchema = {
 
   <section class="section section--white" aria-labelledby="how-title">
     <div class="wrap">
-      <div class="section-head" data-reveal>
+      <div class="section-head">
         <h2 id="how-title">How a booking works</h2>
       </div>
-      <ol class="steps steps--row" data-reveal-stagger>
-        <li><div><h3>Tell us the trip</h3><p>Send your dates and destination on WhatsApp, or fill in the flight quote at the top of this page.</p></div></li>
-        <li><div><h3>Approve the full price</h3><p>We check the options and send the total price, timings and baggage. You decide, with no call-centre pressure.</p></div></li>
-        <li><div><h3>Booked and confirmed</h3><p>Once you approve, we book and send your confirmation. You are ready to fly.</p></div></li>
+      <ol class="steps steps--row">
+        <li><div><h3>Tell us the trip</h3><p>Send your dates and destination on WhatsApp, or use the quote form at the top of this page.</p></div></li>
+        <li><div><h3>Approve the full price</h3><p>We compare the options and send the total price, timings and baggage. Nothing is booked until you say yes.</p></div></li>
+        <li><div><h3>Booked and confirmed</h3><p>We book it and send your confirmation, with everything you need for the journey.</p></div></li>
       </ol>
     </div>
   </section>
 
   <section class="band band--photo section" aria-labelledby="direct-title">
     <Photo name="window-wing" decorative sizes="100vw" />
-    <div class="wrap" data-reveal>
+    <div class="wrap">
       <div class="section-head" style="margin-bottom: 1.5rem">
-        <h2 id="direct-title">Talk to the team directly, not a call centre</h2>
-        <p class="lead">Every enquiry is answered by our own team. We check the options and confirm the full price before anything is booked.</p>
+        <h2 id="direct-title">Talk to {site.founder} and the team</h2>
+        <p class="lead">Every message is handled personally by our staff in Nairobi and Anand.</p>
       </div>
       <div class="btn-row">
         <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
-        <a class="btn btn--ghost" style="border-color: #fff; color: #fff" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
+        <a class="btn btn--ghost btn--on-photo" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
       </div>
-      <ul class="flag-row" style="margin-top: 2rem; color: #fff" aria-label="Countries our travellers visit most">
+      <ul class="flag-row" aria-label="Countries our travellers visit most">
         {site.servedCountries.map((c) => (
           <li><img src={url(`flags/${c.code}.svg`)} alt="" width="28" height="21" />{c.name}</li>
         ))}
@@ -155,11 +146,11 @@ const faqSchema = {
 
   <section class="section" aria-labelledby="offices-title">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 id="offices-title">Two offices, one team</h2>
+      <div class="section-head">
+        <h2 id="offices-title">Our offices in Nairobi and Anand</h2>
         <p>Visit us, or message the office nearest you.</p>
       </div>
-      <div class="offices" data-reveal-stagger>
+      <div class="offices">
         {offices.map((o) => <OfficeCard office={o} />)}
       </div>
     </div>
@@ -167,8 +158,8 @@ const faqSchema = {
 
   <section class="section section--white" aria-labelledby="faq-title">
     <div class="wrap">
-      <div class="section-head" data-reveal>
-        <h2 id="faq-title">Questions people ask first</h2>
+      <div class="section-head">
+        <h2 id="faq-title">Questions before you book</h2>
       </div>
       <Faq items={faqs} />
     </div>

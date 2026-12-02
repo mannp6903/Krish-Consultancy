@@ -6,18 +6,27 @@ Every form on the site writes a ready-to-send WhatsApp message. The website stor
 
 ## Look and feel
 
-**Theme: "Peacock and marigold."** Deep peacock teal from the brand's peacock-feather K, marigold from Gujarat's garlands and the Kenyan sunset, and a bandhani pink (Gujarati tie-dye) for the "Cleared for takeoff" stamp. Dark sections carry a subtle bandhani dot pattern.
+**Logo:** the real Krish Consultancy mark (the gold "K" with the peacock feather), taken from the brand's own header and keyed off its navy ground (`public/logo-mark.webp`). It is drawn for a dark ground, so the header and footer are always navy. Favicons, the app icon and the share image (`public/og.jpg`) are made from the same mark. Swap in the original logo file when Dhruv sends it.
 
-**Type:** [Anek](https://github.com/EkType/Anek) by Ek Type, an Indian type foundry. Headlines use its wide cut for a bold travel-poster feel; body text uses the normal width. Anek also has Gujarati and Devanagari versions for future Gujarati and Hindi pages. Cinzel is kept only for the Krish Consultancy wordmark.
+**Colours come from the logo:** the navy ground, the gold of the "K" and the teal of the peacock feather. Red appears only on the "Cleared for takeoff" stamp, the brand's own tagline.
+
+**Type:** [Anek](https://github.com/EkType/Anek) by Ek Type, an Indian type foundry. Headings use its wide cut; body text uses the normal width. Anek also has Gujarati and Devanagari versions for future Gujarati and Hindi pages. Cinzel sets the "Krish Consultancy" wordmark, as on the logo.
 
 **Interactive pieces**
 
-- **Home hero:** full-screen photo of a plane climbing through sunset clouds, a see-through header that turns solid on scroll, and a split-flap "Now boarding" board cycling through destinations.
-- **Quote pass with tabs:** Flights, Visa, OCI and Holidays, each writing its own WhatsApp message. Shaped like a boarding pass with a stub; a plane flies the route between the airport codes, example codes rotate in the empty "To" field, the visa tab shows the chosen country's flag, and the stamp lands on load.
-- **Route explorer:** a dotted world map (generated at build time from Natural Earth data) with routes from Nairobi and Anand. Pick a destination to draw its route, fly a plane along it and see a photo card with a one-tap fare request. It cycles on its own until someone interacts.
-- **Departures ticker:** a marigold strip of routes scrolling under the services.
+- **Quote pass with tabs:** Flights, Visa, OCI and Holidays, each writing its own WhatsApp message. Shaped like a boarding pass with a stub. On load a plane crosses the pass and the stamp lands; the plane flies again when the route changes.
+- **Route explorer:** a dotted world map (generated at build time from Natural Earth data) with routes from Nairobi and Anand. The first route flies once when the map comes into view; after that a route only moves when someone picks a destination.
 - **Photography:** banners on every service, visa, OCI, package and office page; photo cards for services, visa countries and packages; a destination gallery on the holidays page.
-- **Motion:** gentle photo zoom, sections that slide in, 3D tilt on cards for mouse users, and swipeable rows on phones. All animation switches off for people who turn it off in their phone settings.
+
+**Design review.** The site was checked against three open-source design rule sets, [Impeccable](https://github.com/pbakaus/impeccable), [Taste Skill](https://github.com/Leonxlnx/taste-skill) and [Hallmark](https://github.com/Nutlope/hallmark), and these patterns were removed:
+
+- scroll fade-ins on every section, 3D card tilt, an auto-rotating "Now boarding" board, a scrolling ticker and a map that cycled on its own;
+- frosted-glass chips, a dot pattern behind dark sections, a glowing headline shadow, a pulsing map and a second accent colour (pink);
+- arrows after link text, icon tiles above headings, eyebrow labels above page titles, coloured stripes on the side of fact boxes and swipe carousels on phones;
+- four identical service cards, now two rows of unequal width;
+- stock lines such as "not a call centre" and "two offices, one team".
+
+Motion now answers the visitor (opening the menu, switching tabs, picking a route), apart from the one plane-and-stamp moment on the home page. All of it switches off for people who turn off motion on their device.
 
 ## What's on the site (27 pages)
 

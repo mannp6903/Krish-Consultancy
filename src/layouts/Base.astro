@@ -26,7 +26,7 @@ const pageTitle = fullTitle || suffixed.length > 65 ? title : suffixed;
 const metaDescription = description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description;
 const siteUrl = Astro.site ?? new URL('https://krishconsultancy.com');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
-const ogImage = new URL(url('og.png'), siteUrl).href;
+const ogImage = new URL(url('og.jpg'), siteUrl).href;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path.startsWith(url(href));
 const year = new Date().getFullYear();
@@ -40,7 +40,7 @@ const agency = {
   slogan: site.tagline,
   description: site.description,
   url: new URL(url(''), siteUrl).href,
-  logo: new URL(url('favicon.svg'), siteUrl).href,
+  logo: new URL(url('icon-512.png'), siteUrl).href,
   telephone: `+${site.phoneDigits}`,
   ...(site.email ? { email: site.email } : {}),
   founder: { '@type': 'Person', name: site.founder },
@@ -89,9 +89,11 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={url('favicon.ico')} sizes="any" />
+    <link rel="icon" href={url('favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
-    <meta name="theme-color" content="#062f36" />
+    <meta name="theme-color" content="#0b2940" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
@@ -228,40 +230,6 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
         if (overlay) setSolid();
       });
 
-      // Reveal sections as they scroll into view; grids stagger their children.
-      const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
-      document.querySelectorAll<HTMLElement>('[data-reveal-stagger]').forEach((group) => {
-        [...group.children].forEach((child, i) => {
-          (child as HTMLElement).dataset.reveal = '';
-          (child as HTMLElement).style.setProperty('--d', `${Math.min(i, 8) * 70}ms`);
-        });
-      });
-      const all = document.querySelectorAll<HTMLElement>('[data-reveal]');
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach((en) => {
-            if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
-          });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-        all.forEach((el) => io.observe(el));
-      } else {
-        all.forEach((el) => el.classList.add('is-in'));
-      }
-      void items;
-
-      // Gentle 3D tilt on cards for mouse and trackpad users.
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.querySelectorAll<HTMLElement>('.svc, .dest, .ccard, .ticket, .rcard').forEach((card) => {
-          card.dataset.tilt = '';
-          card.addEventListener('pointermove', (e) => {
-            const r = card.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            card.style.transform = `perspective(900px) rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 6).toFixed(2)}deg) translateY(-4px)`;
-          });
-          card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-        });
-      }
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
           toggle.click();

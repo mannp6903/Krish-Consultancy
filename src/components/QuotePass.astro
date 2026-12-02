@@ -70,7 +70,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
             <circle cx="230" cy="46" r="4.5" fill="none" stroke="currentColor" stroke-width="2" />
             <g class="flightpath__plane">
               <path d="M11 0 4 -1.8-2.5 -9h-3l3.2 7.3-6.2.2-2.4-3.2h-1.8l1.2 4.7-1.2 4.7h1.8l2.4-3.2 6.2.2-3.2 7.3h3L4 1.8Z" />
-              <animateMotion dur="5s" repeatCount="indefinite" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 0.4 1">
+              <animateMotion begin="0s" dur="2.4s" fill="freeze" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.3 0 0.2 1">
                 <mpath href="#fp-arc" />
               </animateMotion>
             </g>
@@ -241,16 +241,12 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
       if (flagImg) { flagImg.style.visibility = src ? 'visible' : 'hidden'; if (src) flagImg.src = src; }
     });
 
-    // Cycle example destinations in the empty "To" field, like a departures board.
-    const examples = ['LHR', 'DXB', 'YYZ', 'JFK', 'SYD', 'BOM'];
-    let n = 0;
-    if (to && !reduce) {
-      setInterval(() => {
-        if (document.activeElement === to || to.value) return;
-        n = (n + 1) % examples.length;
-        to.placeholder = examples[n];
-      }, 2200);
-    }
+    // The plane crosses the pass once on load, and again when the route changes.
+    const fly = () => {
+      if (reduce) return;
+      (svg?.querySelector('animateMotion') as unknown as { beginElement?: () => void } | null)?.beginElement?.();
+    };
+    form.querySelectorAll<HTMLInputElement>('#q-from, #q-to').forEach((f) => f.addEventListener('change', fly));
     form.querySelectorAll<HTMLInputElement>('input[name="trip"]').forEach((r) =>
       r.addEventListener('change', () => { if (returnField) returnField.hidden = r.value === 'One way' && r.checked; }),
     );

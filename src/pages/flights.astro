@@ -26,7 +26,7 @@ const routes = [
   <div class="wrap pass-overlap"><QuotePass /></div>
 
   <section class="section">
-    <div class="wrap prose" data-reveal>
+    <div class="wrap prose">
       <h2>What we check before you book</h2>
       <Checklist items={[
         'The total price, including taxes and fees',
@@ -44,7 +44,7 @@ const routes = [
         <h2 id="routes-title">Routes our travellers book most</h2>
         <p>Tap a route to ask for today's fare. Different city? Use the quote form or send us a message.</p>
       </div>
-      <ul class="countries" data-reveal-stagger>
+      <ul class="countries">
         {routes.map(([a, b, ca, cb]) => (
           <li>
             <a class="country" href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please quote a flight from ${ca} (${a}) to ${cb} (${b}).`)} rel="noopener">

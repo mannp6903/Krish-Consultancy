@@ -22,46 +22,38 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
 ---
 <section class="routes" aria-labelledby="routes-title" data-routes>
   <div class="wrap">
-    <div class="routes__head" data-reveal>
-      <h2 id="routes-title">From Nairobi and Anand to the world</h2>
+    <div class="routes__head">
+      <h2 id="routes-title">Popular routes from Nairobi and Anand</h2>
       <p>Pick a destination to see the route, then ask for today’s fares in one tap.</p>
     </div>
 
-    <div class="routes__chips" role="group" aria-label="Destinations" data-reveal>
+    <div class="routes__chips" role="group" aria-label="Destinations">
       {items.map((i, idx) => (
         <button type="button" class="chip" data-pick={i.id} aria-pressed={idx === 0 ? 'true' : 'false'} aria-controls="routes-cards">{i.name}</button>
       ))}
     </div>
 
-    <div class="routes__stage" data-reveal>
+    <div class="routes__stage">
       <div class="routes__map">
         <img class="routes__land" src={url('world-map.svg')} alt="" width={MAP_W} height={MAP_H} loading="lazy" />
         <svg class="routes__svg" viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" focusable="false">
-          <defs>
-            <linearGradient id="arc-grad" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stop-color="#ffb627" />
-              <stop offset="1" stop-color="#ff5c8a" />
-            </linearGradient>
-          </defs>
           {items.map((i) => <path class="arc-base" d={i.path} />)}
           {items.map((i, idx) => <path class:list={['arc-live', { 'is-active': idx === 0 }]} id={`arc-${i.id}`} data-arc={i.id} d={i.path} pathLength="1" />)}
           {items.map((i, idx) => (
             <g class:list={['dest-dot', { 'is-active': idx === 0 }]} data-dot={i.id}>
-              <circle cx={i.b[0]} cy={i.b[1]} r="10" class="dest-dot__halo" />
               <circle cx={i.b[0]} cy={i.b[1]} r="4.5" />
             </g>
           ))}
-          {[[nbo, 'NAIROBI'], [amd, 'ANAND']].map(([p, label]) => (
+          {[[nbo, 'Nairobi'], [amd, 'Anand']].map(([p, label]) => (
             <g class="hub">
-              <circle class="hub__pulse" cx={(p as number[])[0]} cy={(p as number[])[1]} r="7" />
               <circle class="hub__dot" cx={(p as number[])[0]} cy={(p as number[])[1]} r="6" />
-              <text x={(p as number[])[0] + 12} y={(p as number[])[1] + (label === 'ANAND' ? -10 : 18)} class="hub__label">{label}</text>
+              <text x={(p as number[])[0] + 12} y={(p as number[])[1] + (label === 'Anand' ? -10 : 18)} class="hub__label">{label}</text>
             </g>
           ))}
           {items.map((i, idx) => (
-            <g class:list={['rplane', { 'is-active': idx === 0 }]} data-plane={i.id}>
+            <g class="rplane" data-plane={i.id}>
               <path d="M11 0 4 -1.8-2.5 -9h-3l3.2 7.3-6.2.2-2.4-3.2h-1.8l1.2 4.7-1.2 4.7h1.8l2.4-3.2 6.2.2-3.2 7.3h3L4 1.8Z" />
-              <animateMotion begin={idx === 0 ? '0.8s' : 'indefinite'} dur="2.6s" fill="freeze" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.4 0 0.2 1">
+              <animateMotion begin="indefinite" dur="2.6s" fill="freeze" rotate="auto" calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.4 0 0.2 1">
                 <mpath href={`#arc-${i.id}`} />
               </animateMotion>
             </g>
@@ -99,15 +91,8 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
   if (root) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ids = [...root.querySelectorAll<HTMLButtonElement>('.chip')].map((c) => c.dataset.pick as string);
-    let current = ids[0];
-    let userTouched = false;
-    let visible = false;
 
     const pick = (id: string) => {
-      if (id === current && !reduce) {
-        // Replay the flight when the same destination is picked again.
-      }
-      current = id;
       root.querySelectorAll<HTMLElement>('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.pick === id)));
       root.querySelectorAll<HTMLElement>('.map-pin').forEach((p) => p.classList.toggle('is-active', p.dataset.pick === id));
       root.querySelectorAll<SVGElement>('[data-arc]').forEach((a) => a.classList.toggle('is-active', a.dataset.arc === id));
@@ -121,19 +106,18 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
     };
 
     root.querySelectorAll<HTMLElement>('[data-pick]').forEach((el) =>
-      el.addEventListener('click', () => { userTouched = true; pick(el.dataset.pick as string); }),
+      el.addEventListener('click', () => pick(el.dataset.pick as string)),
     );
 
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0.3 }).observe(root);
-    }
-    if (!reduce) {
-      setInterval(() => {
-        if (userTouched || !visible || document.hidden) return;
-        pick(ids[(ids.indexOf(current) + 1) % ids.length]);
-      }, 5200);
-    } else {
+    // The first route flies once when the map comes into view. After that the
+    // plane moves only when the visitor picks a destination.
+    if (reduce) {
       root.querySelectorAll<SVGGElement>('[data-plane]').forEach((g) => g.classList.remove('is-active'));
+    } else if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) { pick(ids[0]); io.disconnect(); }
+      }, { threshold: 0.4 });
+      io.observe(root);
     }
   }
 </script>
