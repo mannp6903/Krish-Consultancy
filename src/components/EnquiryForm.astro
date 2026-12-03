@@ -1,0 +1,91 @@
+---
+// General enquiry form used on service pages. Composes a WhatsApp message;
+// nothing is sent to or stored on the website.
+import Icon from './Icon.astro';
+import { site, offices } from '../data/site';
+
+interface Props {
+  id: string;
+  service?: 'Flight booking' | 'Visa' | 'OCI service' | 'Holiday package' | 'Something else';
+  topic?: string;
+  heading?: string;
+  placeholder?: string;
+  office?: string;
+}
+const {
+  id,
+  service = 'Something else',
+  topic = '',
+  heading = 'Send us your question',
+  placeholder = 'Where are you going, when, and who is travelling?',
+  office = 'Nairobi',
+} = Astro.props;
+
+const numbers = Object.fromEntries(offices.map((o) => [o.city, o.whatsappDigits]));
+const services = ['Flight booking', 'Visa', 'OCI service', 'Holiday package', 'Something else'];
+---
+<form class="enquiry" data-enquiry data-numbers={JSON.stringify(numbers)} data-default={site.whatsappDigits} data-topic={topic} novalidate aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`} style="font-size: var(--step-2)">{heading}</h2>
+  <p class="muted">Your message opens in WhatsApp, ready to send.</p>
+  <div class="enquiry__grid">
+    <div class="field">
+      <label for={`${id}-name`}>Your name</label>
+      <input id={`${id}-name`} name="name" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for={`${id}-office`}>Nearest office</label>
+      <select id={`${id}-office`} name="office">
+        {offices.map((o) => <option value={o.city} selected={o.city === office}>{o.city}, {o.country}</option>)}
+        <option value="">I live elsewhere</option>
+      </select>
+    </div>
+    <div class="field field--full">
+      <label for={`${id}-service`}>What do you need?</label>
+      <select id={`${id}-service`} name="service">
+        {services.map((s) => <option selected={s === service}>{s}</option>)}
+      </select>
+    </div>
+    <div class="field field--full">
+      <label for={`${id}-message`}>Details</label>
+      <textarea id={`${id}-message`} name="message" placeholder={placeholder} aria-describedby={`${id}-error`}></textarea>
+    </div>
+  </div>
+  <p class="form-error" id={`${id}-error`} role="alert" hidden style="margin-top: 0.75rem">Add a few details so we can help on the first reply.</p>
+  <div style="margin-top: 1rem">
+    <button class="btn btn--wa" type="submit"><Icon name="chat" /> Send on WhatsApp</button>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((form) => {
+    const numbers = JSON.parse(form.dataset.numbers || '{}');
+    const topic = form.dataset.topic || '';
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const get = (k: string) => String(d.get(k) || '').trim();
+      const message = form.querySelector<HTMLTextAreaElement>('textarea');
+      const error = form.querySelector<HTMLElement>('.form-error');
+      if (!get('message')) {
+        if (error) error.hidden = false;
+        message?.setAttribute('aria-invalid', 'true');
+        message?.focus();
+        return;
+      }
+      if (error) error.hidden = true;
+      message?.removeAttribute('aria-invalid');
+      const lines = [
+        `Hi Krish Consultancy, I need help with: ${get('service')}${topic ? ` (${topic})` : ''}`,
+        get('message'),
+        get('name') && `Name: ${get('name')}`,
+        get('office') && `Nearest office: ${get('office')}`,
+      ].filter(Boolean);
+      const number = numbers[get('office')] || form.dataset.default;
+      const a = document.createElement('a');
+      a.href = `https://wa.me/${number}?text=${encodeURIComponent(lines.join('\n'))}`;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.click();
+    });
+  });
+</script>

@@ -1,0 +1,9 @@
+---
+// The Krish Consultancy "K" with the peacock feather, taken from the brand's own
+// logo. The navy is keyed out, so it is meant to sit on the navy (ink) ground.
+import { url } from '../lib/url';
+interface Props { class?: string; size?: number }
+const { class: className = 'brand__mark', size = 48 } = Astro.props;
+const width = Math.round((size * 139) / 144);
+---
+<img class={className} src={url('logo-mark.webp')} alt="" width={width} height={size} decoding="async" />

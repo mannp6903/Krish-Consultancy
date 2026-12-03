@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import PhotoHero from '../../components/PhotoHero.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import Checklist from '../../components/Checklist.astro';
+import Icon from '../../components/Icon.astro';
+import { packages, type Package } from '../../data/packages';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return packages.map((p) => ({ params: { slug: p.slug }, props: { pkg: p } }));
+}
+interface Props { pkg: Package }
+const { pkg: p } = Astro.props;
+const trip = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: p.name,
+  description: p.summary,
+  touristType: 'Leisure',
+  itinerary: { '@type': 'ItemList', itemListElement: p.highlights.map((h, i) => ({ '@type': 'ListItem', position: i + 1, name: h })) },
+  ...(p.fromPrice ? { offers: { '@type': 'Offer', price: p.fromPrice.amount, priceCurrency: p.fromPrice.currency } } : {}),
+};
+---
+<Base
+  title={`${p.name}: holiday package from Nairobi`}
+  description={p.seoDescription}
+  crumbs={[{ label: 'Holidays', href: 'packages/' }, { label: p.name }]}
+  schema={[trip]}
+  waMessage={`Hi Krish Consultancy, I am interested in the ${p.name} package.`}
+>
+  <PhotoHero photo={p.photo} title={p.name} lead={p.summary}>
+  </PhotoHero>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>What the trip covers</h2>
+        <ul class="chips">{p.highlights.map((h) => <li>{h}</li>)}</ul>
+        {p.gallery.length > 1 && (
+          <div class="gallery">{p.gallery.map((g) => <Photo name={g} sizes="(min-width: 960px) 30vw, 100vw" />)}</div>
+        )}
+
+        <div class="facts" style="margin-top: 2rem">
+          <div class="fact fact--no"><h3>Included</h3><Checklist items={p.includes} /></div>
+          <div class="fact"><h3>Not included</h3><ul style="padding-left:1.1rem;margin:0">{p.excludes.map((x) => <li>{x}</li>)}</ul></div>
+        </div>
+
+        {p.days.length > 0 && (
+          <>
+            <h2>Day by day</h2>
+            <ol class="steps" style="margin-top:1rem">
+              {p.days.map((d) => <li><div><h3>{d.title}</h3><p>{d.detail}</p></div></li>)}
+            </ol>
+          </>
+        )}
+
+        <h2 style="margin-top: 2rem">Price</h2>
+        {p.fromPrice
+          ? <p class="lead" style="color:var(--ink)"><strong>From {p.fromPrice.currency} {p.fromPrice.amount.toLocaleString('en')}</strong> {p.fromPrice.per}. The final price depends on your dates and is confirmed before you book.</p>
+          : <p>Flight fares and hotel rates change daily, so we quote this trip for your exact dates and number of travellers. You see the full price, with everything included, before anything is booked.</p>}
+        {p.slug === 'dubai-essential' && <p>The UAE tourist visa is included. Read about <a href={url('visas/uae/')}>UAE visa requirements</a>.</p>}
+      </div>
+      <div class="split__aside">
+        <EnquiryForm id="package-enquiry" service="Holiday package" topic={p.name} heading="Get a price for your dates" placeholder="Your travel dates, number of adults and children, and departure city" />
+      </div>
+    </div>
+  </section>
+</Base>

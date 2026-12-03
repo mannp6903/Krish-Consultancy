@@ -1,0 +1,15 @@
+---
+// Full-width photo banner for inner pages. `compact` suits long article and legal titles.
+import Photo from './Photo.astro';
+import type { PhotoName } from '../data/photos';
+interface Props { photo: PhotoName; title: string; lead?: string; alt?: string; overlap?: boolean; compact?: boolean }
+const { photo, title, lead, alt, overlap = false, compact = false } = Astro.props;
+---
+<section class:list={['photo-hero', { 'photo-hero--overlap': overlap, 'photo-hero--compact': compact }]}>
+  <Photo name={photo} priority sizes="100vw" alt={alt} />
+  <div class="wrap photo-hero__inner">
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>

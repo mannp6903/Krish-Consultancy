@@ -1,0 +1,28 @@
+---
+import Icon from './Icon.astro';
+import Photo from './Photo.astro';
+import type { Office } from '../data/site';
+import { url } from '../lib/url';
+import { waLink, telLink } from '../lib/wa';
+
+interface Props { office: Office; detailed?: boolean; level?: 'h2' | 'h3' }
+const { office: o, detailed = false, level = 'h3' } = Astro.props;
+const Heading = level;
+---
+<article class="office">
+  <div class="office__photo"><Photo name={o.photo} sizes="(min-width: 760px) 50vw, 100vw" /></div>
+  <div class="office__content">
+  <Heading class="office__name">{o.city}</Heading>
+  <p class="muted" style="margin:0">{o.region}, {o.country}</p>
+  <ul class="office__meta">
+    <li><Icon name="pin" /><span>{o.street ? `${o.street}, ${o.city}` : 'Ask on WhatsApp for directions'}</span></li>
+    <li><Icon name="clock" /><span>{o.hours}</span></li>
+    <li><Icon name="phone" /><a href={telLink(o.phoneDigits)}>{o.phoneDisplay}</a></li>
+  </ul>
+  <div class="btn-row">
+    <a class="btn btn--wa" href={waLink(o.whatsappDigits, `Hi Krish Consultancy ${o.city}, I have a question.`)} rel="noopener"><Icon name="chat" /> WhatsApp {o.city}</a>
+    {o.mapUrl && <a class="btn btn--ghost" href={o.mapUrl} rel="noopener"><Icon name="pin" /> Directions</a>}
+    {!detailed && <a class="btn btn--ghost" href={url(`offices/${o.slug}/`)}>About this office</a>}
+  </div>
+  </div>
+</article>

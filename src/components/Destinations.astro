@@ -1,0 +1,40 @@
+---
+// Photo gallery of destinations (holidays page). Each tile opens a ready-written WhatsApp fare request.
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import { destinations } from '../data/destinations';
+import { site } from '../data/site';
+import { waLink } from '../lib/wa';
+
+interface Props { id?: string; heading?: string; intro?: string }
+const {
+  id = 'destinations',
+  heading = 'Where are you flying next?',
+  intro = 'Tap one and we will send you today’s fares on WhatsApp.',
+} = Astro.props;
+---
+<section class="section" aria-labelledby={`${id}-title`}>
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id={`${id}-title`}>{heading}</h2>
+      <p>{intro}</p>
+    </div>
+    <div class="dest-grid" id={`${id}-grid`}>
+      {destinations.map((d) => (
+        <a
+          class:list={['dest', d.size && `dest--${d.size}`]}
+          href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please send me fares to ${d.name} (${d.from} to ${d.to}).`)}
+          rel="noopener"
+        >
+          <Photo name={d.photo} decorative sizes={d.size ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 50vw'} />
+          <span class="dest__route"><span class="visually-hidden">From </span>{d.from}<Icon name="plane" /><span class="visually-hidden"> to </span>{d.to}</span>
+          <span class="dest__body">
+            <h3>{d.name}</h3>
+            <p>{d.note}</p>
+            <span class="dest__cta"><Icon name="chat" /> Get fares</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

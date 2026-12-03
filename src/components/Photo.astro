@@ -1,0 +1,31 @@
+---
+// Responsive photo with a blurred placeholder while it loads.
+import { photos, type PhotoName } from '../data/photos';
+import { url } from '../lib/url';
+
+interface Props {
+  name: PhotoName;
+  sizes?: string;
+  class?: string;
+  priority?: boolean;
+  alt?: string;
+  decorative?: boolean;
+}
+const { name, sizes = '(min-width: 1000px) 50vw, 100vw', class: className, priority = false, alt, decorative = false } = Astro.props;
+const p = photos[name];
+const srcset = p.widths.map((w) => `${url(`images/${name}-${w}.webp`)} ${w}w`).join(', ');
+const fallback = p.widths.includes(1200) ? 1200 : p.widths[p.widths.length - 1];
+---
+<img
+  class:list={['photo', className]}
+  src={url(`images/${name}-${fallback}.webp`)}
+  srcset={srcset}
+  sizes={sizes}
+  alt={decorative ? '' : (alt ?? p.alt)}
+  width={p.width}
+  height={p.height}
+  loading={priority ? 'eager' : 'lazy'}
+  decoding={priority ? 'sync' : 'async'}
+  fetchpriority={priority ? 'high' : undefined}
+  style={`background-image:url(${p.lqip})`}
+/>

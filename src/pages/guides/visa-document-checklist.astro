@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { guides, articleSchema } from '../../data/guides';
+import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
+const g = guides[2];
+---
+<Base
+  title={g.seoTitle}
+  description={g.summary}
+  crumbs={[{ label: 'Guides', href: 'guides/' }, { label: 'Visa document checklist' }]}
+  schema={[articleSchema(g.slug, Astro.site!, import.meta.env.BASE_URL)]}
+  waMessage="Hi Krish Consultancy, can you check my visa documents?"
+>
+  <article class="article">
+    <PhotoHero photo="london" compact title={g.title} lead="Every country has its own form, but the questions behind it are nearly the same: who are you, can you pay for the trip, and will you go home afterwards?" />
+    <div class="wrap section--tight split">
+      <div class="prose">
+        <p>Each document answers one of those questions.</p>
+
+        <h2>A passport that lasts the trip</h2>
+        <p>Your passport must be valid for your whole stay, and some countries want months to spare and blank pages. Check the rule for your destination before anything else; renewing first is often faster than being refused.</p>
+
+        <h2>Photos to the exact size</h2>
+        <p>Each country sets its own size, background and framing. A wrong photo is one of the simplest reasons for a delay, so get them taken for the specific visa.</p>
+
+        <h2>Proof you can pay</h2>
+        <p>Bank statements for recent months, in your name, showing enough for the trip. A large deposit just before you apply raises questions; if one is there, explain where it came from.</p>
+
+        <h2>Proof you will come home</h2>
+        <p>An employment letter with your role and approved leave, business registration, a school letter, property or family ties. This is where most visitor visa applications are won or lost.</p>
+
+        <h2>A clear plan</h2>
+        <p>Where you are going, for how long and where you will stay. For family visits, an invitation letter and a copy of your host’s status in that country.</p>
+
+        <h2>Your travel history</h2>
+        <p>Previous visas and stamps show you have travelled and returned. Include them even if they are old.</p>
+
+        <h2>Before you submit</h2>
+        <ul>
+          <li>Make sure names, dates and job titles match across every document and the form.</li>
+          <li>Get documents that are not in English translated where the country asks for it.</li>
+          <li>Keep a copy of everything you submit.</li>
+        </ul>
+        <p>Want a second pair of eyes? We review applications for <a href={url('visas/')}>Canada, the USA, the UK, Australia, the UAE and India</a>.</p>
+      </div>
+      <div class="split__aside">
+        <EnquiryForm id="guide-visa" service="Visa" heading="Get your documents checked" placeholder="Which country, and what kind of trip?" />
+      </div>
+    </div>
+  </article>
+</Base>

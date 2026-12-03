@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import QuotePass from '../components/QuotePass.astro';
+import Checklist from '../components/Checklist.astro';
+import Icon from '../components/Icon.astro';
+import PhotoHero from '../components/PhotoHero.astro';
+import { site } from '../data/site';
+import { waLink } from '../lib/wa';
+
+const routes = [
+  ['NBO', 'LHR', 'Nairobi', 'London'],
+  ['NBO', 'DXB', 'Nairobi', 'Dubai'],
+  ['NBO', 'BOM', 'Nairobi', 'Mumbai'],
+  ['NBO', 'AMD', 'Nairobi', 'Ahmedabad'],
+  ['NBO', 'YYZ', 'Nairobi', 'Toronto'],
+  ['AMD', 'NBO', 'Ahmedabad', 'Nairobi'],
+];
+---
+<Base
+  title="Flight bookings from Nairobi and Ahmedabad"
+  description="Flights from Nairobi, Ahmedabad and worldwide, with the full price, baggage and change rules sent on WhatsApp before anything is booked."
+  crumbs={[{ label: 'Flights' }]}
+  waMessage="Hi Krish Consultancy, I would like a flight quote."
+>
+  <PhotoHero photo="window-wing" overlap title="Flights from Nairobi, Ahmedabad and anywhere you start" lead="Tell us where and when. We compare airlines and routes, explain the baggage and change rules, and send the full price on WhatsApp before anything is booked." />
+  <div class="wrap pass-overlap"><QuotePass /></div>
+
+  <section class="section">
+    <div class="wrap prose">
+      <h2>What we check before you book</h2>
+      <Checklist items={[
+        'The total price, including taxes and fees',
+        'Baggage allowance on every leg, including connecting flights',
+        'Layover times, and whether a stop needs a transit visa',
+        'Change and cancellation rules for the fare',
+        'Names spelled exactly as they appear in each passport',
+      ]} />
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="routes-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="routes-title">Routes from Nairobi and Ahmedabad</h2>
+        <p>Tap a route to ask for today's fare. Different city? Use the quote form or send us a message.</p>
+      </div>
+      <ul class="services">
+        {routes.map(([a, b, ca, cb]) => (
+          <li>
+            <a href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please quote a flight from ${ca} (${a}) to ${cb} (${b}).`)} rel="noopener">
+              <span class="services__icon"><Icon name="plane" /></span>
+              <h3>{ca} to {cb}</h3>
+              <p>{a} to {b}. Ask for today's fare on WhatsApp.</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="groups-title">
+    <div class="wrap prose">
+      <h2 id="groups-title">Booking for a family or a group?</h2>
+      <p>Weddings, family visits and group trips are easier when one person keeps the bookings together. Tell us how many people are travelling and from which cities, and we will look for group fares and matching flights.</p>
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I need flights for a group. Number of travellers: ')} rel="noopener"><Icon name="chat" /> Ask about a group booking</a>
+    </div>
+  </section>
+</Base>

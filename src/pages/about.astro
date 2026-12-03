@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import BrandMark from '../components/BrandMark.astro';
+import Checklist from '../components/Checklist.astro';
+import OfficeCard from '../components/OfficeCard.astro';
+import PhotoHero from '../components/PhotoHero.astro';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { site, offices } from '../data/site';
+---
+<Base
+  title="About Krish Consultancy"
+  description={`Krish Consultancy is a travel and documentation service led by ${site.founder}, with offices in Nairobi, Kenya and Anand, Gujarat.`}
+  crumbs={[{ label: 'About' }]}
+>
+  <PhotoHero photo="hero-plane" title="One team for the ticket, the visa and the paperwork" lead={`${site.name} is a travel and documentation agency run by ${site.founder}, with offices in Nairobi, Kenya and Anand, Gujarat.`} />
+
+  <section class="section">
+    <div class="wrap founder">
+      <div class="founder__portrait" aria-hidden="true"><BrandMark class="" /></div>
+      <div class="prose">
+        <h2>How we work</h2>
+        <Checklist items={[
+          'Every enquiry is answered by our own team in Nairobi or Anand.',
+          'You see the full price, timings and baggage before anything is booked.',
+          'Our service fee is shown separately from airline, hotel and government charges.',
+          'We give honest advice, including when a cheaper option or a different visa suits you better.',
+          'We never promise a visa or OCI outcome. Only the government decides.',
+        ]} />
+        {site.licences.length > 0 && (
+          <>
+            <h2>Registrations</h2>
+            <ul>{site.licences.map((l) => <li>{l.label}: {l.number}</li>)}</ul>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head"><h2>Our offices</h2></div>
+      <div class="offices">{offices.map((o) => <OfficeCard office={o} />)}</div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="wrap" style="max-width: 760px">
+      <EnquiryForm id="about-enquiry" heading="Ask us anything" />
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,98 @@
+# Krish Consultancy website
+
+The website for **Krish Consultancy**: flight bookings, visa help, OCI services and holiday packages from Nairobi, Kenya and Anand, Gujarat. Founder: Dhruv Patel.
+
+Every form on the site writes a ready-to-send WhatsApp message. The website stores nothing and takes no payments.
+
+## Look and feel
+
+**Logo:** the real Krish Consultancy mark (the gold "K" with the peacock feather), taken from the brand's own header and keyed off its navy ground (`public/logo-mark.webp`). It is drawn for a dark ground, so the header and footer are always navy. Favicons, the app icon and the share image (`public/og.jpg`) are made from the same mark. Swap in the original logo file when Dhruv sends it.
+
+**Colours come from the logo:** the navy ground, the gold of the "K" and the teal of the peacock feather. Red appears only on the "Cleared for takeoff" stamp, the brand's own tagline.
+
+**Type:** [Anek](https://github.com/EkType/Anek) by Ek Type, an Indian type foundry. Headings use its wide cut; body text uses the normal width. Anek also has Gujarati and Devanagari versions for future Gujarati and Hindi pages. Cinzel sets the "Krish Consultancy" wordmark, as on the logo.
+
+**Interactive pieces**
+
+- **Quote pass with tabs:** Flights, Visa, OCI and Holidays, each writing its own WhatsApp message. Shaped like a boarding pass with a stub. On load a plane crosses the pass and the stamp lands; the plane flies again when the route changes.
+- **Route explorer:** a dotted world map (generated at build time from Natural Earth data) with routes from Nairobi and Anand. The first route flies once when the map comes into view; after that a route only moves when someone picks a destination.
+- **Photography:** banners on every service, visa, OCI, package and office page; photo cards for services, visa countries and packages; a destination gallery on the holidays page.
+
+**Design review.** The site was checked against three open-source design rule sets, [Impeccable](https://github.com/pbakaus/impeccable), [Taste Skill](https://github.com/Leonxlnx/taste-skill) and [Hallmark](https://github.com/Nutlope/hallmark), and these patterns were removed:
+
+- scroll fade-ins on every section, 3D card tilt, an auto-rotating "Now boarding" board, a scrolling ticker and a map that cycled on its own;
+- frosted-glass chips, a dot pattern behind dark sections, a glowing headline shadow, a pulsing map and a second accent colour (pink);
+- arrows after link text, icon tiles above headings, eyebrow labels above page titles, coloured stripes on the side of fact boxes and swipe carousels on phones;
+- four identical service cards, now two rows of unequal width;
+- stock lines such as "not a call centre" and "two offices, one team".
+
+Motion now answers the visitor (opening the menu, switching tabs, picking a route), apart from the one plane-and-stamp moment on the home page. All of it switches off for people who turn off motion on their device.
+
+## What's on the site (27 pages)
+
+| Section | Pages |
+| --- | --- |
+| Home | Boarding-pass flight quote, services, packages, how booking works, offices, FAQ |
+| Flights | Quote form, what we check, popular routes, group bookings |
+| Visas | Overview plus Canada, USA, UK, Australia, UAE and India |
+| OCI | Overview plus new card, new passport update, address or occupation change, personal details change (based on the High Commission of India, Nairobi pages) |
+| Holidays | Dubai Essential, Vietnam Highlights, and a "plan a trip" form |
+| Guides | OCI card in Kenya, OCI after a new passport, visa document checklist |
+| About, Contact, Offices | About, contact, Nairobi and Anand office pages |
+| Legal | Privacy policy, terms and refunds, 404 page |
+| For search and AI | `sitemap-index.xml`, `robots.txt`, `llms.txt`, Open Graph image, schema.org data (TravelAgency, FAQPage, HowTo, Article, BreadcrumbList, TouristTrip) |
+
+## Before launch: fill in the real details
+
+Everything Dhruv needs to change lives in `src/data/`. Empty values are hidden on the site, so nothing made-up is ever shown.
+
+- `src/data/site.ts`: email, Google rating, licence numbers (TICO, TRA, GSTIN), proof numbers, office street addresses, local phone and WhatsApp numbers per office, Google Maps links.
+- `src/data/packages.ts`: "from" prices, number of nights, day-by-day plans.
+- `src/data/visas.ts` and `src/data/oci.ts`: services offered. OCI facts and all four OCI links were checked against the High Commission of India, Nairobi, on 3 December 2026. Each visa country has its own `checkedOn` date, shown only once every official link for that country has been opened: the UK, Australia, UAE and India links were checked on 3 December 2026; the Canada (IRCC) and US State Department pages refuse automated checks, so open them in a browser and then fill in `checkedOn` for Canada and the USA. Re-check everything every few months.
+- `astro.config.mjs` or the `SITE_URL` environment variable: the real domain.
+
+**Please review with Dhruv:** the FAQ answers on the home page, the privacy policy (document deletion promise) and the terms page. They describe how the business should work and need his approval.
+
+**Licensing:** if the business sells travel to people in Ontario (the +1 437 number), Ontario law requires TICO registration, and the registration number must appear on the website.
+
+## Run it
+
+```bash
+npm install
+npm run dev      # local preview at http://localhost:4321
+npm run build    # builds the site into dist/
+npm run check    # checks every internal link in dist/
+```
+
+Requires Node 22.
+
+## Hosting
+
+The build is plain static files in `dist/`, so it works on any static host for free: Cloudflare Pages, Netlify, Vercel, or GitHub Pages (see `.github/workflows/deploy-pages.yml`; enable Pages in the repo settings first).
+
+## Quality checks (3 December 2026)
+
+- `npm run build`: 28 HTML files (27 pages and the 404)
+- `npm run check`: 0 broken internal links, srcset entries included
+- axe-core (WCAG 2.1 A/AA and best practices) at 390px: 0 issues on all 28 HTML files
+- Lighthouse (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do: home page Performance 96 to 98, `/oci/new-application/` 99, `/visas/canada/` 99; Accessibility, Best practices and SEO 100 on all three. Served without compression, the home page scores 94 to 100.
+- No horizontal scroll and no clipped form fields at 360, 390, 768, 1280 and 1440px
+- With reduced motion on, nothing moves on any page, including after picking routes, switching tabs and opening the menu
+- All 22 enquiry forms and the four quote tabs open `wa.me/14373660458` with the right message; every call link dials `+14373660458`
+
+## Built with open-source tools
+
+- [Astro](https://astro.build) (MIT): static site builder
+- [@astrojs/sitemap](https://github.com/withastro/astro) (MIT)
+- [Anek Latin](https://github.com/EkType/Anek) and [Cinzel](https://fonts.google.com/specimen/Cinzel) fonts via Fontsource (SIL Open Font Licence)
+- [world-atlas](https://github.com/topojson/world-atlas), [d3-geo](https://github.com/d3/d3-geo) and [topojson-client](https://github.com/topojson/topojson-client) (ISC): build the dotted world map; nothing loads from a map service
+- [flag-icons](https://github.com/lipis/flag-icons) (MIT): country flags in `public/flags/`
+- Plane icon from [Lucide](https://lucide.dev) (ISC). Other icons were drawn for this site.
+
+## Photos
+
+14 photos from [Unsplash](https://unsplash.com), free for commercial use under the [Unsplash License](https://unsplash.com/license). They are stored as resized WebP files in `public/images/`, and their sources are listed in `src/data/photos.ts`. The airline lettering on the hero plane's tail was removed so the photo does not suggest a partnership. Swap in real photos of Dhruv, the team and both offices whenever they are ready: replace the files and keep the names.
+
+## Design references
+
+The structure follows patterns from 14 leading travel, tour and visa sites, reviewed in December 2026: Flight Centre Canada, Atlys, iVisa, VisaHQ, Veena World, Thomas Cook India, SOTC, Kesari Tours, Pickyourtrail, Thrillophilia, Intrepid Travel, Audley Travel, Bonfire Adventures and Pollman's. The main lessons applied: show prices or clearly explain them, show proof (licences, reviews), give each visa and OCI service its own page with documents and fees, state clearly that this is not a government office, and make talking to a person the main action.

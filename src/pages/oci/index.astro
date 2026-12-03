@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import Notice from '../../components/Notice.astro';
+import Icon from '../../components/Icon.astro';
+import { ociServices, ociSources, ociCheckedOn } from '../../data/oci';
+import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
+
+const visitText = { yes: 'In-person visit needed', no: 'Online only', depends: 'Visit depends on timing' };
+---
+<Base
+  title="OCI services in Nairobi: new cards and passport updates"
+  description="OCI help in Kenya: new OCI cards, passport updates and changes of details, prepared for the High Commission of India in Nairobi."
+  crumbs={[{ label: 'OCI services' }]}
+  waMessage="Hi Krish Consultancy, I need help with an OCI application."
+>
+  <PhotoHero photo="taj-mahal" title="OCI services for applicants in Kenya" lead="We prepare new OCI applications, passport updates and corrections for the High Commission of India in Nairobi: the online form, your documents, photo and appointment." />
+  <section class="wrap" style="padding-top: 2rem">
+    <Notice>We are not the High Commission. New OCI applications must be handed in by you, in person, with an appointment; the High Commission does not accept third-party submissions. We make sure you arrive with everything right the first time.</Notice>
+  </section>
+
+  <section class="section--tight" aria-labelledby="oci-services-title">
+    <div class="wrap">
+      <h2 id="oci-services-title" style="font-size: var(--step-2)">Choose what you need</h2>
+      <ul class="services" style="margin-top: 1rem">
+        {ociServices.map((s) => (
+          <li>
+            <a href={url(`oci/${s.slug}/`)}>
+              <span class="services__icon"><Icon name="card" /></span>
+              <h3>{s.name}</h3>
+              <p>{s.short} <strong style="color: var(--ink)">{visitText[s.visit]}.</strong></p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="oci-why-title">
+    <div class="wrap split">
+      <div class="prose">
+        <h2 id="oci-why-title">Why people use us for OCI</h2>
+        <p>The OCI portal asks for documents in exact formats, and a missing birth certificate or a photo the wrong size can mean a second trip to Gigiri. We check your category, collect the right papers, upload them in the correct format and book the appointment, so your visit is quick.</p>
+        <p>Applying from India, Canada or somewhere else? OCI applications are handled by the Indian mission or office where you live. Message us and we will tell you where to apply.</p>
+        <p class="small muted">Based on the High Commission of India, Nairobi, pages for <a href={ociSources.newOci} rel="noopener">new OCI registration</a> and <a href={ociSources.misc} rel="noopener">OCI miscellaneous services</a>, checked on {ociCheckedOn}.</p>
+      </div>
+      <div class="split__aside">
+        <EnquiryForm id="oci-enquiry" service="OCI service" heading="Ask about your OCI" placeholder="Is this a new OCI, a new passport, or a change of details? Who is applying?" />
+      </div>
+    </div>
+  </section>
+</Base>

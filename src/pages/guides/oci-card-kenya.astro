@@ -1,0 +1,83 @@
+---
+import Base from '../../layouts/Base.astro';
+import Checklist from '../../components/Checklist.astro';
+import Notice from '../../components/Notice.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { guides, articleSchema } from '../../data/guides';
+import { ociSources, ociCheckedOn } from '../../data/oci';
+import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
+const g = guides[0];
+---
+<Base
+  title={g.seoTitle}
+  description={g.summary}
+  crumbs={[{ label: 'Guides', href: 'guides/' }, { label: 'OCI card in Kenya' }]}
+  schema={[articleSchema(g.slug, Astro.site!, import.meta.env.BASE_URL)]}
+  waMessage="Hi Krish Consultancy, I would like help with a new OCI application."
+>
+  <article class="article">
+    <PhotoHero photo="taj-mahal" compact title={g.title} lead="An OCI card lets people of Indian origin, and foreign spouses of Indian citizens or OCI cardholders, visit India without applying for a visa each time.">
+      <p class="photo-hero__note">Checked against the High Commission of India, Nairobi, on {ociCheckedOn}.</p>
+    </PhotoHero>
+    <div class="wrap section--tight split">
+      <div class="prose">
+
+        <Notice>The High Commission accepts new OCI applications only from the applicant in person, with a prior appointment. Third-party submissions are not allowed, so an agent can prepare everything but cannot hand it in for you.</Notice>
+
+        <h2>The five ways to qualify</h2>
+        <ol>
+          <li>You held an Indian passport yourself.</li>
+          <li>One of your parents is or was an Indian citizen.</li>
+          <li>One of your grandparents was an Indian citizen.</li>
+          <li>One of your great-grandparents was an Indian citizen.</li>
+          <li>You are married to an Indian citizen or an OCI cardholder.</li>
+        </ol>
+
+        <h2>Documents for everyone</h2>
+        <Checklist items={[
+          'Current passport, plus proof of residence if you are not Kenyan',
+          'Birth certificate',
+          'Proof of address and proof of occupation',
+          'Marriage certificate and a copy of your spouse’s passport, if married',
+        ]} />
+
+        <h2>Extra documents for your category</h2>
+        <ul>
+          <li><strong>Your own old Indian passport:</strong> the old passport, plus your renunciation or surrender certificate and citizenship certificate. If you held an Indian election or ration card, you surrender it and sign a declaration.</li>
+          <li><strong>Through a parent:</strong> your parent’s Indian passport (current or old) or their renunciation, domicile or nativity certificate, and your parents’ birth certificates. For a child, both parents’ passports and their marriage certificate too.</li>
+          <li><strong>Through a grandparent or great-grandparent:</strong> birth certificates linking each generation, and the ancestor’s old Indian passport or an equivalent certificate.</li>
+          <li><strong>Through your spouse:</strong> your marriage certificate (attested by Kenya’s Ministry of Foreign Affairs if issued in Kenya), your spouse’s Indian passport or OCI card, a joint affidavit and a consent letter from your spouse.</li>
+        </ul>
+        <p>If your birth certificate was not issued in Kenya or India, it must be attested by the Indian mission in the country where you were born.</p>
+
+        <h2>Photo and signature</h2>
+        <Checklist items={[
+          'Square photo, at least 51 × 51 mm, with your face filling about 80% of it',
+          'Plain light background, no border, head and shoulders from the front',
+          'Not stapled, and no signature on the photo',
+          'The same photo and a clear signature are uploaded online; children give a thumb impression instead',
+        ]} />
+
+        <h2>Step by step</h2>
+        <ol>
+          <li>Fill in the online application on the <a href={ociSources.portal} rel="noopener">OCI Services portal</a>.</li>
+          <li>Upload high-resolution scans of your documents, photo and signature.</li>
+          <li>Book an appointment with the <a href={ociSources.appointment} rel="noopener">High Commission</a>.</li>
+          <li>Attend in person with the originals and one set of self-attested photocopies. Originals are returned once checked.</li>
+        </ol>
+
+        <h2>Want us to prepare it?</h2>
+        <p>We confirm your category, check every document against the list, upload them in the right format and book your appointment. See our <a href={url('oci/new-application/')}>new OCI service</a>.</p>
+
+        <div class="sources">
+          <strong>Sources</strong>
+          <ul><li><a href={ociSources.newOci} rel="noopener">High Commission of India, Nairobi: New OCI registration</a></li></ul>
+        </div>
+      </div>
+      <div class="split__aside">
+        <EnquiryForm id="guide-oci" service="OCI service" topic="New OCI card" heading="Ask about your OCI" placeholder="Which category do you think you fall under?" />
+      </div>
+    </div>
+  </article>
+</Base>

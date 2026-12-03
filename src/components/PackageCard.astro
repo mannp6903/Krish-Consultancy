@@ -1,0 +1,29 @@
+---
+import Photo from './Photo.astro';
+import Icon from './Icon.astro';
+import type { Package } from '../data/packages';
+import { url } from '../lib/url';
+
+interface Props { pkg: Package; headingLevel?: 'h2' | 'h3' }
+const { pkg, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+---
+<a class="ticket" href={url(`packages/${pkg.slug}/`)}>
+  <div class="ticket__art"><Photo name={pkg.photo} sizes="(min-width: 860px) 50vw, 100vw" /></div>
+  <div class="ticket__body">
+    <p class="ticket__route"><span>{pkg.routeFrom}</span><Icon name="plane" /><span>{pkg.routeTo}</span></p>
+    <Heading>{pkg.name}</Heading>
+    <p>{pkg.summary}</p>
+    <ul class="chips" aria-label="Included">
+      {pkg.includes.slice(0, 4).map((i) => <li>{i}</li>)}
+    </ul>
+  </div>
+  <div class="ticket__stub">
+    <p class="ticket__price" style="margin:0">
+      {pkg.fromPrice
+        ? <>From {pkg.fromPrice.currency} {pkg.fromPrice.amount.toLocaleString('en')}<small>{pkg.fromPrice.per}</small></>
+        : <>Priced for your dates<small>Ask for today's fare and hotel rates</small></>}
+    </p>
+    <span class="ticket__cta">See the trip</span>
+  </div>
+</a>
