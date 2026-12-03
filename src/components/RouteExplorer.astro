@@ -114,6 +114,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
     // The first route flies once when the map comes into view. After that the
     // plane moves only when the visitor picks a destination.
     if (reduce) {
+      root.querySelector<SVGSVGElement>('.routes__svg')?.pauseAnimations();
       root.querySelectorAll<SVGGElement>('[data-plane]').forEach((g) => g.classList.remove('is-active'));
     } else if ('IntersectionObserver' in window) {
       io = new IntersectionObserver(([e]) => {

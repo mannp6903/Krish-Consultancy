@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Checklist from '../../components/Checklist.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import { guides, articleSchema } from '../../data/guides';
-import { ociSources, ociCheckedOn } from '../../data/oci';
+import { ociSources, ociCheckedOn, ociLateUpdateFee } from '../../data/oci';
 import { url } from '../../lib/url';
 import PhotoHero from '../../components/PhotoHero.astro';
 const g = guides[1];
@@ -26,7 +26,7 @@ const g = guides[1];
         <p>The High Commission in Nairobi lists the passport update as free if you apply within three months of receiving the new passport, and you do not need to visit.</p>
 
         <h2>After three months: a fee and a visit</h2>
-        <p>After three months, the High Commission lists a fee of KSh 3,230 (USD 25 plus the ICWF charge), and you submit and pay at the High Commission once your application has been checked. Fees can change, so check the <a href={ociSources.misc} rel="noopener">official page</a> before you apply.</p>
+        <p>After three months, the High Commission lists a fee of {ociLateUpdateFee}, and you submit and pay at the High Commission once your application has been checked. Fees can change, so check the <a href={ociSources.misc} rel="noopener">official page</a> before you apply.</p>
 
         <h2>How to apply</h2>
         <ol>

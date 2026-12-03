@@ -70,11 +70,15 @@ Requires Node 22.
 
 The build is plain static files in `dist/`, so it works on any static host for free: Cloudflare Pages, Netlify, Vercel, or GitHub Pages (see `.github/workflows/deploy-pages.yml`; enable Pages in the repo settings first).
 
-## Quality checks at handover (2 December 2026)
+## Quality checks (3 December 2026)
 
-- axe-core (WCAG 2.1 A/AA and best practices): 0 issues on all 27 HTML pages
-- Lighthouse (mobile): home page 100 in all four categories; Canada visa page Performance 98, others 100
-- 0 broken internal links
+- `npm run build`: 28 HTML files (27 pages and the 404)
+- `npm run check`: 0 broken internal links, srcset entries included
+- axe-core (WCAG 2.1 A/AA and best practices) at 390px: 0 issues on all 28 HTML files
+- Lighthouse (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do: home page Performance 96 to 98, `/oci/new-application/` 99, `/visas/canada/` 99; Accessibility, Best practices and SEO 100 on all three. Served without compression, the home page scores 94 to 100.
+- No horizontal scroll and no clipped form fields at 360, 390, 768, 1280 and 1440px
+- With reduced motion on, nothing moves on any page, including after picking routes, switching tabs and opening the menu
+- All 22 enquiry forms and the four quote tabs open `wa.me/14373660458` with the right message; every call link dials `+14373660458`
 
 ## Built with open-source tools
 

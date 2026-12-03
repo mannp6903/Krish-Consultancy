@@ -223,6 +223,8 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .pass__trip input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 .pass__route { display: grid; grid-template-columns: minmax(0, 1fr) minmax(64px, 1.1fr) minmax(0, 1fr); align-items: end; gap: 0.5rem; margin-bottom: 1rem; }
+/* On phones the codes get the room and the flight path narrows, so a wide code such as MWM still fits. */
+@media (max-width: 639px) { .pass__route { grid-template-columns: minmax(0, 1fr) minmax(44px, 0.6fr) minmax(0, 1fr); } }
 .flightpath { color: var(--gold-text); align-self: center; padding-top: 1rem; }
 .flightpath svg { width: 100%; height: auto; overflow: visible; }
 .flightpath__plane { fill: var(--ink); }
@@ -230,7 +232,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .code-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); }
 .code-field input {
   width: 100%; min-width: 0; border: 0; border-bottom: 2px solid var(--line); background: transparent; border-radius: 0;
-  font: inherit; font-weight: 800; font-size: clamp(1.7rem, 1.1rem + 2.4vw, 2.6rem); letter-spacing: 0.03em; line-height: 1.1;
+  font: inherit; font-weight: 800; font-size: clamp(1.55rem, 1.1rem + 2.4vw, 2.6rem); letter-spacing: 0.03em; line-height: 1.1;
   color: var(--ink); padding: 0.1rem 0 0.1rem; text-transform: uppercase;
 }
 .code-field input::placeholder { color: var(--placeholder); }
@@ -241,7 +243,9 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 
 .pass__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.75rem 1rem; }
 .pass__grid .field { min-width: 0; }
-.field input[type='date'] { min-width: 0; max-width: 100%; display: block; }
+.field input:is([type='date'], [type='month']) { min-width: 0; max-width: 100%; display: block; }
+/* Two date fields side by side on a 360px phone: less side padding so the whole date shows. */
+@media (max-width: 389px) { .field input:is([type='date'], [type='month']) { padding-inline: 0.45rem; } }
 
 .pass__stub {
   position: relative; display: grid; gap: 0.75rem; align-content: start;

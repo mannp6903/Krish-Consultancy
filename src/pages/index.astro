@@ -82,7 +82,7 @@ const faqSchema = {
       <div class="svc-grid">
         {services.map((s) => (
           <a class:list={['svc', `svc--${s.size}`]} href={url(s.href)}>
-            <div class="svc__img"><Photo name={s.photo} decorative sizes={s.size === 'wide' ? '(min-width: 900px) 58vw, 100vw' : '(min-width: 900px) 40vw, 100vw'} /></div>
+            <div class="svc__img"><Photo name={s.photo} decorative sizes={s.size === 'wide' ? '(min-width: 900px) 58vw, 96px' : '(min-width: 900px) 40vw, 96px'} /></div>
             <div class="svc__body">
               <h3>{s.title}</h3>
               <p>{s.text}</p>
