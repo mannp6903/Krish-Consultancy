@@ -2,10 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Notice from '../../components/Notice.astro';
-import { visas, visasCheckedOn } from '../../data/visas';
+import { visas } from '../../data/visas';
 import { url } from '../../lib/url';
 import Photo from '../../components/Photo.astro';
 import PhotoHero from '../../components/PhotoHero.astro';
+// One date covers the list only when every country's links were checked that day.
+const checkedOn = visas.every((v) => v.checkedOn && v.checkedOn === visas[0].checkedOn) ? visas[0].checkedOn : '';
 ---
 <Base
   title="Visa help for Canada, USA, UK, Australia, UAE and India"
@@ -48,7 +50,7 @@ import PhotoHero from '../../components/PhotoHero.astro';
           <li><p>We follow the application with you until you have a decision.</p></li>
         </ol>
         <div class="sources">
-          <strong>Official sources{visasCheckedOn && `, checked ${visasCheckedOn}`}</strong>
+          <strong>Official sources{checkedOn && `, checked ${checkedOn}`}</strong>
           <ul>
             {visas.flatMap((v) => v.official.map((o) => <li>{v.country}: <a href={o.url} rel="noopener">{o.label}</a></li>))}
           </ul>

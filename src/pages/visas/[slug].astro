@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Checklist from '../../components/Checklist.astro';
 import Notice from '../../components/Notice.astro';
-import { visas, visasCheckedOn, type Visa } from '../../data/visas';
+import { visas, type Visa } from '../../data/visas';
 import { url } from '../../lib/url';
 import PhotoHero from '../../components/PhotoHero.astro';
 
@@ -53,7 +53,7 @@ const isIndia = v.slug === 'india';
         </ol>
 
         <div class="sources">
-          <strong>Official sources{visasCheckedOn && `, checked ${visasCheckedOn}`}</strong>
+          <strong>Official sources{v.checkedOn && `, checked ${v.checkedOn}`}</strong>
           <ul>{v.official.map((o) => <li><a href={o.url} rel="noopener">{o.label}</a></li>)}</ul>
         </div>
       </div>

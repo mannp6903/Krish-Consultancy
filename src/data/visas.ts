@@ -4,9 +4,6 @@
 
 import type { PhotoName } from './photos';
 
-/** The date the official links below were last opened and checked, e.g. '2 December 2026'.
- *  Leave '' until they have been checked; the date is then hidden. */
-export const visasCheckedOn = '';
 
 export type Visa = {
   slug: string;
@@ -21,6 +18,9 @@ export type Visa = {
   documents: string[];
   extraSteps: string[];
   official: { label: string; url: string }[];
+  /** The date every official link for this country was last opened and checked,
+   *  e.g. '3 December 2026'. Leave '' until all of them have been checked; the date is then hidden. */
+  checkedOn: string;
 };
 
 const commonDocs = [
@@ -54,6 +54,7 @@ export const visas: Visa[] = [
     ],
     extraSteps: ['Most applicants give fingerprints and a photo (biometrics) at a visa application centre.'],
     official: [{ label: 'Visit Canada (IRCC)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html' }],
+    checkedOn: '',
   },
   {
     slug: 'usa',
@@ -75,6 +76,7 @@ export const visas: Visa[] = [
       { label: 'US visas (State Department)', url: 'https://travel.state.gov/content/travel/en/us-visas.html' },
       { label: 'US Embassy in Kenya', url: 'https://ke.usembassy.gov/visas/' },
     ],
+    checkedOn: '',
   },
   {
     slug: 'uk',
@@ -96,6 +98,7 @@ export const visas: Visa[] = [
       { label: 'Check if you need a UK visa (GOV.UK)', url: 'https://www.gov.uk/check-uk-visa' },
       { label: 'Standard Visitor visa (GOV.UK)', url: 'https://www.gov.uk/standard-visitor' },
     ],
+    checkedOn: '3 December 2026',
   },
   {
     slug: 'australia',
@@ -114,6 +117,7 @@ export const visas: Visa[] = [
     documents: [...commonDocs, 'Invitation letter from family in Australia, if visiting them'],
     extraSteps: ['Some applicants are asked for biometrics or a health check after lodging.'],
     official: [{ label: 'Visa finder (Home Affairs)', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-finder' }],
+    checkedOn: '3 December 2026',
   },
   {
     slug: 'uae',
@@ -133,6 +137,7 @@ export const visas: Visa[] = [
     ],
     extraSteps: [],
     official: [{ label: 'Federal Authority for Identity, Citizenship, Customs & Port Security', url: 'https://icp.gov.ae/en/' }],
+    checkedOn: '3 December 2026',
   },
   {
     slug: 'india',
@@ -156,5 +161,6 @@ export const visas: Visa[] = [
     ],
     extraSteps: ['OCI cardholders do not need a visa to visit India.'],
     official: [{ label: 'Indian e-Visa portal', url: 'https://indianvisaonline.gov.in/evisa/' }],
+    checkedOn: '3 December 2026',
   },
 ];

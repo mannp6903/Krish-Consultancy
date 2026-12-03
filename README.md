@@ -48,7 +48,7 @@ Everything Dhruv needs to change lives in `src/data/`. Empty values are hidden o
 
 - `src/data/site.ts`: email, Google rating, licence numbers (TICO, TRA, GSTIN), proof numbers, office street addresses, local phone and WhatsApp numbers per office, Google Maps links.
 - `src/data/packages.ts`: "from" prices, number of nights, day-by-day plans.
-- `src/data/visas.ts` and `src/data/oci.ts`: services offered. OCI facts were checked against the High Commission of India, Nairobi, on 2 December 2026. Re-check them every few months.
+- `src/data/visas.ts` and `src/data/oci.ts`: services offered. OCI facts and all four OCI links were checked against the High Commission of India, Nairobi, on 3 December 2026. Each visa country has its own `checkedOn` date, shown only once every official link for that country has been opened: the UK, Australia, UAE and India links were checked on 3 December 2026; the Canada (IRCC) and US State Department pages refuse automated checks, so open them in a browser and then fill in `checkedOn` for Canada and the USA. Re-check everything every few months.
 - `astro.config.mjs` or the `SITE_URL` environment variable: the real domain.
 
 **Please review with Dhruv:** the FAQ answers on the home page, the privacy policy (document deletion promise) and the terms page. They describe how the business should work and need his approval.

@@ -1,5 +1,5 @@
 // OCI services for applicants in Kenya, based on the High Commission of India,
-// Nairobi pages (checked 2 Dec 2026). The High Commission can change its rules
+// Nairobi pages (checked 3 Dec 2026). The High Commission can change its rules
 // or ask for more documents, so every page links to the official source.
 
 export const ociSources = {
@@ -9,7 +9,7 @@ export const ociSources = {
   appointment: 'https://hcinairobi.gov.in/getappointment',
 };
 
-export const ociCheckedOn = '2 December 2026';
+export const ociCheckedOn = '3 December 2026';
 
 export type OciService = {
   slug: string;
