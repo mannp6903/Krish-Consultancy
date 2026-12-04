@@ -84,7 +84,8 @@ The build is plain static files in `dist/`, so it works on any static host for f
 SITE_URL=https://mannp6903.github.io BASE_PATH=/Krish-Consultancy/ npm run build
 BASE_PATH=/Krish-Consultancy/ npm run check
 git worktree add ../krish-pages gh-pages     # first time only
-rsync -a --delete --exclude .git --exclude .nojekyll dist/ ../krish-pages/
+find ../krish-pages -mindepth 1 -maxdepth 1 ! -name .git ! -name .nojekyll -exec rm -rf {} +
+cp -a dist/. ../krish-pages/
 cd ../krish-pages && git add -A && git commit -m "Publish" && git push
 ```
 
