@@ -54,7 +54,7 @@ export const visas: Visa[] = [
     ],
     extraSteps: ['Most applicants give fingerprints and a photo (biometrics) at a visa application centre.'],
     official: [{ label: 'Visit Canada (IRCC)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html' }],
-    checkedOn: '',
+    checkedOn: '4 December 2026',
   },
   {
     slug: 'usa',
@@ -71,12 +71,16 @@ export const visas: Visa[] = [
       { name: 'F-1 student visa', who: 'Students with an I-20 from a US school' },
     ],
     documents: [...commonDocs, 'DS-160 confirmation page', 'Interview appointment confirmation'],
-    extraSteps: ['Most applicants attend an in-person interview at the US Embassy.'],
+    extraSteps: [
+      'Most applicants attend an in-person interview at the US Embassy.',
+      'Book the interview in the country where you live or hold citizenship. The State Department says applying anywhere else makes the visa harder to get, and the fee is not refunded.',
+      'F-1 student applicants are asked to set all their social media accounts to public before applying.',
+    ],
     official: [
       { label: 'US visas (State Department)', url: 'https://travel.state.gov/content/travel/en/us-visas.html' },
       { label: 'US Embassy in Kenya', url: 'https://ke.usembassy.gov/visas/' },
     ],
-    checkedOn: '',
+    checkedOn: '4 December 2026',
   },
   {
     slug: 'uk',
@@ -98,7 +102,7 @@ export const visas: Visa[] = [
       { label: 'Check if you need a UK visa (GOV.UK)', url: 'https://www.gov.uk/check-uk-visa' },
       { label: 'Standard Visitor visa (GOV.UK)', url: 'https://www.gov.uk/standard-visitor' },
     ],
-    checkedOn: '3 December 2026',
+    checkedOn: '4 December 2026',
   },
   {
     slug: 'australia',
@@ -117,7 +121,7 @@ export const visas: Visa[] = [
     documents: [...commonDocs, 'Invitation letter from family in Australia, if visiting them'],
     extraSteps: ['Some applicants are asked for biometrics or a health check after lodging.'],
     official: [{ label: 'Visa finder (Home Affairs)', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-finder' }],
-    checkedOn: '3 December 2026',
+    checkedOn: '4 December 2026',
   },
   {
     slug: 'uae',
@@ -137,7 +141,7 @@ export const visas: Visa[] = [
     ],
     extraSteps: [],
     official: [{ label: 'Federal Authority for Identity, Citizenship, Customs & Port Security', url: 'https://icp.gov.ae/en/' }],
-    checkedOn: '3 December 2026',
+    checkedOn: '4 December 2026',
   },
   {
     slug: 'india',
@@ -159,8 +163,11 @@ export const visas: Visa[] = [
       'Scanned photo and passport page in the format the portal asks for',
       'For business or medical visas: an invitation or hospital letter',
     ],
-    extraSteps: ['OCI cardholders do not need a visa to visit India.'],
+    extraSteps: [
+      'OCI cardholders do not need a visa to visit India.',
+      'Before you land, foreigners and OCI cardholders can fill in India’s e-Arrival card online on the official portal.',
+    ],
     official: [{ label: 'Indian e-Visa portal', url: 'https://indianvisaonline.gov.in/evisa/' }],
-    checkedOn: '3 December 2026',
+    checkedOn: '4 December 2026',
   },
 ];
