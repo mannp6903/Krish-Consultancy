@@ -30,6 +30,7 @@
   --stamp: #c8234f;
   --stamp-tint: #fbeaef;
   --peacock-tint: #e3f2f1;
+  --peacock-text: #08625f; /* the teal for small text: 6:1 or better on the paper */
   --gold-tint: #faf1dd;
   --error-on-ink: #ffb4a8;
   --map-dot: #2f8a87; /* peacock, lifted for the dotted map on navy */
@@ -777,7 +778,7 @@ p.leaf, .leaf {
   color: var(--gold-text);
 }
 .leaf::after { content: ''; flex: 0 1 72px; border-top: 1px solid currentColor; opacity: 0.5; }
-.leaf b { font-weight: 500; color: var(--peacock); }
+.leaf b { font-weight: 500; color: var(--peacock-text); }
 :is(.routes, .on-ink, .cover) .leaf { color: var(--gold); }
 :is(.routes, .on-ink, .cover) .leaf b { color: var(--on-ink); }
 
@@ -1029,7 +1030,7 @@ p.leaf, .leaf {
 .svc__img { position: relative; aspect-ratio: 7 / 9; border-radius: 8px; overflow: hidden; background: var(--ink-2); align-self: start; box-shadow: 0 0 0 1px rgb(11 41 64 / 0.15); }
 .svc__img .photo { width: 100%; height: 100%; object-fit: cover; }
 .svc__body { min-width: 0; display: flex; flex-direction: column; padding-bottom: 1rem; }
-.svc .svc__kind { margin: 0 0 0.35rem; font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock); }
+.svc .svc__kind { margin: 0 0 0.35rem; font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock-text); }
 .svc h3 { font-size: var(--step-h3); margin: 0 0 0.35rem; }
 .svc p { color: var(--muted); font-size: 0.97rem; line-height: 1.5; margin: 0; }
 .svc__data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1rem; margin: 0.9rem 0 0; padding-top: 0.75rem; border-top: 1px dashed rgb(11 41 64 / 0.2); }
@@ -1059,7 +1060,7 @@ p.leaf, .leaf {
 .how__steps li.is-current .how__num { background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 4px var(--ink); }
 
 /* ---------- Offices and FAQ ---------- */
-.ocard .ocard__kind { margin: 0 0 0.35rem; font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock); }
+.ocard .ocard__kind { margin: 0 0 0.35rem; font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock-text); }
 .qa__item h3 { font-weight: 560; }
 .checked { background: var(--sticker) url('../assets/patterns/sticker.svg') 0 0 / 240px 96px; box-shadow: 0 0 0 1px rgb(11 41 64 / 0.1); }
 
