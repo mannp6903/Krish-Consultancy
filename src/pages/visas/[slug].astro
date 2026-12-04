@@ -50,6 +50,7 @@ const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
         <Checklist items={v.documents} />
         {v.extraSteps.map((s) => <Notice>{s}</Notice>)}
         {isIndia && <p>Of Indian origin? See our <a href={url('oci/')}>OCI services</a> instead.</p>}
+        {v.slug === 'usa' && <p>Applying from Kenya? Read our guide to <a href={url('guides/us-visa-kenya/')}>booking, interview waivers and urgent appointments in Nairobi</a>.</p>}
 
         <h2>How we help</h2>
         <ol class="steps steps--plain" style="margin-top: 1rem">

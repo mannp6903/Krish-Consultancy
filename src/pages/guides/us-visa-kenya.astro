@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro';
+import EnquiryForm from '../../components/EnquiryForm.astro';
+import { guides, articleSchema } from '../../data/guides';
+import { url } from '../../lib/url';
+import PhotoHero from '../../components/PhotoHero.astro';
+
+// Every rule below comes from the US Embassy in Kenya visa page, read on the date below.
+// Re-read it before changing anything here: the embassy updates this page often.
+const checkedOn = '4 December 2026';
+const sources = {
+  embassy: 'https://ke.usembassy.gov/visas/',
+  state: 'https://travel.state.gov/content/travel/en/us-visas.html',
+};
+const g = guides.find((x) => x.slug === 'us-visa-kenya')!;
+---
+<Base
+  title={g.seoTitle}
+  description={g.summary}
+  crumbs={[{ label: 'Guides', href: 'guides/' }, { label: 'US visa from Kenya' }]}
+  schema={[articleSchema(g.slug, Astro.site!, import.meta.env.BASE_URL)]}
+  waMessage="Hi Krish Consultancy, I need help with a US visa from Kenya."
+>
+  <article class="article">
+    <PhotoHero photo="new-york" compact title={g.title} lead="The US Embassy in Nairobi sets out where to book, who can skip the interview and who can ask for an earlier date. Here are its rules in plain words." />
+    <div class="wrap section--tight split">
+      <div class="prose">
+        <h2>Book in the country where you live</h2>
+        <p>The embassy asks people applying for visitor, student and other non-immigrant visas to book their interview at a US embassy or consulate in their country of nationality or residence. If you live in Kenya, that means Nairobi.</p>
+        <p>Booking somewhere else can make the visa harder to get, the wait for an appointment is usually much longer, and the fee is not refunded.</p>
+
+        <h2>When a renewal can skip the interview</h2>
+        <p>A consular officer may waive the interview if you held a US visa in the same category and it expired less than 12 months before you apply again. You must also:</p>
+        <ul>
+          <li>apply in your country of nationality or residence;</li>
+          <li>never have been refused a US visa, unless that refusal was later overcome or waived;</li>
+          <li>have no apparent reason to be found ineligible.</li>
+        </ul>
+        <p>The officer can still ask you to come in, case by case. Diplomatic and official visas follow their own rules.</p>
+
+        <h2>Asking for an earlier appointment</h2>
+        <p>First book the next regular appointment. Then sign in to your appointment account and request an expedited one. The embassy decides at its own discretion. The reasons it lists include:</p>
+        <ul>
+          <li>the death, grave illness or life-threatening accident of an immediate relative in the United States;</li>
+          <li>urgent medical treatment for you or your minor child;</li>
+          <li>a student or exchange visitor (F, M or J visa) whose I-20 or DS-2019 start date comes before the first available appointment;</li>
+          <li>an unexpected, urgent business trip to the United States within 10 days after the first available appointment.</li>
+        </ul>
+        <p>Ordinary holiday plans are not on the list, so book visitor trips well ahead.</p>
+
+        <h2>Students: set your social media to public</h2>
+        <p>People applying for F, M and J visas, among others, are told to set every social media account to public, so the embassy can confirm who they are.</p>
+
+        <h2>Fees and nationality limits</h2>
+        <p>Visa fees are paid to the US government, cannot be refunded and cannot be moved to another person. Check today’s fee on the <a href={sources.state} rel="noopener">State Department site</a>.</p>
+        <p>Since 1 January 2026, Presidential Proclamation 10998 suspends or limits visas for nationals of 39 countries. People it covers can still apply and attend an interview, but may not be given a visa. Check the official pages for the list of countries.</p>
+
+        <h2>How we help</h2>
+        <p>We fill in the DS-160 with you, book the right appointment, check your documents against the <a href={url('guides/visa-document-checklist/')}>usual checklist</a> and help you get ready for the interview. See <a href={url('visas/usa/')}>US visa help</a>.</p>
+
+        <div class="sources">
+          <strong>Official sources, checked {checkedOn}</strong>
+          <ul>
+            <li><a href={sources.embassy} rel="noopener">US Embassy in Kenya: visas</a></li>
+            <li><a href={sources.state} rel="noopener">US visas (State Department)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="split__aside">
+        <EnquiryForm id="guide-us-visa" service="Visa" topic="US visa" heading="Ask about a US visa" placeholder="Is this a first visa or a renewal, and when do you want to travel?" />
+      </div>
+    </div>
+  </article>
+</Base>

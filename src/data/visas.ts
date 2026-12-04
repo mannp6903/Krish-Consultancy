@@ -74,7 +74,7 @@ export const visas: Visa[] = [
     extraSteps: [
       'Most applicants attend an in-person interview at the US Embassy.',
       'Book the interview in the country where you live or hold citizenship. The State Department says applying anywhere else makes the visa harder to get, and the fee is not refunded.',
-      'F-1 student applicants are asked to set all their social media accounts to public before applying.',
+      'F-1 student applicants are asked to set all their social media accounts to public.',
     ],
     official: [
       { label: 'US visas (State Department)', url: 'https://travel.state.gov/content/travel/en/us-visas.html' },

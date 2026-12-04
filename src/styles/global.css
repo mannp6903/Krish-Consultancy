@@ -497,6 +497,8 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 @media (min-width: 900px) {
   .hero::before {
     background:
+      /* a soft band behind the header, so the nav links stay readable on the light sky */
+      linear-gradient(180deg, rgb(var(--shade) / 0.55) 0, rgb(var(--shade) / 0.3) 90px, rgb(var(--shade) / 0) 170px),
       linear-gradient(90deg, rgb(var(--shade) / 0.9) 0%, rgb(var(--shade) / 0.62) 38%, rgb(var(--shade) / 0.08) 68%, rgb(var(--shade) / 0) 100%),
       linear-gradient(0deg, rgb(var(--shade) / 0.92) 0%, rgb(var(--shade) / 0) 42%);
   }

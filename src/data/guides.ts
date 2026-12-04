@@ -20,6 +20,13 @@ export const guides = [
     summary: 'Passport, photos, money, ties to home and a clear plan: what each one proves, and how to avoid the gaps that cause refusals.',
     published: '2026-12-02',
   },
+  {
+    slug: 'us-visa-kenya',
+    title: 'Applying for a US visa from Kenya: where to book, interview waivers and urgent appointments',
+    seoTitle: 'US visa from Kenya: where to book and interview waivers',
+    summary: 'Book in the country where you live, when a renewal can skip the interview, and which reasons can win an earlier appointment at the US Embassy in Nairobi.',
+    published: '2026-12-04',
+  },
 ];
 
 export function articleSchema(slug: string, siteUrl: URL, base: string) {
