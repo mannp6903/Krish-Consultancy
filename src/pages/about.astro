@@ -1,6 +1,6 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
-import BrandMark from '../components/BrandMark.astro';
 import Checklist from '../components/Checklist.astro';
 import OfficeCard from '../components/OfficeCard.astro';
 import PhotoHero from '../components/PhotoHero.astro';
@@ -16,7 +16,7 @@ import { site, offices } from '../data/site';
 
   <section class="section">
     <div class="wrap founder">
-      <div class="founder__portrait" aria-hidden="true"><BrandMark class="" /></div>
+      <div class="founder__portrait" aria-hidden="true"><img src={url('brand/krish-seal-gold.svg')} alt="" width="240" height="240" loading="lazy" decoding="async" /></div>
       <div class="prose">
         <h2>How we work</h2>
         <Checklist items={[

@@ -1,9 +1,11 @@
 ---
-// The Krish Consultancy "K" with the peacock feather, taken from the brand's own
-// logo. The navy is keyed out, so it is meant to sit on the navy (ink) ground.
-import { url } from '../lib/url';
-interface Props { class?: string; size?: number }
-const { class: className = 'brand__mark', size = 48 } = Astro.props;
-const width = Math.round((size * 139) / 144);
+// The Krish Consultancy mark: Bodoni's K whose hairline arm is a peacock
+// feather quill. Decorative wherever it is used: the link or heading around it
+// carries the name. Colour comes from CSS (currentColor). Needs <LogoDefs/>,
+// which Base renders on every page.
+import logo from '../data/logo.json';
+interface Props { class?: string; size?: number; small?: boolean }
+const { class: className = 'brand__mark', size = 48, small = false } = Astro.props;
+const viewBox = small ? logo.small.viewBox : logo.mark.viewBox;
 ---
-<img class={className} src={url('logo-mark.webp')} alt="" width={width} height={size} decoding="async" />
+<svg class={className} viewBox={viewBox} width={size} height={size} aria-hidden="true" focusable="false"><use href={small ? '#kc-mark-small' : '#kc-mark'} /></svg>
