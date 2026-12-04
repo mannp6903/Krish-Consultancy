@@ -16,7 +16,7 @@
   --white: #fdfeff;
   --mist: #e4ebf2;
   --line: #d3dde7;
-  --muted: #44566a;
+  --muted: #3f5165; /* 7.4:1 on --paper, 8.1:1 on --white */
   --placeholder: #8597aa;
   --on-ink: #fdfeff;
   --on-ink-muted: #c4d1de;
@@ -233,7 +233,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .code-field input {
   width: 100%; min-width: 0; border: 0; border-bottom: 2px solid var(--line); background: transparent; border-radius: 0;
   font: inherit; font-weight: 800; font-size: clamp(1.55rem, 1.1rem + 2.4vw, 2.6rem); letter-spacing: 0.03em; line-height: 1.1;
-  color: var(--ink); padding: 0.1rem 0 0.1rem; text-transform: uppercase;
+  color: var(--ink); padding: 0.1rem 0 0.1rem; text-transform: uppercase; min-height: 44px;
 }
 .code-field input::placeholder { color: var(--placeholder); }
 .code-field input:focus { outline: none; border-bottom-color: var(--ink); }
@@ -405,6 +405,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .office__meta { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: grid; gap: 0.55rem; }
 .office__meta li { display: grid; grid-template-columns: 20px 1fr; gap: 0.6rem; align-items: start; }
 .office__meta svg { width: 20px; height: 20px; color: var(--muted); margin-top: 0.15rem; }
+.office__meta a { display: inline-block; padding-block: 0.6rem; margin-block: -0.6rem; } /* 44px tap target, same line spacing */
 
 /* ---------- Proof ---------- */
 .proof { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; margin: 0; }
@@ -431,6 +432,8 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 }
 .faq details[open] summary::after { transform: rotate(-135deg); top: 1.6rem; }
 .faq details > div { padding: 0 0 1.25rem; color: var(--muted); max-width: 68ch; }
+.faq-more { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 2rem; }
+.faq-more p { margin: 0; color: var(--muted); }
 
 /* ---------- Ink band ---------- */
 .band { background: var(--ink); color: var(--on-ink); }
@@ -445,6 +448,11 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 @media (min-width: 860px) { .footer__grid { grid-template-columns: 1.4fr 1fr 1fr 1fr; } }
 .site-footer h2 { font-size: 1rem; color: var(--on-ink); margin-bottom: 0.75rem; letter-spacing: 0; }
 .site-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+/* Phones: every footer link is a 44px tap target. */
+@media (max-width: 859px) {
+  .site-footer ul { gap: 0; }
+  .site-footer ul a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 .footer__brand .brand, .footer__brand .brand:hover { margin-bottom: 1rem; color: var(--gold); }
 .footer__brand .brand__mark { height: 60px; }
 .footer__legal { border-top: 1px solid rgb(var(--light) / 0.15); margin-top: 2.5rem; padding-top: 1.25rem; display: grid; gap: 0.5rem; font-size: 0.85rem; }
@@ -549,7 +557,8 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 }
 .svc:hover { color: var(--ink); transform: translateY(-2px); box-shadow: 0 18px 36px -24px rgb(var(--shade) / 0.5); }
 .svc__img { aspect-ratio: 1; border-radius: var(--radius-sm); overflow: hidden; }
-.svc__img .photo { width: 100%; height: 100%; object-fit: cover; }
+.svc__img .photo { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-out); }
+.svc:hover .svc__img .photo { transform: scale(1.03); }
 .svc__body { padding: 0.15rem 0.25rem 0.25rem 0; display: flex; flex-direction: column; min-width: 0; }
 .svc h3 { margin-bottom: 0.3rem; }
 .svc p { color: var(--muted); margin-bottom: 0.6rem; font-size: 0.98rem; }
@@ -568,7 +577,8 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 
 /* ---------- Ticket photos ---------- */
 .ticket__art { position: relative; aspect-ratio: 16 / 8; overflow: hidden; }
-.ticket__art .photo { width: 100%; height: 100%; object-fit: cover; }
+.ticket__art .photo { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease-out); }
+.ticket:hover .ticket__art .photo { transform: scale(1.03); }
 .ticket { transition: transform 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
 .ticket:hover { transform: translateY(-2px); box-shadow: 0 18px 36px -24px rgb(var(--shade) / 0.5); border-color: var(--line); }
 

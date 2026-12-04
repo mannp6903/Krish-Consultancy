@@ -163,6 +163,10 @@ const faqSchema = {
         <h2 id="faq-title">Questions before you book</h2>
       </div>
       <Faq items={faqs} />
+      <div class="faq-more">
+        <p>Something else on your mind?</p>
+        <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> Ask on WhatsApp</a>
+      </div>
     </div>
   </section>
 </Base>
