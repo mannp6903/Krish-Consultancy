@@ -28,7 +28,7 @@ Every form on the site writes a ready-to-send WhatsApp message. The website stor
 
 Motion now answers the visitor (opening the menu, switching tabs, picking a route), apart from the one plane-and-stamp moment on the home page. All of it switches off for people who turn off motion on their device.
 
-## What's on the site (27 pages)
+## What's on the site (28 pages)
 
 | Section | Pages |
 | --- | --- |
@@ -37,14 +37,14 @@ Motion now answers the visitor (opening the menu, switching tabs, picking a rout
 | Visas | Overview plus Canada, USA, UK, Australia, UAE and India |
 | OCI | Overview plus new card, new passport update, address or occupation change, personal details change (based on the High Commission of India, Nairobi pages) |
 | Holidays | Dubai Essential, Vietnam Highlights, and a "plan a trip" form |
-| Guides | OCI card in Kenya, OCI after a new passport, visa document checklist |
+| Guides | OCI card in Kenya, OCI after a new passport, visa document checklist, US visa from Kenya (booking, interview waivers, urgent appointments) |
 | About, Contact, Offices | About, contact, Nairobi and Anand office pages |
 | Legal | Privacy policy, terms and refunds, 404 page |
-| For search and AI | `sitemap-index.xml`, `robots.txt`, `llms.txt`, Open Graph image, schema.org data (TravelAgency, FAQPage, HowTo, Article, BreadcrumbList, TouristTrip) |
+| For search and AI | `sitemap-index.xml`, `robots.txt`, `llms.txt`, Open Graph image, schema.org data (TravelAgency, Service, FAQPage, HowTo, Article, BreadcrumbList, TouristTrip) |
 
 ## Before launch: fill in the real details
 
-Everything Dhruv needs to change lives in `src/data/`. Empty values are hidden on the site, so nothing made-up is ever shown.
+**The full checklist, with boxes to tick, is in [`docs/OWNER-INPUTS.md`](docs/OWNER-INPUTS.md).** Everything Dhruv needs to change lives in `src/data/`. Empty values are hidden on the site, so nothing made-up is ever shown.
 
 - `src/data/site.ts`: email, Google rating, licence numbers (TICO, TRA, GSTIN), proof numbers, office street addresses, local phone and WhatsApp numbers per office, Google Maps links.
 - `src/data/packages.ts`: "from" prices, number of nights, day-by-day plans.
@@ -70,15 +70,14 @@ Requires Node 22.
 
 The build is plain static files in `dist/`, so it works on any static host for free: Cloudflare Pages, Netlify, Vercel, or GitHub Pages (see `.github/workflows/deploy-pages.yml`; enable Pages in the repo settings first).
 
-## Quality checks (3 December 2026)
+## Quality checks (4 December 2026)
 
-- `npm run build`: 28 HTML files (27 pages and the 404)
-- `npm run check`: 0 broken internal links, srcset entries included
-- axe-core (WCAG 2.1 A/AA and best practices) at 390px: 0 issues on all 28 HTML files
-- Lighthouse (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do: home page Performance 96 to 98, `/oci/new-application/` 99, `/visas/canada/` 99; Accessibility, Best practices and SEO 100 on all three. Served without compression, the home page scores 94 to 100.
-- No horizontal scroll and no clipped form fields at 360, 390, 768, 1280 and 1440px
-- With reduced motion on, nothing moves on any page, including after picking routes, switching tabs and opening the menu
-- All 22 enquiry forms and the four quote tabs open `wa.me/14373660458` with the right message; every call link dials `+14373660458`
+- `npm run build`: 29 HTML files (28 pages and the 404). The build stops if any title is outside 30 to 65 characters or any description outside 70 to 165.
+- `npm run check`: 0 broken internal links across 1,446 links and assets, srcset entries included
+- axe-core 4 (WCAG 2.2 A/AA and best practices) at 390px and 1280px: 0 issues on all 29 HTML files except one false positive: on the home page at 1280px axe reads the header text as sitting on the pale page ground. It sits on the hero photo; measured on screenshots, the nav links are 6.6:1 or better and the gold wordmark sits on dark navy.
+- Lighthouse 12 (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do: home page Performance 98, `/oci/new-application/` 99, `/visas/usa/` 99; Accessibility, Best practices and SEO 100 on all three. Largest paint 1.9 to 2.1 s, layout shift 0.03 or less, no blocking time.
+- [taste-skill](https://github.com/Leonxlnx/taste-skill) checker on the home page at 1440 to 390px. Fixed: grey body text below 7:1, a FAQ section with no next step, service and package photos that did not answer the pointer, phone tap targets under 44px (airport code fields, footer and office phone links). Not adopted on purpose: its one-section-per-screen layout system, and its rules against real phone numbers, the tilted "Cleared for takeoff" stamp and forms that hand off to WhatsApp, because those are the client's real number, brand mark and chosen channel. Its keyboard-focus warning on the Return / One way switch is a false positive: the visible pill shows a 3px ring.
+- Every visa page's official links were opened and read on 4 December 2026; the OCI links on 3 December 2026.
 
 ## Built with open-source tools
 
