@@ -6,6 +6,7 @@ import PackageCard from '../components/PackageCard.astro';
 import Photo from '../components/Photo.astro';
 import RouteExplorer from '../components/RouteExplorer.astro';
 import BookingChat from '../components/BookingChat.astro';
+import Stamp from '../components/Stamp.astro';
 import { site, offices } from '../data/site';
 import type { PhotoName } from '../data/photos';
 import { visas } from '../data/visas';
@@ -13,14 +14,36 @@ import { packages } from '../data/packages';
 import { url } from '../lib/url';
 import { waLink, telLink } from '../lib/wa';
 
-// Four services, one photograph each. No photograph on this page is used twice:
-// the route map opens on Toronto and the packages keep Dubai and Vietnam.
+// Four services, each printed as a visa sticker with its own stamp. No
+// photograph on this page is used twice: the route map opens on Toronto and the
+// packages keep Dubai and Vietnam.
 const services = [
-  { href: 'flights/', photo: 'window-wing', more: 'Flight quotes', title: 'Flight bookings', text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage explained before you book.' },
-  { href: 'visas/', photo: 'london', more: 'Visa help', title: 'Visitor and student visas', text: 'Canada, the USA, the UK, Australia, the UAE and India, with every form checked before you submit.' },
-  { href: 'oci/', photo: 'taj-mahal', more: 'OCI services', title: 'OCI cards and updates', text: 'New OCI cards, passport updates and corrections for applicants in Kenya.' },
-  { href: 'packages/', photo: 'maldives', more: 'Holiday packages', title: 'Holidays, visa included', text: 'Dubai, Vietnam or a trip built around your dates, in one price.' },
+  {
+    href: 'flights/', photo: 'window-wing', kind: 'Flights', more: 'Flight quotes', title: 'Flight bookings',
+    text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage explained before you book.',
+    data: [['Valid for', 'Anywhere you fly'], ['Desk', 'Nairobi and Anand']], code: 'FLIGHTS<NBO<AMD<WORLDWIDE',
+    stamp: { kind: 'round', big: 'DEPARTED', small: 'NBO · AMD', ring: ['KRISH CONSULTANCY', 'NAIROBI · ANAND'], tone: 'teal', rotate: 9 },
+  },
+  {
+    href: 'visas/', photo: 'london', kind: 'Visas', more: 'Visa help', title: 'Visitor and student visas',
+    text: 'Canada, the USA, the UK, Australia, the UAE and India, with every form checked before you submit.',
+    data: [['Valid for', 'Six countries'], ['Desk', 'Nairobi and Anand']], code: 'VISAS<CAN<USA<GBR<AUS<ARE<IND',
+    stamp: { kind: 'rect', big: 'CHECKED', small: 'EVERY FORM', tone: 'red', rotate: -8 },
+  },
+  {
+    href: 'oci/', photo: 'taj-mahal', kind: 'OCI', more: 'OCI services', title: 'OCI cards and updates',
+    text: 'New OCI cards, passport updates and corrections for applicants in Kenya.',
+    data: [['Valid for', 'Applicants in Kenya'], ['Desk', 'Nairobi']], code: 'OCI<KEN<NEW<CARDS<UPDATES',
+    stamp: { kind: 'oval', big: 'OCI', small: 'KENYA', tone: 'navy', rotate: -6 },
+  },
+  {
+    href: 'packages/', photo: 'maldives', kind: 'Holidays', more: 'Holiday packages', title: 'Holidays, visa included',
+    text: 'Dubai, Vietnam or a trip built around your dates, in one price.',
+    data: [['Valid for', 'Dubai, Vietnam, your trip'], ['Includes', 'Flights, hotel, visa']], code: 'HOLIDAYS<DUBAI<VIETNAM<VISA',
+    stamp: { kind: 'hex', big: 'ARRIVED', small: 'HOLIDAYS', tone: 'brown', rotate: 7 },
+  },
 ] as const;
+const mrzLine = (t: string) => t.padEnd(44, '<').slice(0, 44);
 // The visa rules date shows only when every country was checked on the same day.
 const checkedOn = visas.every((v) => v.checkedOn && v.checkedOn === visas[0].checkedOn) ? visas[0].checkedOn : '';
 
@@ -52,35 +75,47 @@ const faqSchema = {
   schema={[faqSchema]}
   overlayHeader
 >
-  <section class="hero" aria-labelledby="hero-title" data-enter>
-    <div class="hero__bg"><Photo name="hero-plane" priority sizes="(min-width: 980px) 140vw, 230vw" decorative /></div>
-    <div class="wrap">
-      <div class="hero__copy">
-        <h1 id="hero-title">Flights, visas and OCI help in Nairobi and Anand</h1>
+  <section class="cover" aria-labelledby="hero-title" data-enter>
+    <div class="wrap cover__grid">
+      <div class="cover__copy">
+        <h1 id="hero-title">Flights, visas and <em class="foil">OCI help</em> in Nairobi and Anand</h1>
         <p class="lead" data-enter-up>Tell us your trip and we sort out the tickets, the forms and the appointments, all on WhatsApp.</p>
-        <ul class="hero__facts" data-enter-up>
-          <li><Icon name="pin" /> Nairobi, Kenya</li>
-          <li><Icon name="pin" /> Anand, Gujarat</li>
-          <li><Icon name="clock" /> {site.openingNote}</li>
-          <li><Icon name="phone" /> <a href={telLink(site.phoneDigits)}>Call {site.phoneDisplay}</a></li>
-          {site.googleRating && (
-            <li><Icon name="star" /> <a href={site.googleRating.url} rel="noopener">{site.googleRating.value} on Google ({site.googleRating.count} reviews)</a></li>
+        <dl class="cover__data" data-enter-up>
+          <div><dt>Offices</dt><dd>Nairobi, Kenya<br />Anand, Gujarat</dd></div>
+          <div><dt>Hours</dt><dd>{site.openingNote}</dd></div>
+          <div><dt>Telephone</dt><dd><a href={telLink(site.phoneDigits)}>Call {site.phoneDisplay}</a></dd></div>
+          {site.googleRating ? (
+            <div><dt>Google</dt><dd><a href={site.googleRating.url} rel="noopener">{site.googleRating.value} from {site.googleRating.count} reviews</a></dd></div>
+          ) : (
+            <div><dt>Payment</dt><dd>Never taken on this website</dd></div>
           )}
-        </ul>
+        </dl>
       </div>
-      <div class="hero__pass" data-enter-pass><QuotePass intro /></div>
+      <div class="cover__doc" data-enter-pass>
+        <canvas class="cover__rosette" data-rosette aria-hidden="true"></canvas>
+        <QuotePass intro />
+      </div>
     </div>
     <script is:inline>
-      // The hero's entrance, once on load: the headline rises line by line out of
-      // word masks, then the lead, the facts and the pass follow. Without script
-      // or with reduced motion the hero simply stands as written.
+      // The cover's entrance, once on load: the headline rises line by line out of
+      // word masks (the gold words travel as one), then the details and the sticker
+      // follow. Without script or with reduced motion the cover stands as written.
       (function (hero) {
         if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         var h1 = hero.querySelector('h1');
         var original = h1.innerHTML;
-        h1.innerHTML = h1.textContent.trim().split(/\s+/).map(function (w) {
-          return '<span class="w"><span>' + w + '</span></span>';
-        }).join(' ');
+        var parts = [];
+        h1.childNodes.forEach(function (node) {
+          if (node.nodeType === 3) {
+            node.textContent.split(/(\s+)/).forEach(function (w) {
+              if (!w) return;
+              parts.push(/^\s+$/.test(w) ? ' ' : '<span class="w"><span>' + w + '</span></span>');
+            });
+          } else {
+            parts.push('<span class="w"><span>' + node.outerHTML + '</span></span>');
+          }
+        });
+        h1.innerHTML = parts.join('');
         var tops = [];
         h1.querySelectorAll('.w').forEach(function (w) {
           var t = w.offsetTop;
@@ -94,7 +129,7 @@ const faqSchema = {
           hero.classList.remove('is-entering');
           hero.classList.add('is-entered');
           h1.innerHTML = original;
-        }, 1700);
+        }, 2200);
       })(document.currentScript.closest('[data-enter]'));
     </script>
   </section>
@@ -102,19 +137,26 @@ const faqSchema = {
   <section class="section services-sec" aria-labelledby="services-title">
     <div class="wrap">
       <div class="section-head">
+        <p class="leaf" aria-hidden="true"><b>02</b> Services</p>
         <h2 id="services-title">What we help with</h2>
         <p>Each service has its own page with the steps, the documents and the official links.</p>
       </div>
-      <ul class="svc-grid">
-        {services.map((s) => (
+      <ul class="svc-grid" data-stamps>
+        {services.map((s, i) => (
           <li>
             <a class="svc" href={url(s.href)}>
-              <div class="svc__img"><Photo name={s.photo as PhotoName} decorative sizes="(min-width: 1024px) 44vw, (min-width: 640px) 120px, 104px" /></div>
+              <Stamp id={`svc-stamp-${i}`} {...s.stamp} />
+              <div class="svc__img"><Photo name={s.photo as PhotoName} decorative sizes="(min-width: 820px) 220px, (min-width: 560px) 200px, 92vw" /></div>
               <div class="svc__body">
+                <p class="svc__kind">{String(i + 1).padStart(2, '0')} · {s.kind}</p>
                 <h3>{s.title}</h3>
                 <p>{s.text}</p>
+                <dl class="svc__data">
+                  {s.data.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
                 <span class="svc__more">{s.more} <Icon name="arrow" class="arrow" /></span>
               </div>
+              <p class="mrz svc__mrz" aria-hidden="true"><span>{mrzLine(s.code)}</span></p>
             </a>
           </li>
         ))}
@@ -132,6 +174,7 @@ const faqSchema = {
   <section class="section" aria-labelledby="packages-title">
     <div class="wrap">
       <div class="section-head">
+        <p class="leaf" aria-hidden="true"><b>04</b> Holidays</p>
         <h2 id="packages-title">Holiday packages</h2>
         <p>Flights, hotel and the visa in one booking, or a trip built around your own dates.</p>
       </div>
@@ -146,6 +189,7 @@ const faqSchema = {
   <section class="section talk" aria-labelledby="talk-title">
     <div class="wrap talk__grid">
       <div class="talk__intro">
+        <p class="leaf" aria-hidden="true"><b>06</b> Offices</p>
         <h2 id="talk-title">Talk to {site.founder} and the team</h2>
         <p class="lead">Message us on WhatsApp, call to talk your trip through, or visit one of our two offices.</p>
         <div class="btn-row">
@@ -160,6 +204,7 @@ const faqSchema = {
             <a class="ocard" href={url(`offices/${o.slug}/`)}>
               <div class="ocard__img"><Photo name={o.photo} decorative sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" /></div>
               <div class="ocard__body">
+                <p class="ocard__kind">Office · {o.country}</p>
                 <h3>{o.city}</h3>
                 <p>{o.street ? `${o.street}, ${o.city}` : `${o.region}, ${o.country}`}</p>
                 <span class="ocard__more">About the {o.city} office <Icon name="arrow" class="arrow" /></span>
@@ -174,6 +219,7 @@ const faqSchema = {
   <section class="section section--white faq-sec" aria-labelledby="faq-title">
     <div class="wrap faq-grid">
       <div class="faq-aside">
+        <p class="leaf" aria-hidden="true"><b>07</b> Questions</p>
         <h2 id="faq-title">Questions before you book</h2>
         <p class="faq-aside__lead">Straight answers on payment, visas and OCI. If yours is not here, ask us.</p>
         <a class="btn btn--ghost" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> Ask on WhatsApp</a>
@@ -198,3 +244,60 @@ const faqSchema = {
     </div>
   </section>
 </Base>
+
+<script>
+  import { drawRosette } from '../scripts/rosette';
+
+  // The rosette behind the sticker engraves itself once; it is redrawn, still,
+  // if the window changes size.
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-rosette]');
+  if (canvas) {
+    drawRosette(canvas);
+    let width = canvas.clientWidth;
+    let timer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (Math.abs(canvas.clientWidth - width) < 2) return;
+        width = canvas.clientWidth;
+        drawRosette(canvas, undefined, false);
+      }, 150);
+    });
+  }
+
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // The gold words catch the light as the pointer crosses the cover, and the
+  // sticker's holographic band shifts with it.
+  const cover = document.querySelector<HTMLElement>('.cover');
+  const foil = cover?.querySelector<HTMLElement>('.foil');
+  const holo = cover?.querySelector<HTMLElement>('.pass__holo');
+  if (cover && !still && fine) {
+    let raf = 0;
+    cover.addEventListener('pointermove', (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const box = cover.getBoundingClientRect();
+        const x = (e.clientX - box.left) / box.width;
+        const y = (e.clientY - box.top) / box.height;
+        foil?.style.setProperty('--foil-x', `${(1 - x) * 100}%`);
+        holo?.style.setProperty('--holo', `${y * 100}%`);
+      });
+    });
+  }
+
+  // The service stickers are stamped once, one after another, when they come into view.
+  const grid = document.querySelector<HTMLElement>('[data-stamps]');
+  if (grid && !still && 'IntersectionObserver' in window) {
+    grid.classList.add('is-armed');
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      grid.querySelectorAll('.stamp').forEach((stamp, i) => {
+        window.setTimeout(() => stamp.classList.add('is-stamped'), 250 + i * 230);
+      });
+    }, { threshold: 0.3 });
+    io.observe(grid);
+  }
+</script>

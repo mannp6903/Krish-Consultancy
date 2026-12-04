@@ -1,8 +1,10 @@
 ---
-// The quote form, shaped like a boarding pass (main section + stub), with a tab
-// for each service. It writes the request as a WhatsApp message; nothing is
-// sent to or stored on the website.
+// The quote form, printed as a visa sticker, with a tab for each service. The
+// coded strip at its foot (a passport's machine readable zone) rewrites itself
+// as the visitor fills it in. It writes the request as a WhatsApp message;
+// nothing is sent to or stored on the website.
 import Icon from './Icon.astro';
+import Stamp from './Stamp.astro';
 import { site, offices } from '../data/site';
 import { airports } from '../data/airports';
 import { visas } from '../data/visas';
@@ -27,15 +29,23 @@ const tabs = [
 ] as const;
 const flags = Object.fromEntries(visas.map((v) => [v.country, url(`flags/${v.flag}.svg`)]));
 const active = tabs.find((t) => t.id === tab) ?? tabs[0];
+// The strip as it reads before anything is typed; the script keeps it in step.
+const blank = (t: string) => t.padEnd(44, '<');
+const firstLines: Record<string, string> = {
+  flight: 'NBO<<<<<<<<<<<<<<<<<01Y',
+  visa: 'VISA<CANADA<KEN<HOLIDAY<<<<<<1',
+  oci: 'OCI<NEW<OCI<CARD<1<KENYA',
+  holiday: 'HOL<DUBAI<<<<<<<1<NAIROBI',
+};
+const mrz = [blank('V<KRCTRAVELLER'), blank(firstLines[active.id] ?? '')];
 ---
 <form class="pass" data-quote-pass data-intro={intro ? 'true' : undefined} data-routing={JSON.stringify(routing)} data-flags={JSON.stringify(flags)} novalidate aria-label="Quote request">
-  <svg class="stamp" viewBox="0 0 160 110" aria-hidden="true" focusable="false">
-    <rect x="4" y="4" width="152" height="102" rx="14" fill="none" stroke="currentColor" stroke-width="4" />
-    <rect x="12" y="12" width="136" height="86" rx="9" fill="none" stroke="currentColor" stroke-width="1.6" />
-    <text x="80" y="52" text-anchor="middle" fill="currentColor" font-family="Anek Latin Variable, sans-serif" font-weight="800" font-stretch="110%" font-size="31">Cleared</text>
-    <text x="80" y="74" text-anchor="middle" fill="currentColor" font-family="Anek Latin Variable, sans-serif" font-weight="700" font-stretch="110%" font-size="16">for takeoff</text>
-    <path d="M58 86h44" stroke="currentColor" stroke-width="2" />
-  </svg>
+  <span class="pass__holo" aria-hidden="true"></span>
+  <Stamp kind="rect" id="pass-stamp" big="CLEARED" small="FOR TAKEOFF" rotate={-11} />
+  <div class="pass__head">
+    <span class="pass__brand">Krish Consultancy</span>
+    <span class="pass__kind">Free quote</span>
+  </div>
 
   <div class="pass__main">
     <div class="pass__tabs" role="tablist" aria-label="What do you need?">
@@ -188,9 +198,10 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
     <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> <span data-cta-label>{active.cta}</span></button>
     <p class="pass__note">Opens WhatsApp with your request written out. Nothing is stored here and no payment is taken.</p>
   </div>
+  <p class="mrz pass__mrz" aria-hidden="true"><span data-mrz="0">{mrz[0]}</span><span data-mrz="1">{mrz[1]}</span></p>
 </form>
 <script is:inline>
-  // Runs as soon as the pass is parsed, before the plane can move: the plane waits at
+  // Runs as soon as the sticker is parsed, before the plane can move: the plane waits at
   // the start of its path unless this is the home page intro and motion is allowed.
   (function (form) {
     var svg = form && form.querySelector('[data-flightpath]');
@@ -230,6 +241,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
       if (ctaLabel) ctaLabel.textContent = tab.dataset.cta || '';
       if (error) error.hidden = true;
       if (focus) tab.focus();
+      form.dispatchEvent(new Event('change'));
     };
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => select(t));
@@ -249,7 +261,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
       if (flagImg) { flagImg.style.visibility = src ? 'visible' : 'hidden'; if (src) flagImg.src = src; }
     });
 
-    // The plane crosses the pass once on the home page, and again whenever the visitor changes From or To.
+    // The plane crosses the sticker once on the home page, and again whenever the visitor changes From or To.
     const fly = () => {
       if (reduce || !svg) return;
       svg.unpauseAnimations();
@@ -259,6 +271,55 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
     form.querySelectorAll<HTMLInputElement>('input[name="trip"]').forEach((r) =>
       r.addEventListener('change', () => { if (returnField) returnField.hidden = r.value === 'One way' && r.checked; }),
     );
+
+    // The coded strip: two lines of 44 characters, rewritten as the form changes.
+    // Characters that changed are briefly printed in teal.
+    const strip = [...form.querySelectorAll<HTMLElement>('[data-mrz]')];
+    const code = (v: string) => v.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]+/g, '<').replace(/^<|<$/g, '');
+    const pad = (v: string) => (v + '<'.repeat(44)).slice(0, 44);
+    // Real check digits: weights 7, 3, 1; letters count from 10, filler as 0.
+    const check = (v: string) => String([...v].reduce((sum, ch, i) => {
+      const n = /\d/.test(ch) ? Number(ch) : /[A-Z]/.test(ch) ? ch.charCodeAt(0) - 55 : 0;
+      return sum + n * [7, 3, 1][i % 3];
+    }, 0) % 10);
+    const ymd = (v: string) => { if (!v) return '<<<<<<<'; const d = v.replace(/-/g, '').slice(2); return d + check(d); };
+    const ym = (v: string) => (v ? v.replace('-', '').slice(2) : '<<<<');
+    const cabins: Record<string, string> = { Economy: 'Y', 'Premium economy': 'W', Business: 'J', First: 'F' };
+    const lines = () => {
+      const d = new FormData(form);
+      const get = (k: string) => String(d.get(k) || '').trim();
+      const words = get('name').split(/\s+/).filter(Boolean);
+      const surname = words.length > 1 ? words.pop() || '' : '';
+      const holder = words.length ? (surname ? `${code(surname)}<<${code(words.join(' '))}` : code(words[0])) : 'TRAVELLER';
+      const n = (v: string) => code(v).replace(/<.*/, '') || '1';
+      let second = '';
+      if (current === 'flight') {
+        const iata = (v: string) => (code(v).replace(/</g, '') + '<<<').slice(0, 3);
+        const back = get('trip') === 'Return' ? ymd(get('return')) : 'ONEWAY<';
+        second = `${iata(get('from') || 'NBO')}${iata(get('to'))}<${ymd(get('depart'))}<${back}<${n(get('travellers')).padStart(2, '0')}${cabins[get('cabin')] || 'Y'}`;
+      } else if (current === 'visa') {
+        second = `VISA<${code(get('v-country'))}<${code(get('v-passport')).slice(0, 3)}<${code(get('v-type'))}<${ym(get('v-month'))}<${n(get('v-people'))}`;
+      } else if (current === 'oci') {
+        second = `OCI<${code(get('o-service'))}<${n(get('o-people'))}<${code(get('o-where'))}`;
+      } else {
+        second = `HOL<${code(get('h-package'))}<${ym(get('h-month'))}<${n(get('h-people'))}<${code(get('h-from'))}`;
+      }
+      return [pad(`V<KRC${holder}`), pad(second)];
+    };
+    const print = () => {
+      lines().forEach((next, i) => {
+        const el = strip[i];
+        if (!el) return;
+        const prev = el.textContent || '';
+        if (prev === next) return;
+        if (reduce) { el.textContent = next; return; }
+        const esc = (ch: string) => (ch === '<' ? '&lt;' : ch);
+        el.innerHTML = [...next].map((ch, k) => (ch !== prev[k] ? `<b class="is-new">${esc(ch)}</b>` : esc(ch))).join('').replace(/<\/b><b class="is-new">/g, '');
+      });
+    };
+    form.addEventListener('input', print);
+    form.addEventListener('change', print);
+    print();
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
