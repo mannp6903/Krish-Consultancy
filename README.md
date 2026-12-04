@@ -68,7 +68,19 @@ Requires Node 22.
 
 ## Hosting
 
-The build is plain static files in `dist/`, so it works on any static host for free: Cloudflare Pages, Netlify, Vercel, or GitHub Pages (see `.github/workflows/deploy-pages.yml`; enable Pages in the repo settings first).
+The build is plain static files in `dist/`, so it works on any static host for free: Cloudflare Pages, Netlify, Vercel, or GitHub Pages.
+
+**Live now on GitHub Pages: https://mannp6903.github.io/Krish-Consultancy/** (no custom domain yet). GitHub serves whatever is on the `gh-pages` branch, which holds only the built files. To publish a change:
+
+```bash
+SITE_URL=https://mannp6903.github.io BASE_PATH=/Krish-Consultancy/ npm run build
+BASE_PATH=/Krish-Consultancy/ npm run check
+git worktree add ../krish-pages gh-pages     # first time only
+rsync -a --delete --exclude .git --exclude .nojekyll dist/ ../krish-pages/
+cd ../krish-pages && git add -A && git commit -m "Publish" && git push
+```
+
+GitHub redeploys within a minute or two. When a domain is bought: set it in repo Settings > Pages > Custom domain, then build with `SITE_URL=https://<domain>` and no `BASE_PATH`.
 
 ## Quality checks (4 December 2026)
 
