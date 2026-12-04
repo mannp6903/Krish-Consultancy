@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mannp6903.github.io/Krish-Consultancy/sitemap-index.xml

@@ -1,0 +1,35 @@
+# Krish Consultancy
+
+> Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy, with offices in Nairobi, Kenya and Anand, Gujarat.
+
+Founder: Dhruv Patel. Offices: Nairobi, Kenya and Anand, India. Open 7 days a week. Contact by WhatsApp or phone on +1 437 366 0458. No payments are taken on the website. Krish Consultancy is a private service, independent of any government.
+
+## Services
+- [Flight bookings](https://mannp6903.github.io/Krish-Consultancy/flights/): flights from Nairobi, Ahmedabad and worldwide, priced on WhatsApp before booking
+- [Visa help](https://mannp6903.github.io/Krish-Consultancy/visas/): Canada, United States, United Kingdom, Australia, United Arab Emirates, India
+- [OCI services](https://mannp6903.github.io/Krish-Consultancy/oci/): for applicants in Kenya, prepared for the High Commission of India, Nairobi
+- [Holiday packages](https://mannp6903.github.io/Krish-Consultancy/packages/): Dubai Essential, Vietnam Highlights
+
+## Visa pages
+- [Canada visa help](https://mannp6903.github.io/Krish-Consultancy/visas/canada/)
+- [United States visa help](https://mannp6903.github.io/Krish-Consultancy/visas/usa/)
+- [United Kingdom visa help](https://mannp6903.github.io/Krish-Consultancy/visas/uk/)
+- [Australia visa help](https://mannp6903.github.io/Krish-Consultancy/visas/australia/)
+- [United Arab Emirates visa help](https://mannp6903.github.io/Krish-Consultancy/visas/uae/)
+- [India visa help](https://mannp6903.github.io/Krish-Consultancy/visas/india/)
+
+## OCI pages
+- [OCI: New OCI card](https://mannp6903.github.io/Krish-Consultancy/oci/new-application/): For people of Indian origin, and spouses of Indian citizens or OCI cardholders, applying for the first time.
+- [OCI: New passport update](https://mannp6903.github.io/Krish-Consultancy/oci/new-passport/): Link your new passport number to your existing OCI card.
+- [OCI: Address or occupation change](https://mannp6903.github.io/Krish-Consultancy/oci/address-occupation/): Update the address or occupation recorded on your OCI.
+- [OCI: Name, date of birth or nationality change](https://mannp6903.github.io/Krish-Consultancy/oci/personal-details/): Correct or change personal details on your OCI, such as your name after marriage.
+
+## Guides
+- [Applying for an OCI card in Kenya: who qualifies and what to bring](https://mannp6903.github.io/Krish-Consultancy/guides/oci-card-kenya/): The five ways to qualify, the documents for each, the photo rules and the in-person appointment at the High Commission in Gigiri.
+- [Got a new passport? Update your OCI within three months](https://mannp6903.github.io/Krish-Consultancy/guides/oci-new-passport/): Updating within three months is free and needs no visit. After that there is a fee and a trip to the High Commission.
+- [The visa documents almost every embassy asks for](https://mannp6903.github.io/Krish-Consultancy/guides/visa-document-checklist/): Passport, photos, money, ties to home and a clear plan: what each one proves, and how to avoid the gaps that cause refusals.
+- [Applying for a US visa from Kenya: where to book, interview waivers and urgent appointments](https://mannp6903.github.io/Krish-Consultancy/guides/us-visa-kenya/): Book in the country where you live, when a renewal can skip the interview, and which reasons can win an earlier appointment at the US Embassy in Nairobi.
+
+## Offices
+- [Nairobi, Kenya](https://mannp6903.github.io/Krish-Consultancy/offices/nairobi/)
+- [Anand, India](https://mannp6903.github.io/Krish-Consultancy/offices/anand/)
