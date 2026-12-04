@@ -5,22 +5,24 @@ import Icon from '../components/Icon.astro';
 import PackageCard from '../components/PackageCard.astro';
 import Photo from '../components/Photo.astro';
 import RouteExplorer from '../components/RouteExplorer.astro';
-import OfficeCard from '../components/OfficeCard.astro';
-import Faq from '../components/Faq.astro';
+import BookingChat from '../components/BookingChat.astro';
 import { site, offices } from '../data/site';
+import type { PhotoName } from '../data/photos';
 import { visas } from '../data/visas';
 import { packages } from '../data/packages';
 import { url } from '../lib/url';
 import { waLink, telLink } from '../lib/wa';
 
-// Four services in two rows of unequal width, so the section reads as a spread
-// rather than a row of identical cards.
+// Four services, one photograph each. No photograph on this page is used twice:
+// the route map opens on Toronto and the packages keep Dubai and Vietnam.
 const services = [
-  { href: 'flights/', photo: 'window-wing', more: 'Flight quotes', title: 'Flight bookings', text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage rules explained before you book.', size: 'wide' },
-  { href: 'oci/', photo: 'taj-mahal', more: 'OCI services', title: 'OCI cards and updates', text: 'New OCI cards, passport updates and corrections for applicants in Kenya, prepared for the High Commission of India.', size: 'narrow' },
-  { href: 'visas/', photo: 'london', more: 'Visa help', title: 'Visitor and student visas', text: 'Canada, the USA, the UK, Australia, the UAE and India, with every form checked before you submit.', size: 'narrow' },
-  { href: 'packages/', photo: 'maldives', more: 'Holiday packages', title: 'Holidays with the visa included', text: 'Dubai, Vietnam or a trip built around your dates, with flights, hotel and visa in one price.', size: 'wide' },
+  { href: 'flights/', photo: 'window-wing', more: 'Flight quotes', title: 'Flight bookings', text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage explained before you book.' },
+  { href: 'visas/', photo: 'london', more: 'Visa help', title: 'Visitor and student visas', text: 'Canada, the USA, the UK, Australia, the UAE and India, with every form checked before you submit.' },
+  { href: 'oci/', photo: 'taj-mahal', more: 'OCI services', title: 'OCI cards and updates', text: 'New OCI cards, passport updates and corrections for applicants in Kenya.' },
+  { href: 'packages/', photo: 'maldives', more: 'Holiday packages', title: 'Holidays, visa included', text: 'Dubai, Vietnam or a trip built around your dates, in one price.' },
 ] as const;
+// The visa rules date shows only when every country was checked on the same day.
+const checkedOn = visas.every((v) => v.checkedOn && v.checkedOn === visas[0].checkedOn) ? visas[0].checkedOn : '';
 
 const faqs = [
   { q: 'Do you take payment on this website?', a: 'No. This website never takes payment. We explain the ways to pay when we confirm your booking.' },
@@ -50,47 +52,73 @@ const faqSchema = {
   schema={[faqSchema]}
   overlayHeader
 >
-  <section class="hero">
-    <div class="hero__bg"><Photo name="hero-plane" priority sizes="100vw" decorative /></div>
+  <section class="hero" aria-labelledby="hero-title" data-enter>
+    <div class="hero__bg"><Photo name="hero-plane" priority sizes="(min-width: 980px) 140vw, 230vw" decorative /></div>
     <div class="wrap">
       <div class="hero__copy">
-        <h1>Flights, visas and OCI help in Nairobi and Anand</h1>
-        <p class="lead">Tell us your trip on WhatsApp and we sort out the tickets, the forms and the appointments.</p>
-        <div class="btn-row">
-          <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
-          <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call us</a>
-        </div>
-        <ul class="hero__facts">
+        <h1 id="hero-title">Flights, visas and OCI help in Nairobi and Anand</h1>
+        <p class="lead" data-enter-up>Tell us your trip and we sort out the tickets, the forms and the appointments, all on WhatsApp.</p>
+        <ul class="hero__facts" data-enter-up>
           <li><Icon name="pin" /> Nairobi, Kenya</li>
           <li><Icon name="pin" /> Anand, Gujarat</li>
           <li><Icon name="clock" /> {site.openingNote}</li>
+          <li><Icon name="phone" /> <a href={telLink(site.phoneDigits)}>Call {site.phoneDisplay}</a></li>
           {site.googleRating && (
             <li><Icon name="star" /> <a href={site.googleRating.url} rel="noopener">{site.googleRating.value} on Google ({site.googleRating.count} reviews)</a></li>
           )}
         </ul>
       </div>
-      <div class="hero__pass"><QuotePass intro /></div>
+      <div class="hero__pass" data-enter-pass><QuotePass intro /></div>
     </div>
+    <script is:inline>
+      // The hero's entrance, once on load: the headline rises line by line out of
+      // word masks, then the lead, the facts and the pass follow. Without script
+      // or with reduced motion the hero simply stands as written.
+      (function (hero) {
+        if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var h1 = hero.querySelector('h1');
+        var original = h1.innerHTML;
+        h1.innerHTML = h1.textContent.trim().split(/\s+/).map(function (w) {
+          return '<span class="w"><span>' + w + '</span></span>';
+        }).join(' ');
+        var tops = [];
+        h1.querySelectorAll('.w').forEach(function (w) {
+          var t = w.offsetTop;
+          if (tops.indexOf(t) < 0) tops.push(t);
+          w.style.setProperty('--l', String(tops.indexOf(t)));
+        });
+        hero.querySelectorAll('[data-enter-up]').forEach(function (el, i) { el.style.setProperty('--i', String(i)); });
+        hero.style.setProperty('--lines', String(tops.length));
+        hero.classList.add('is-entering');
+        setTimeout(function () {
+          hero.classList.remove('is-entering');
+          hero.classList.add('is-entered');
+          h1.innerHTML = original;
+        }, 1700);
+      })(document.currentScript.closest('[data-enter]'));
+    </script>
   </section>
 
-  <section class="section after-hero" aria-labelledby="services-title">
+  <section class="section services-sec" aria-labelledby="services-title">
     <div class="wrap">
       <div class="section-head">
         <h2 id="services-title">What we help with</h2>
         <p>Each service has its own page with the steps, the documents and the official links.</p>
       </div>
-      <div class="svc-grid">
+      <ul class="svc-grid">
         {services.map((s) => (
-          <a class:list={['svc', `svc--${s.size}`]} href={url(s.href)}>
-            <div class="svc__img"><Photo name={s.photo} decorative sizes={s.size === 'wide' ? '(min-width: 900px) 58vw, 96px' : '(min-width: 900px) 40vw, 96px'} /></div>
-            <div class="svc__body">
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-              <span class="svc__more">{s.more}</span>
-            </div>
-          </a>
+          <li>
+            <a class="svc" href={url(s.href)}>
+              <div class="svc__img"><Photo name={s.photo as PhotoName} decorative sizes="(min-width: 1024px) 44vw, (min-width: 640px) 120px, 104px" /></div>
+              <div class="svc__body">
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                <span class="svc__more">{s.more} <Icon name="arrow" class="arrow" /></span>
+              </div>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
       {proof.length > 0 && (
         <dl class="proof" style="margin-top: 3rem">
           {proof.map((p) => <div><dt>{p.label}</dt><dd>{p.value}</dd></div>)}
@@ -99,7 +127,7 @@ const faqSchema = {
     </div>
   </section>
 
-  <RouteExplorer />
+  <RouteExplorer start="Toronto" />
 
   <section class="section" aria-labelledby="packages-title">
     <div class="wrap">
@@ -113,59 +141,59 @@ const faqSchema = {
     </div>
   </section>
 
-  <section class="section section--white" aria-labelledby="how-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="how-title">How a booking works</h2>
-      </div>
-      <ol class="steps steps--row">
-        <li><div><h3>Tell us the trip</h3><p>Send your dates and destination on WhatsApp, or use the quote form at the top of this page.</p></div></li>
-        <li><div><h3>Approve the full price</h3><p>We compare the options and send the total price, timings and baggage. Nothing is booked until you say yes.</p></div></li>
-        <li><div><h3>Booked and confirmed</h3><p>We book it and send your confirmation, with everything you need for the trip.</p></div></li>
-      </ol>
-    </div>
-  </section>
+  <BookingChat />
 
-  <section class="band band--photo section" aria-labelledby="direct-title">
-    <Photo name="window-wing" decorative sizes="100vw" />
-    <div class="wrap">
-      <div class="section-head" style="margin-bottom: 1.5rem">
-        <h2 id="direct-title">Talk to {site.founder} and the team</h2>
-        <p class="lead">Message us on WhatsApp with your trip, or call to talk it through.</p>
+  <section class="section talk" aria-labelledby="talk-title">
+    <div class="wrap talk__grid">
+      <div class="talk__intro">
+        <h2 id="talk-title">Talk to {site.founder} and the team</h2>
+        <p class="lead">Message us on WhatsApp, call to talk your trip through, or visit one of our two offices.</p>
+        <div class="btn-row">
+          <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
+          <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
+        </div>
+        <p class="talk__hours"><Icon name="clock" /> {site.openingNote}</p>
       </div>
-      <div class="btn-row">
-        <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
-        <a class="btn btn--ghost btn--on-photo" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
-      </div>
-      <ul class="flag-row" aria-label="Countries we help with visas">
-        {visas.map((v) => (
-          <li><img src={url(`flags/${v.flag}.svg`)} alt="" width="28" height="21" />{v.country}</li>
+      <ul class="talk__offices">
+        {offices.map((o) => (
+          <li>
+            <a class="ocard" href={url(`offices/${o.slug}/`)}>
+              <div class="ocard__img"><Photo name={o.photo} decorative sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" /></div>
+              <div class="ocard__body">
+                <h3>{o.city}</h3>
+                <p>{o.street ? `${o.street}, ${o.city}` : `${o.region}, ${o.country}`}</p>
+                <span class="ocard__more">About the {o.city} office <Icon name="arrow" class="arrow" /></span>
+              </div>
+            </a>
+          </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="offices-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="offices-title">Our offices in Nairobi and Anand</h2>
-        <p>Visit us, or message the office nearest you.</p>
-      </div>
-      <div class="offices">
-        {offices.map((o) => <OfficeCard office={o} />)}
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--white" aria-labelledby="faq-title">
-    <div class="wrap">
-      <div class="section-head">
+  <section class="section section--white faq-sec" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div class="faq-aside">
         <h2 id="faq-title">Questions before you book</h2>
+        <p class="faq-aside__lead">Straight answers on payment, visas and OCI. If yours is not here, ask us.</p>
+        <a class="btn btn--ghost" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> Ask on WhatsApp</a>
+        <div class="checked">
+          <p class="checked__title">Visa help for six countries</p>
+          <ul class="checked__flags">
+            {visas.map((v) => (
+              <li><a href={url(`visas/${v.slug}/`)}><img src={url(`flags/${v.flag}.svg`)} alt="" width="28" height="21" />{v.country}</a></li>
+            ))}
+          </ul>
+          {checkedOn && <p class="checked__date"><Icon name="check" /> Every official link on these pages was opened and read on {checkedOn}.</p>}
+        </div>
       </div>
-      <Faq items={faqs} />
-      <div class="faq-more">
-        <p>Something else on your mind?</p>
-        <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> Ask on WhatsApp</a>
+      <div class="qa">
+        {faqs.map((f) => (
+          <div class="qa__item">
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </div>
+        ))}
       </div>
     </div>
   </section>

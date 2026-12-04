@@ -1,0 +1,96 @@
+---
+// "How a booking works": the three steps beside an example WhatsApp chat.
+// The page's one scroll moment: when the phone comes into view the chat plays
+// once, message by message, and the matching step lights up. At rest (no script,
+// reduced motion, print) every message and step is shown.
+import Icon from './Icon.astro';
+import BrandMark from './BrandMark.astro';
+
+const steps = [
+  { title: 'Tell us the trip', text: 'Send your dates and destination on WhatsApp, or fill in the quote pass at the top of this page.' },
+  { title: 'Approve the full price', text: 'We compare the options and send the total price, timings and baggage. Nothing is booked until you say yes.' },
+  { title: 'Booked and confirmed', text: 'We book it and send your tickets and confirmation in the same chat.' },
+];
+// Each message names the step it belongs to.
+const messages = [
+  { from: 'you', step: 1, time: '10:02', lines: ['Hi Krish Consultancy, please quote this flight:', 'Trip: Return', 'From: NBO  To: LHR', 'Depart: 12 Mar  Return: 2 Apr', 'Travellers: 2 people, Economy'] },
+  { from: 'us', step: 2, time: '10:14', lines: ['Hello, here are two options for your dates, with the total price, the timings and the baggage for both of you.'], file: 'Fare options NBO to LHR.pdf' },
+  { from: 'you', step: 2, time: '10:21', lines: ['Option 2, please.'] },
+  { from: 'us', step: 3, time: '10:40', lines: ['All booked. Your e-tickets are attached. Have a good trip.'], file: 'E-tickets.pdf' },
+];
+---
+<section class="section how" aria-labelledby="how-title" data-chat>
+  <div class="wrap how__grid">
+    <div class="how__text">
+      <h2 id="how-title">How a booking works</h2>
+      <p class="how__lead">One WhatsApp chat with our team, from the first question to your tickets.</p>
+      <ol class="how__steps">
+        {steps.map((s, i) => (
+          <li data-step={i + 1}>
+            <span class="how__num" aria-hidden="true">{i + 1}</span>
+            <div><h3>{s.title}</h3><p>{s.text}</p></div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <figure class="phone">
+      <div class="phone__screen">
+        <div class="phone__bar" aria-hidden="true">
+          <span class="phone__avatar"><BrandMark class="phone__mark" size={30} /></span>
+          <span><strong>Krish Consultancy</strong><small>Nairobi and Anand</small></span>
+        </div>
+        <ol class="chat" aria-label="Example chat">
+          {messages.map((m) => (
+            <li class:list={['msg', m.from === 'you' ? 'msg--you' : 'msg--us']} data-msg-step={m.step}>
+              <span class="visually-hidden">{m.from === 'you' ? 'Traveller:' : 'Krish Consultancy:'}</span>
+              {m.lines.map((l, i) => (i === 0 ? <p>{l}</p> : <p class="msg__line">{l}</p>))}
+              {m.file && <span class="msg__file"><Icon name="doc" /> {m.file}</span>}
+              <span class="msg__time" aria-hidden="true">{m.time}{m.from === 'you' && <Icon name="ticks" />}</span>
+            </li>
+          ))}
+          <li class="msg msg--us msg--typing" aria-hidden="true" data-typing><span></span><span></span><span></span></li>
+        </ol>
+        <div class="phone__input" aria-hidden="true"><span>Message</span><Icon name="chat" /></div>
+      </div>
+      <figcaption>An example chat. Every quote is written for your own dates.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-chat]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (root && !reduce && 'IntersectionObserver' in window) {
+    const chat = root.querySelector<HTMLElement>('.chat')!;
+    const msgs = [...root.querySelectorAll<HTMLElement>('.msg:not([data-typing])')];
+    const typing = root.querySelector<HTMLElement>('[data-typing]')!;
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const light = (n: number) => steps.forEach((s) => s.classList.toggle('is-current', Number(s.dataset.step) === n));
+    // Armed only once script and motion are both here, so the chat is never hidden otherwise.
+    root.classList.add('is-armed');
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const play = async () => {
+      for (const m of msgs) {
+        const step = Number(m.dataset.msgStep);
+        light(step);
+        if (m.classList.contains('msg--us')) {
+          chat.insertBefore(typing, m);
+          typing.classList.add('is-shown');
+          await wait(900);
+          typing.classList.remove('is-shown');
+        } else {
+          await wait(350);
+        }
+        m.classList.add('is-shown');
+        await wait(m.classList.contains('msg--us') ? 1100 : 700);
+      }
+      light(0);
+      root.classList.add('is-played');
+    };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { io.disconnect(); play(); }
+    }, { threshold: 0.5 });
+    io.observe(root.querySelector('.phone')!);
+  }
+</script>

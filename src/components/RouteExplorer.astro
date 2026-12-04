@@ -18,6 +18,10 @@ const items = destinations.map((d) => {
   const b = project(lon, lat);
   return { ...d, id: slug(d.name), a, b, path: arc(a, b) };
 });
+// `start` names the destination shown first (the home page opens on a route no other section shows).
+interface Props { start?: string }
+const { start } = Astro.props;
+const first = Math.max(0, items.findIndex((i) => i.name === start));
 const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] / MAP_H) * 100}%`;
 ---
 <section class="routes" aria-labelledby="routes-title" data-routes>
@@ -29,7 +33,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
 
     <div class="routes__chips" role="group" aria-label="Destinations">
       {items.map((i, idx) => (
-        <button type="button" class="chip" data-pick={i.id} aria-pressed={idx === 0 ? 'true' : 'false'} aria-controls="routes-cards">{i.name}</button>
+        <button type="button" class="chip" data-pick={i.id} aria-pressed={idx === first ? 'true' : 'false'} aria-controls="routes-cards">{i.name}</button>
       ))}
     </div>
 
@@ -38,9 +42,9 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
         <div class="routes__land" style={`--map-mask: url(${url('world-map.svg')})`}></div>
         <svg class="routes__svg" viewBox={`0 0 ${MAP_W} ${MAP_H}`} aria-hidden="true" focusable="false">
           {items.map((i) => <path class="arc-base" d={i.path} />)}
-          {items.map((i, idx) => <path class:list={['arc-live', { 'is-active': idx === 0 }]} id={`arc-${i.id}`} data-arc={i.id} d={i.path} pathLength="1" />)}
+          {items.map((i, idx) => <path class:list={['arc-live', { 'is-active': idx === first }]} id={`arc-${i.id}`} data-arc={i.id} d={i.path} pathLength="1" />)}
           {items.map((i, idx) => (
-            <g class:list={['dest-dot', { 'is-active': idx === 0 }]} data-dot={i.id}>
+            <g class:list={['dest-dot', { 'is-active': idx === first }]} data-dot={i.id}>
               <circle cx={i.b[0]} cy={i.b[1]} r="4.5" />
             </g>
           ))}
@@ -60,7 +64,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
           ))}
         </svg>
         {items.map((i, idx) => (
-          <button type="button" class:list={['map-pin', { 'is-active': idx === 0 }]} style={pct(i.b)} data-pick={i.id} tabindex="-1" aria-hidden="true">
+          <button type="button" class:list={['map-pin', { 'is-active': idx === first }]} style={pct(i.b)} data-pick={i.id} tabindex="-1" aria-hidden="true">
             <span>{i.name}</span>
           </button>
         ))}
@@ -68,7 +72,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
 
       <div class="routes__cards" id="routes-cards">
         {items.map((i, idx) => (
-          <article class="rcard" data-card={i.id} hidden={idx !== 0}>
+          <article class="rcard" data-card={i.id} hidden={idx !== first}>
             <div class="rcard__img"><Photo name={i.photo} decorative sizes="(min-width: 1000px) 380px, 92vw" /></div>
             <div class="rcard__body">
               <p class="rcard__route"><span>{i.from}</span><Icon name="plane" /><span>{i.to}</span></p>
@@ -118,7 +122,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
       root.querySelectorAll<SVGGElement>('[data-plane]').forEach((g) => g.classList.remove('is-active'));
     } else if ('IntersectionObserver' in window) {
       io = new IntersectionObserver(([e]) => {
-        if (e.isIntersecting) { pick(ids[0]); io?.disconnect(); }
+        if (e.isIntersecting) { pick(root.querySelector<HTMLElement>('.chip[aria-pressed="true"]')?.dataset.pick || ids[0]); io?.disconnect(); }
       }, { threshold: 0.4 });
       io.observe(root);
     }

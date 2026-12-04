@@ -8,31 +8,39 @@ Every form on the site writes a ready-to-send WhatsApp message. The website stor
 
 **Logo:** the real Krish Consultancy mark (the gold "K" with the peacock feather), taken from the brand's own header and keyed off its navy ground (`public/logo-mark.webp`). It is drawn for a dark ground, so the header and footer are always navy. Favicons, the app icon and the share image (`public/og.jpg`) are made from the same mark. Swap in the original logo file when Dhruv sends it.
 
-**Colours come from the logo:** the navy ground, the gold of the "K" and the teal of the peacock feather. Red appears only on the "Cleared for takeoff" stamp, the brand's own tagline.
+**Colours come from the logo:** the navy ground, the gold of the "K" and the teal of the peacock feather, on a warm ivory page colour like ticket card stock. Red appears only on the "Cleared for takeoff" stamp, the brand's own tagline.
 
-**Type:** [Anek](https://github.com/EkType/Anek) by Ek Type, an Indian type foundry. Headings use its wide cut; body text uses the normal width. Anek also has Gujarati and Devanagari versions for future Gujarati and Hindi pages. Cinzel sets the "Krish Consultancy" wordmark, as on the logo.
+**Type:** [Anek](https://github.com/EkType/Anek) by Ek Type, an Indian type foundry. Headings use a slightly wide cut at a medium weight with tight spacing; body text uses the normal width. Anek also has Gujarati and Devanagari versions for future Gujarati and Hindi pages. Cinzel sets the "Krish Consultancy" wordmark and the tagline at the top of the footer, as on the logo.
 
-**Interactive pieces**
+**Buttons:** one gold button for the main action and one outline button for the second choice, everywhere. Each screen has one main action.
 
-- **Quote pass with tabs:** Flights, Visa, OCI and Holidays, each writing its own WhatsApp message. Shaped like a boarding pass with a stub. On load a plane crosses the pass and the stamp lands; the plane flies again when the route changes.
-- **Route explorer:** a dotted world map (generated at build time from Natural Earth data) with routes from Nairobi and Anand. The first route flies once when the map comes into view; after that a route only moves when someone picks a destination.
-- **Photography:** banners on every service, visa, OCI, package and office page; photo cards for services, visa countries and packages; a destination gallery on the holidays page.
+**The home page (redesigned December 2026), screen by screen**
 
-**Design review.** The site was checked against three open-source design rule sets, [Impeccable](https://github.com/pbakaus/impeccable), [Taste Skill](https://github.com/Leonxlnx/taste-skill) and [Hallmark](https://github.com/Nutlope/hallmark), and these patterns were removed:
+1. **Hero:** the plane photograph fills the first screen, the headline sits on its dark lower left, and the boarding-pass quote form is docked along the bottom, whole above the fold on a 1440x900 laptop. Its Flights, Visa, OCI and Holidays tabs each write their own WhatsApp message, sent to the Nairobi or Anand desk.
+2. **What we help with:** four photo cards, one per service.
+3. **Routes:** the dotted world map, opening on Toronto.
+4. **Holiday packages:** two tickets with a perforated stub.
+5. **How a booking works:** the three steps beside an example WhatsApp chat on a phone. It is labelled as an example and shows no prices.
+6. **Talk to Dhruv Patel and the team:** the one WhatsApp and call button pair, and the two offices.
+7. **Questions before you book:** every answer open, beside the six visa countries and the date their official links were last checked.
 
-- scroll fade-ins on every section, 3D card tilt, an auto-rotating "Now boarding" board, a scrolling ticker and a map that cycled on its own;
-- frosted-glass chips, a dot pattern behind dark sections, a glowing headline shadow, a pulsing map and a second accent colour (pink);
-- arrows after link text, icon tiles above headings, eyebrow labels above page titles, coloured stripes on the side of fact boxes and swipe carousels on phones;
-- four identical service cards, now two rows of unequal width;
-- stock lines such as "not a call centre" and "two offices, one team".
+No photograph is used twice on the home page.
 
-Motion now answers the visitor (opening the menu, switching tabs, picking a route), apart from the one plane-and-stamp moment on the home page. All of it switches off for people who turn off motion on their device.
+**Motion, in three places only**
+
+- **The hero's entrance, once on load:** the headline rises line by line, then the lead, the facts and the pass follow; the plane crosses the pass and the "Cleared for takeoff" stamp lands.
+- **Two moments that play once:** the example chat plays message by message when it comes into view, lighting each step as it goes; the first route flies when the map comes into view.
+- **Hover and press:** buttons step up 1px and sink when pressed, linked cards lift 2px, photographs inside links zoom to 1.03, card arrows nudge 3px. Desktop pointers only.
+
+Nothing fades in as you scroll, nothing loops, and all motion switches off for people who turn off motion on their device. Without JavaScript every page reads whole.
+
+**Design review.** The site was checked against three open-source design rule sets, [Impeccable](https://github.com/pbakaus/impeccable), [Taste Skill](https://github.com/Leonxlnx/taste-skill) and [Hallmark](https://github.com/Nutlope/hallmark), and these patterns were removed: scroll fade-ins on every section, 3D card tilt, an auto-rotating "Now boarding" board, a scrolling ticker, a map that cycled on its own, frosted-glass chips, dot patterns, a glowing headline shadow, a second accent colour, icon tiles and eyebrow labels above headings, coloured stripes on fact boxes, swipe carousels on phones, competing WhatsApp buttons in every section, and stock lines such as "not a call centre".
 
 ## What's on the site (28 pages)
 
 | Section | Pages |
 | --- | --- |
-| Home | Boarding-pass flight quote, services, packages, how booking works, offices, FAQ |
+| Home | Boarding-pass quote form, services, route map, packages, how booking works (example chat), talk to the team and offices, FAQ |
 | Flights | Quote form, what we check, popular routes, group bookings |
 | Visas | Overview plus Canada, USA, UK, Australia, UAE and India |
 | OCI | Overview plus new card, new passport update, address or occupation change, personal details change (based on the High Commission of India, Nairobi pages) |
@@ -82,13 +90,13 @@ cd ../krish-pages && git add -A && git commit -m "Publish" && git push
 
 GitHub redeploys within a minute or two. When a domain is bought: set it in repo Settings > Pages > Custom domain, then build with `SITE_URL=https://<domain>` and no `BASE_PATH`.
 
-## Quality checks (4 December 2026)
+## Quality checks (4 December 2026, after the redesign)
 
 - `npm run build`: 29 HTML files (28 pages and the 404). The build stops if any title is outside 30 to 65 characters or any description outside 70 to 165.
-- `npm run check`: 0 broken internal links across 1,446 links and assets, srcset entries included
-- axe-core 4 (WCAG 2.2 A/AA and best practices) at 390px and 1280px: 0 issues on all 29 HTML files except one false positive: on the home page at 1280px axe reads the header text as sitting on the pale page ground. It sits on the hero photo; measured on screenshots, the nav links are 6.6:1 or better and the gold wordmark sits on dark navy.
-- Lighthouse 12 (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do: home page Performance 98, `/oci/new-application/` 99, `/visas/usa/` 99; Accessibility, Best practices and SEO 100 on all three. Largest paint 1.9 to 2.1 s, layout shift 0.03 or less, no blocking time.
-- [taste-skill](https://github.com/Leonxlnx/taste-skill) checker on the home page at 1440 to 390px. Fixed: grey body text below 7:1, a FAQ section with no next step, service and package photos that did not answer the pointer, phone tap targets under 44px (airport code fields, footer and office phone links). Not adopted on purpose: its one-section-per-screen layout system, and its rules against real phone numbers, the tilted "Cleared for takeoff" stamp and forms that hand off to WhatsApp, because those are the client's real number, brand mark and chosen channel. Its keyboard-focus warning on the Return / One way switch is a false positive: the visible pill shows a 3px ring.
+- `npm run check`: 0 broken internal links across 1,448 links and assets, srcset entries included.
+- axe-core 4 (WCAG 2.2 A/AA and best practices) at 390px and 1280px: 0 issues on all 29 HTML files except one false positive: on the home page at 1280px axe reads the header text as sitting on the pale page colour. It sits on the dark hero photo; measured on screenshots against the brightest pixel behind each word, the header text is 6.4:1 or better at 1024, 1280 and 1440px.
+- Lighthouse 12 (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do: home page Performance 98, `/flights/` 99, `/visas/usa/` 99; Accessibility, Best practices and SEO 100 on all three. Largest paint 1.8 to 2.0 s, layout shift 0 on the home page and 0.04 or less elsewhere, no blocking time.
+- [taste-skill](https://github.com/Leonxlnx/taste-skill) checker on the home page at 1440 to 390px. Fixed in the redesign: the quote form cut off at the fold, competing button styles, uneven card heading sizes, repeated photographs, text-only sections and headings off the page's left line. Not adopted on purpose: its one-section-per-screen layout system, and its rules against real phone numbers, the tilted "Cleared for takeoff" stamp and forms that hand off to WhatsApp, because those are the client's real number, brand mark and chosen channel. Its keyboard-focus warning on the Return / One way switch is a false positive: the visible pill shows a 3px ring.
 - Every visa page's official links were opened and read on 4 December 2026; the OCI links on 3 December 2026.
 
 ## Built with open-source tools
