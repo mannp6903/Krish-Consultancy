@@ -6,6 +6,7 @@ import Icon from '../components/Icon.astro';
 import PhotoHero from '../components/PhotoHero.astro';
 import { site } from '../data/site';
 import { waLink } from '../lib/wa';
+import { serviceSchema } from '../lib/schema';
 
 const routes = [
   ['NBO', 'LHR', 'Nairobi', 'London'],
@@ -15,12 +16,18 @@ const routes = [
   ['NBO', 'YYZ', 'Nairobi', 'Toronto'],
   ['AMD', 'NBO', 'Ahmedabad', 'Nairobi'],
 ];
+const service = serviceSchema(Astro.site, 'flights/', {
+  name: 'Flight bookings',
+  serviceType: 'Flight booking',
+  description: 'Flights from Nairobi, Ahmedabad and worldwide, with the full price, baggage and change rules sent on WhatsApp before anything is booked.',
+});
 ---
 <Base
   title="Flight bookings from Nairobi and Ahmedabad"
   description="Flights from Nairobi, Ahmedabad and worldwide, with the full price, baggage and change rules sent on WhatsApp before anything is booked."
   crumbs={[{ label: 'Flights' }]}
   waMessage="Hi Krish Consultancy, I would like a flight quote."
+  schema={[service]}
 >
   <PhotoHero photo="window-wing" overlap title="Flights from Nairobi, Ahmedabad and anywhere you start" lead="Tell us where and when. We compare airlines and routes, explain the baggage and change rules, and send the full price on WhatsApp before anything is booked." />
   <div class="wrap pass-overlap"><QuotePass /></div>

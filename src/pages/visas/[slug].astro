@@ -6,6 +6,7 @@ import Notice from '../../components/Notice.astro';
 import { visas, type Visa } from '../../data/visas';
 import { url } from '../../lib/url';
 import PhotoHero from '../../components/PhotoHero.astro';
+import { serviceSchema } from '../../lib/schema';
 
 export function getStaticPaths() {
   return visas.map((v) => ({ params: { slug: v.slug }, props: { visa: v } }));
@@ -13,12 +14,18 @@ export function getStaticPaths() {
 interface Props { visa: Visa }
 const { visa: v } = Astro.props;
 const isIndia = v.slug === 'india';
+const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
+  name: `${v.country} visa help`,
+  serviceType: 'Visa application assistance',
+  description: v.seoDescription,
+});
 ---
 <Base
   title={`${v.country} visa help from Nairobi and Anand`}
   description={v.seoDescription}
   crumbs={[{ label: 'Visas', href: 'visas/' }, { label: v.country }]}
   waMessage={`Hi Krish Consultancy, I need help with a ${v.country} visa.`}
+  schema={[service]}
 >
   <PhotoHero photo={v.photo} title={`${v.country} visa help`} lead={v.summary}>
   </PhotoHero>

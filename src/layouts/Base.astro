@@ -51,6 +51,7 @@ const agency = {
   description: site.description,
   url: new URL(url(''), siteUrl).href,
   logo: new URL(url('icon-512.png'), siteUrl).href,
+  image: ogImage,
   telephone: `+${site.phoneDigits}`,
   ...(site.email ? { email: site.email } : {}),
   founder: { '@type': 'Person', name: site.founder },
