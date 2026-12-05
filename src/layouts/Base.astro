@@ -8,6 +8,7 @@ import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.w
 import '../styles/global.css';
 import tokens from '../styles/global.css?raw';
 import BrandLogo from '../components/BrandLogo.astro';
+import BrandMark from '../components/BrandMark.astro';
 import LogoDefs from '../components/LogoDefs.astro';
 import Icon from '../components/Icon.astro';
 import { site, offices, nav } from '../data/site';
@@ -49,6 +50,10 @@ const year = new Date().getFullYear();
 // zone): two lines of 44 characters, letters, digits and < as filler. Decorative.
 const mrz = (text: string) => text.toUpperCase().replace(/[^A-Z0-9<]+/g, '<').padEnd(44, '<').slice(0, 44);
 const footMrz = [mrz('P<KRCKRISH<CONSULTANCY<<NAIROBI<WORLDWIDE'), mrz(`${site.phoneDigits}<KEN<OPEN<7<DAYS<A<WEEK`)];
+// The phone menu is a passport's contents page: Home is page 01, the cover.
+const menu = [{ href: '', label: 'Home', note: 'Back to the cover', code: 'NBO' }, ...nav];
+const isHere = (href: string) => (href === '' ? path === url('') : isCurrent(href));
+const menuMrz = [mrz('P<KRCCONTENTS<<WHERE<TO<NEXT'), mrz(`${site.phoneDigits}<KEN<NAIROBI<WORLDWIDE`)];
 
 const orgId = new URL(`${url('')}#org`, siteUrl).href;
 const agency = {
@@ -156,18 +161,66 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
         <a class="btn btn--wa header-wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener">
           <Icon name="chat" /> WhatsApp us
         </a>
-        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
-          <Icon name="menu" /> <span data-menu-label>Menu</span>
+        <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+          <Icon name="menu" /> Menu
         </button>
       </div>
-      <nav class="mobile-nav" id="mobile-nav" aria-label="Main" hidden>
-        <ul class="wrap">
-          {nav.map((item) => (
-            <li><a href={url(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
-          ))}
-        </ul>
-      </nav>
     </header>
+
+    {/* The phone menu: a passport slides in from the right and its cover swings
+        open on the contents page. The page you are on is stamped. */}
+    <dialog class="drawer" id="site-menu" aria-label="Menu" data-drawer>
+      <div class="drawer__scrim" data-drawer-close aria-hidden="true"></div>
+      <div class="drawer__book">
+        <div class="drawer__spine" aria-hidden="true"></div>
+        <div class="drawer__page">
+          <div class="drawer__head">
+            <p class="leaf drawer__leaf">Contents</p>
+            <button class="drawer__close" type="button" data-drawer-close><Icon name="close" /> Close</button>
+          </div>
+          <p class="drawer__title" aria-hidden="true">Where to <span class="foil">next?</span></p>
+          <nav aria-label="Main">
+            <ol class="drawer__list">
+              {menu.map((item, i) => (
+                <li style={`--i: ${i}`}>
+                  <a href={url(item.href)} aria-current={isHere(item.href) ? 'page' : undefined}>
+                    <span class="drawer__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="drawer__label">{item.label}</span>
+                    <span class="drawer__lead" aria-hidden="true"></span>
+                    <span class="drawer__code" aria-hidden="true">{item.code}</span>
+                    <span class="drawer__note">{item.note}</span>
+                  </a>
+                  {isHere(item.href) && (
+                    <svg class="drawer__stamp" viewBox="0 0 150 38" aria-hidden="true" focusable="false">
+                      <rect x="2" y="2" width="146" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="3" />
+                      <rect x="7.5" y="7.5" width="135" height="23" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" />
+                      <text x="75" y="24.6" text-anchor="middle" font-size="14.5" letter-spacing="1.6">YOU ARE HERE</text>
+                    </svg>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <div class="drawer__talk">
+            <p class="leaf">Talk to us</p>
+            <div class="drawer__btns">
+              <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> WhatsApp</a>
+              <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call</a>
+            </div>
+            <p class="drawer__hours">{site.openingNote} · Nairobi, Kenya · Travellers worldwide</p>
+          </div>
+          <p class="mrz drawer__mrz" aria-hidden="true">{menuMrz.map((l) => <span>{l}</span>)}</p>
+          <svg class="drawer__watermark" viewBox="-25 -3 144 106" aria-hidden="true" focusable="false"><use href="#kc-mark" /></svg>
+        </div>
+        <div class="drawer__cover" aria-hidden="true">
+          <div class="drawer__crest">
+            <BrandMark class="drawer__crest-mark" height={54} />
+          </div>
+          <p class="drawer__cover-name">Krish Consultancy</p>
+          <p class="drawer__cover-line">{site.tagline}</p>
+        </div>
+      </div>
+    </dialog>
 
     {crumbs.length > 0 && (
       <nav class="crumbs wrap" aria-label="Breadcrumb">
@@ -241,29 +294,49 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
 
     <script>
       const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-      const menu = document.getElementById('mobile-nav');
-      const label = document.querySelector('[data-menu-label]');
+      const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]');
       const header = document.querySelector<HTMLElement>('[data-header]');
-      const overlay = header?.classList.contains('site-header--overlay');
-      const setSolid = () => header?.classList.toggle('is-solid', window.scrollY > 40 || toggle?.getAttribute('aria-expanded') === 'true');
-      if (overlay) {
+      const root = document.documentElement;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      if (header?.classList.contains('site-header--overlay')) {
+        const setSolid = () => header.classList.toggle('is-solid', window.scrollY > 40);
         setSolid();
         window.addEventListener('scroll', setSolid, { passive: true });
       }
-      toggle?.addEventListener('click', () => {
-        const open = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', String(!open));
-        if (menu) menu.hidden = open;
-        if (label) label.textContent = open ? 'Menu' : 'Close';
-        if (overlay) setSolid();
-      });
 
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && toggle?.getAttribute('aria-expanded') === 'true') {
-          toggle.click();
+      // The menu is a modal dialog: the page behind it is inert, focus stays
+      // inside, Escape or a tap outside closes it and focus goes back to Menu.
+      if (toggle && drawer) {
+        let timer = 0;
+        const open = () => {
+          if (drawer.open) return;
+          drawer.classList.remove('is-closing');
+          drawer.showModal();
+          root.classList.add('has-drawer');
+          toggle.setAttribute('aria-expanded', 'true');
+          // two frames, so the closed state is drawn before the opening starts
+          requestAnimationFrame(() => requestAnimationFrame(() => drawer.classList.add('is-open')));
+        };
+        const close = () => {
+          if (!drawer.open || drawer.classList.contains('is-closing')) return;
+          drawer.classList.remove('is-open');
+          drawer.classList.add('is-closing');
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => drawer.close(), still.matches ? 0 : 280);
+        };
+        toggle.addEventListener('click', open);
+        drawer.querySelectorAll('[data-drawer-close]').forEach((el) => el.addEventListener('click', close));
+        drawer.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+        drawer.addEventListener('close', () => {
+          drawer.classList.remove('is-open', 'is-closing');
+          root.classList.remove('has-drawer');
+          toggle.setAttribute('aria-expanded', 'false');
           toggle.focus();
-        }
-      });
+        });
+        // the header shows the full menu from 960px: put the passport away
+        window.matchMedia('(min-width: 960px)').addEventListener('change', (e) => { if (e.matches && drawer.open) drawer.close(); });
+      }
     </script>
   </body>
 </html>

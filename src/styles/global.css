@@ -67,6 +67,8 @@
   --section: clamp(4.5rem, 2.75rem + 5.5vw, 8rem);
   --bar-h: 0px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* pebbled leather grain, for the cover and the menu's cover */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --shadow-lift: 0 22px 44px -28px rgb(var(--shade) / 0.45);
 }
@@ -210,17 +212,122 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 }
 .menu-toggle:hover { border-color: var(--gold); }
 .menu-toggle svg { width: 18px; height: 18px; flex: none; }
-.mobile-nav { border-top: 1px solid rgb(var(--light) / 0.1); background: var(--ink); }
-.mobile-nav[hidden] { display: none; }
-.mobile-nav ul { list-style: none; margin: 0; padding: 0.5rem 0 1rem; }
-.mobile-nav a { display: block; padding: 0.85rem 0; font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--on-ink); border-bottom: 1px solid rgb(var(--light) / 0.1); }
-.mobile-nav a[aria-current='page'] { color: var(--gold); }
 
 @media (min-width: 960px) {
   .nav { display: block; }
   .header-wa { display: inline-flex; min-height: 42px; padding-inline: 1rem; }
-  .menu-toggle, .mobile-nav { display: none !important; }
+  .menu-toggle { display: none !important; }
 }
+
+/* ---------- The phone menu: a passport ----------
+   Menu slides a passport in from the right; its navy cover swings open on the
+   contents page. Each page is numbered with a desk code, the page you are on is
+   stamped YOU ARE HERE, and the page ends with a coded strip. Without motion it
+   simply appears, open. */
+html.has-drawer { overflow: hidden; }
+.drawer {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; color: var(--ink); overflow: hidden;
+}
+.drawer::backdrop { background: transparent; }
+.drawer__scrim { position: absolute; inset: 0; background: rgb(4 18 30 / 0.66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+.drawer__book { position: absolute; inset: 0 0 0 auto; width: min(26.5rem, calc(100% - 2.5rem)); perspective: 1800px; }
+/* the binding: dark leather with a gold stitch */
+.drawer__spine {
+  position: absolute; inset: 0 auto 0 0; z-index: 4; width: 16px;
+  background: var(--grain), linear-gradient(90deg, #04121e, #12395a 55%, #0a2638);
+  box-shadow: -18px 0 50px -8px rgb(0 0 0 / 0.55), inset -1px 0 0 rgb(226 182 92 / 0.3);
+}
+.drawer__spine::after { content: ''; position: absolute; inset: 12px auto 12px 7px; border-left: 1.5px dashed rgb(226 182 92 / 0.6); }
+.drawer__page {
+  position: absolute; inset: 0 0 0 16px; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column;
+  padding: max(0.85rem, env(safe-area-inset-top)) 1.15rem calc(1.25rem + env(safe-area-inset-bottom)) 1.35rem;
+  background: linear-gradient(90deg, rgb(11 41 64 / 0.17), rgb(11 41 64 / 0) 28px) no-repeat, url('../assets/patterns/paper.svg') 0 0 / 480px 180px repeat var(--paper);
+}
+.drawer__page > :not(.drawer__watermark) { position: relative; z-index: 1; }
+.drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.drawer .drawer__leaf { margin: 0; }
+.drawer__close {
+  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 0.95rem 0 0.75rem;
+  border: 1.5px solid rgb(11 41 64 / 0.28); border-radius: 999px; background: transparent;
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.drawer__close:hover { border-color: var(--ink); }
+.drawer__close svg { width: 18px; height: 18px; flex: none; }
+.drawer__title {
+  margin: 0.55rem 0 0.85rem; font-family: var(--font-display); font-weight: 800; line-height: 1.05; letter-spacing: -0.026em;
+  font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.35rem); color: var(--ink);
+}
+/* "next?" in the logo's two greens, split along the quill */
+.drawer__title span { color: #13785f; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .drawer__title span { background: linear-gradient(174deg, #1f9e7d 56%, #0f5d4f 56%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.drawer__list { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgb(11 41 64 / 0.13); }
+.drawer__list li { position: relative; border-bottom: 1px solid rgb(11 41 64 / 0.13); }
+.drawer__list a {
+  display: grid; grid-template-columns: 2rem auto minmax(0.75rem, 1fr) auto; grid-template-areas: 'no label lead code' 'no note note note';
+  align-items: baseline; column-gap: 0.55rem; padding: 0.6rem 0.35rem 0.65rem 0.15rem; text-decoration: none; color: var(--ink);
+}
+.drawer__no { grid-area: no; font-family: var(--font-mono); font-size: 0.8rem; color: var(--gold-text); }
+.drawer__label { grid-area: label; font-family: var(--font-display); font-weight: 800; font-size: 1.32rem; line-height: 1.15; letter-spacing: -0.015em; transition: color 0.2s, transform 0.25s var(--ease-out); }
+.drawer__lead { grid-area: lead; align-self: center; height: 0; border-bottom: 2px dotted rgb(11 41 64 / 0.24); transform: translateY(0.15em); }
+.drawer__code { grid-area: code; font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.14em; color: var(--muted); }
+.drawer__note { grid-area: note; margin-top: 0.12rem; font-size: 0.86rem; line-height: 1.35; color: var(--muted); }
+.drawer__list a:hover .drawer__label, .drawer__list a:focus-visible .drawer__label { color: var(--peacock-text); transform: translateX(4px); }
+.drawer__list a[aria-current='page'] .drawer__label { color: var(--peacock-text); }
+.drawer__list a[aria-current='page'] .drawer__code { visibility: hidden; min-width: 6.4rem; }
+/* one line, sized to the label line, so it lands at the end of the leader dots */
+.drawer__stamp {
+  --r: -5deg; position: absolute; right: 0.2rem; top: 0.42rem; width: 6.2rem; height: auto; pointer-events: none;
+  color: var(--stamp); opacity: 0.9; transform: rotate(var(--r)); filter: url(#ink); mix-blend-mode: multiply;
+}
+.drawer__stamp text { font-family: var(--font-ui); font-weight: 800; fill: currentColor; }
+.drawer__talk { margin-top: auto; padding-top: 1.5rem; }
+.drawer__talk .leaf { margin-bottom: 0.7rem; }
+.drawer__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.drawer__btns .btn { justify-content: center; }
+.drawer__hours { margin: 0.7rem 0 0; font-size: 0.84rem; color: var(--muted); }
+.drawer .drawer__mrz { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed rgb(11 41 64 / 0.22); color: var(--muted); --mrz-size: min(1rem, 100cqi / 26.4); }
+/* the mark, printed faintly into the paper like a watermark */
+.drawer__watermark { position: absolute; right: -2.5rem; bottom: 7.5rem; width: 70%; height: auto; opacity: 0.06; filter: grayscale(1); pointer-events: none; }
+/* the cover: navy leather, a foil frame and the mark in a foil ring */
+.drawer__cover {
+  position: absolute; inset: 0 0 0 16px; z-index: 3; display: none; place-content: center; justify-items: center; gap: 1rem;
+  padding: 2rem; text-align: center; border-radius: 0 12px 12px 0; pointer-events: none;
+  transform-origin: 0 50%; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  background: radial-gradient(90% 70% at 30% 18%, rgb(255 255 255 / 0.08), transparent 60%), var(--grain), linear-gradient(160deg, #0f3350 0%, var(--ink) 45%, #071d2e 100%);
+  box-shadow: inset 0 0 0 12px rgb(4 18 30 / 0.3), inset 0 0 0 13px rgb(226 182 92 / 0.32);
+}
+.drawer__crest {
+  display: grid; place-items: center; width: 116px; height: 116px; border-radius: 50%;
+  border: 1.5px solid rgb(226 182 92 / 0.7); box-shadow: 0 0 0 6px rgb(4 18 30 / 0.25), 0 0 0 7px rgb(226 182 92 / 0.35);
+}
+.drawer__crest-mark { width: auto; height: 50px; }
+.drawer__cover-name { margin: 0.5rem 0 0; font-family: var(--font-display); font-weight: 800; font-size: 0.92rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
+.drawer__cover-line { margin: 0; font-size: 0.85rem; color: var(--on-ink-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer__scrim { opacity: 0; transition: opacity 0.32s linear; }
+  .drawer__book { transform: translateX(105%); transition: transform 0.44s var(--ease-out); }
+  .drawer__cover { display: grid; transition: transform 0.8s cubic-bezier(0.6, 0.02, 0.22, 1) 0.24s, opacity 0.2s linear 0.8s; }
+  .drawer__list li { opacity: 0; transform: translateX(18px); transition: opacity 0.3s linear, transform 0.5s var(--ease-out); transition-delay: calc(0.46s + var(--i) * 45ms); }
+  .drawer__title, .drawer__talk, .drawer .drawer__mrz { opacity: 0; transition: opacity 0.4s linear 0.5s; }
+  .drawer__talk, .drawer .drawer__mrz { transition-delay: 0.85s; }
+  .drawer__stamp { opacity: 0; }
+  .drawer.is-open :is(.drawer__scrim, .drawer__title, .drawer__talk, .drawer__mrz) { opacity: 1; }
+  .drawer.is-open .drawer__book { transform: none; }
+  .drawer.is-open .drawer__cover { transform: rotateY(-120deg); opacity: 0; }
+  .drawer.is-open .drawer__list li { opacity: 1; transform: none; }
+  .drawer.is-open .drawer__stamp { animation: stamp-land 460ms cubic-bezier(0.3, 1.4, 0.5, 1) 1.05s both; }
+  /* closing: the cover snaps shut as the passport slides away */
+  .drawer.is-closing .drawer__book { transition: transform 0.28s cubic-bezier(0.5, 0, 0.75, 0); }
+  .drawer.is-closing .drawer__cover { transition: transform 0.22s cubic-bezier(0.5, 0, 0.75, 0), opacity 0s; }
+  .drawer.is-closing .drawer__scrim { transition-duration: 0.28s; }
+  .drawer.is-closing :is(li, .drawer__title, .drawer__talk, .drawer__mrz) { opacity: 1; transform: none; transition: none; }
+  .drawer.is-closing .drawer__stamp { opacity: 0.9; transform: rotate(var(--r)); }
+}
+@media (forced-colors: active) { .drawer__cover { display: none; } .drawer__page { border-left: 1px solid CanvasText; } }
 
 /* ---------- Bottom action bar (phones) ---------- */
 .action-bar {
@@ -541,12 +648,6 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .gallery { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 1.5rem 0 2rem; }
 .gallery .photo { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); }
 
-/* ---------- Motion that answers the visitor ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  .mobile-nav:not([hidden]) { animation: menu-in 0.25s var(--ease-out); }
-  @keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-}
-
 .pass-overlap { position: relative; z-index: 3; margin-top: calc(-1 * clamp(3rem, 2rem + 3vw, 5rem)); }
 
 /* ---------- Route explorer ---------- */
@@ -841,7 +942,7 @@ p.leaf, .leaf {
 /* pebbled leather grain, then a fine gold wave print */
 .cover::before {
   content: ''; position: absolute; inset: 0; z-index: -2; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"), url('../assets/patterns/cover.svg');
+  background-image: var(--grain), url('../assets/patterns/cover.svg');
   background-size: 220px 220px, 600px 240px;
 }
 /* a foil-stamped frame just inside the edge of the cover */

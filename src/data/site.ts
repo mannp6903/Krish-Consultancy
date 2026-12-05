@@ -81,12 +81,14 @@ export const offices: Office[] = [
   },
 ];
 
+// note and code are for the phone menu, laid out as a passport's contents page:
+// a line under each name, and a three-letter code like a desk or airport code.
 export const nav = [
-  { href: 'flights/', label: 'Flights' },
-  { href: 'visas/', label: 'Visas' },
-  { href: 'oci/', label: 'OCI' },
-  { href: 'packages/', label: 'Holidays' },
-  { href: 'guides/', label: 'Guides' },
-  { href: 'about/', label: 'About' },
-  { href: 'contact/', label: 'Contact' },
+  { href: 'flights/', label: 'Flights', note: 'Fares from Nairobi and anywhere', code: 'FLT' },
+  { href: 'visas/', label: 'Visas', note: 'Canada, US, UK, Australia, UAE, India', code: 'VSA' },
+  { href: 'oci/', label: 'OCI', note: 'New cards and passport updates', code: 'OCI' },
+  { href: 'packages/', label: 'Holidays', note: 'Dubai, Vietnam or your own dates', code: 'HOL' },
+  { href: 'guides/', label: 'Guides', note: 'OCI and visa how-tos', code: 'GDE' },
+  { href: 'about/', label: 'About', note: `${site.founder} and the team`, code: 'ABT' },
+  { href: 'contact/', label: 'Contact', note: 'WhatsApp, call or visit', code: 'CNT' },
 ];
