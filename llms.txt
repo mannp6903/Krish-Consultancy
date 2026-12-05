@@ -1,8 +1,8 @@
 # Krish Consultancy
 
-> Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy, with offices in Nairobi, Kenya and Anand, Gujarat.
+> Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy in Nairobi, Kenya, for travellers anywhere in the world.
 
-Founder: Dhruv Patel. Offices: Nairobi, Kenya and Anand, India. Open 7 days a week. Contact by WhatsApp or phone on +1 437 366 0458. No payments are taken on the website. Krish Consultancy is a private service, independent of any government.
+Founder: Dhruv Patel. Office: Nairobi, Kenya, serving travellers worldwide. Open 7 days a week. Contact by WhatsApp or phone on +1 437 366 0458. No payments are taken on the website. Krish Consultancy is a private service, independent of any government.
 
 ## Services
 - [Flight bookings](https://mannp6903.github.io/Krish-Consultancy/flights/): flights from Nairobi, Ahmedabad and worldwide, priced on WhatsApp before booking
@@ -30,6 +30,5 @@ Founder: Dhruv Patel. Offices: Nairobi, Kenya and Anand, India. Open 7 days a we
 - [The visa documents almost every embassy asks for](https://mannp6903.github.io/Krish-Consultancy/guides/visa-document-checklist/): Passport, photos, money, ties to home and a clear plan: what each one proves, and how to avoid the gaps that cause refusals.
 - [Applying for a US visa from Kenya: where to book, interview waivers and urgent appointments](https://mannp6903.github.io/Krish-Consultancy/guides/us-visa-kenya/): Book in the country where you live, when a renewal can skip the interview, and which reasons can win an earlier appointment at the US Embassy in Nairobi.
 
-## Offices
+## Office
 - [Nairobi, Kenya](https://mannp6903.github.io/Krish-Consultancy/offices/nairobi/)
-- [Anand, India](https://mannp6903.github.io/Krish-Consultancy/offices/anand/)
