@@ -1,15 +1,14 @@
 ---
 // The logo's drawings, defined once per page and drawn wherever they are needed
-// with <use> (BrandLogo, BrandMark): the name's outline, the name as the feather
-// in its two tones, and the K mark. They keep their own colours. The drawings
-// come from scripts/make-logo.mjs (src/data/logo.json).
+// with <use> (BrandLogo, BrandMark): the gold K with the peacock feather, its
+// two gold foils (navy and light grounds) and the strip of flags. They come
+// from scripts/make-logo.mjs (src/data/logo.json).
 import logo from '../data/logo.json';
 ---
 <svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    <path id="kc-letters" d={logo.word.letters} />
-    <g id="kc-word" set:html={logo.word.body} />
-    <g id="kc-word-light" set:html={logo.word.light} />
+    <Fragment set:html={logo.gold + logo.goldLight + logo.mark.defs + logo.flags.defs} />
     <g id="kc-mark" set:html={logo.mark.body} />
+    <g id="kc-flags" set:html={logo.flags.body} />
   </defs>
 </svg>

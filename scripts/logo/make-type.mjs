@@ -15,14 +15,10 @@ const outline = (text, cap, track, wght) =>
   JSON.parse(execFileSync(py, [here('./outline.py'), JAKARTA, text, String(cap), String(track), `wght=${wght}`]).toString());
 const r = (n) => Math.round(n * 100) / 100;
 
-// The name, cap height 100: the feather is drawn round it in the same units
-// (scripts/make-logo.mjs). Plus Jakarta Sans ExtraBold, tracked in 0.02 em.
-const name = outline('Krish Consultancy', 100, -0.02, 800);
+// The name, cap height 100, as it sits under (or beside) the mark: Plus Jakarta
+// Sans Medium (500), tracked out 0.01 em. The website sets it in live type.
+const name = outline('Krish Consultancy', 100, 0.01, 500);
 const boxes = name.glyphs.filter((g) => g.box);
-const K = name.glyphs[0];
-// NAIROBI · WORLDWIDE under the name: Bold capitals at 0.3 of its cap height, spaced wide.
-const SUB_CAP = 30;
-const sub = outline('NAIROBI · WORLDWIDE', SUB_CAP, 0.3, 700);
 
 // Round the seal: Plus Jakarta Sans 700 capitals. The bottom line is longer than
 // the top, so it is spaced a little tighter to stay clear of the side diamonds.
@@ -51,9 +47,7 @@ writeFileSync(here('./type.json'), JSON.stringify({
   name: {
     d: name.d, cap: 100, inkLeft: name.inkLeft, inkRight: name.inkRight, em: name.em,
     top: Math.min(...boxes.map((g) => g.box[1])), bottom: Math.max(...boxes.map((g) => g.box[3])),
-    K: { d: K.d, box: K.box },
   },
-  sub: { d: sub.d, cap: SUB_CAP, inkLeft: sub.inkLeft, inkRight: sub.inkRight, em: sub.em },
   sealTop: ring('KRISH CONSULTANCY', 0.14),
   sealBottom: ring('NAIROBI · WORLDWIDE', 0.1),
   ringCap: 22,

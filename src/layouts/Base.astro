@@ -210,11 +210,11 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
             <p class="drawer__hours">{site.openingNote} · Nairobi, Kenya · Travellers worldwide</p>
           </div>
           <p class="mrz drawer__mrz" aria-hidden="true">{menuMrz.map((l) => <span>{l}</span>)}</p>
-          <svg class="drawer__watermark" viewBox="-25 -3 144 106" aria-hidden="true" focusable="false"><use href="#kc-mark" /></svg>
+          <BrandMark class="drawer__watermark" height={240} />
         </div>
         <div class="drawer__cover" aria-hidden="true">
           <div class="drawer__crest">
-            <BrandMark class="drawer__crest-mark" height={54} />
+            <BrandMark class="drawer__crest-mark" height={62} />
           </div>
           <p class="drawer__cover-name">Krish Consultancy</p>
           <p class="drawer__cover-line">{site.tagline}</p>

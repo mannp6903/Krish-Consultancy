@@ -1,21 +1,23 @@
 ---
-// The Krish Consultancy logo: the name is the feather (scripts/make-logo.mjs).
-// Its quill runs through every letter, light green above it and deep green
-// below, from the gold quill tip before the K to the eye after the y.
-// NAIROBI · WORLDWIDE underneath, in live type, lined up under the K. The name is
-// also in the page as hidden text, so the link around the logo is named by it.
-// tone: "dark" for navy grounds, "light" for paper. sub: show NAIROBI · WORLDWIDE.
-// Its size comes from CSS (--logo-h); height only sets the drawing's width and
-// height attributes, so it keeps its shape before the CSS loads.
-// Needs <LogoDefs/>, which Base renders on every page.
+// The Krish Consultancy logo (scripts/make-logo.mjs): the gold K with the
+// peacock feather whose eye holds a globe, the name beside it in live type and,
+// under the name and as wide as it, the flags of the six countries the site
+// does visas for. The name is real text, so it names the link around the logo.
+// tone: "dark" for navy grounds, "light" for paper. flags: show the flag strip.
+// Its size comes from CSS (--logo-h, the mark's height); height only sets the
+// drawings' width and height attributes, so they keep their shape before the
+// CSS loads. Needs <LogoDefs/>, which Base renders on every page.
 import logo from '../data/logo.json';
-interface Props { class?: string; height?: number; tone?: 'dark' | 'light'; sub?: boolean }
-const { class: className, height = 44, tone = 'dark', sub = true } = Astro.props;
-const [, , w, h] = logo.word.viewBox.split(' ').map(Number);
-const wordH = Math.round(height * 0.52);
+interface Props { class?: string; height?: number; tone?: 'dark' | 'light'; flags?: boolean }
+const { class: className, height = 48, tone = 'dark', flags = true } = Astro.props;
+const [, , mw, mh] = logo.mark.viewBox.split(' ').map(Number);
+const [, , fw, fh] = logo.flags.viewBox.split(' ').map(Number);
+const nameW = Math.round(height * 0.4 * 8.9);
 ---
-<span class:list={["logo", `logo--${tone}`, className]} style={`--k:${logo.word.kLeft}`}>
-  <span class="visually-hidden">Krish Consultancy</span>
-  <svg class="logo__word" viewBox={logo.word.viewBox} width={Math.round((wordH * w) / h)} height={wordH} aria-hidden="true" focusable="false"><use href={tone === 'light' ? '#kc-word-light' : '#kc-word'} /></svg>
-  {sub && <span class="logo__sub">Nairobi<span aria-hidden="true"> · </span><span class="visually-hidden">, </span>Worldwide</span>}
+<span class:list={['logo', `logo--${tone}`, className]}>
+  <svg class="logo__mark" viewBox={logo.mark.viewBox} width={Math.round((height * mw) / mh)} height={height} aria-hidden="true" focusable="false"><use href="#kc-mark" /></svg>
+  <span class="logo__text">
+    <span class="logo__name">Krish Consultancy</span>
+    {flags && <svg class="logo__flags" viewBox={logo.flags.viewBox} width={nameW} height={Math.round((nameW * fh) / fw)} aria-hidden="true" focusable="false"><use href="#kc-flags" /></svg>}
+  </span>
 </span>

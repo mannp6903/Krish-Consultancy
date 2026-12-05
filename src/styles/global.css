@@ -174,21 +174,22 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .site-header__inner { display: flex; align-items: center; gap: 1rem; min-height: 68px; }
 .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--gold); margin-right: auto; }
 .brand:hover { color: var(--gold); }
-/* The logo: the name drawn as the feather (scripts/make-logo.mjs), NAIROBI ·
-   WORLDWIDE under it in live type, starting under the K. --logo-h is the whole
-   logo's height; the drawing takes 0.52 of it. */
-.logo { --logo-h: 44px; --word-h: calc(var(--logo-h) * 0.52); display: inline-flex; flex-direction: column; align-items: flex-start; line-height: 1; }
-/* The quill tip hangs out to the left, so the K lines up with the text below. */
-.logo { margin-left: calc(var(--word-h) * var(--k, 0.5) * -1); }
-.logo__word { display: block; flex: none; width: auto; height: var(--word-h); overflow: visible; }
-.logo__sub { display: block; margin: calc(var(--logo-h) * 0.09) 0 0 calc(var(--word-h) * var(--k, 0.5)); font-family: var(--font-display); font-weight: 700; font-size: clamp(10px, calc(var(--logo-h) * 0.16), 12px); letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; color: var(--on-ink-muted); }
-.logo--light .logo__sub { color: var(--muted); }
+/* The logo (scripts/make-logo.mjs): the gold K with the peacock feather, the
+   name beside it in live type and the flags of the six visa countries under the
+   name, as wide as it. --logo-h is the mark's height; the rest follows it. */
+.logo { --logo-h: 48px; display: inline-flex; align-items: center; gap: calc(var(--logo-h) * 0.16); line-height: 1; }
+.logo__mark { display: block; flex: none; width: auto; height: var(--logo-h); overflow: visible; }
+.logo__text { display: inline-grid; row-gap: calc(var(--logo-h) * 0.13); }
+.logo__name { font-family: var(--font-display); font-weight: 500; font-size: calc(var(--logo-h) * 0.4); letter-spacing: 0.01em; white-space: nowrap; color: #ecc977; }
+.logo__flags { display: block; width: 100%; height: auto; }
+/* on paper: the deeper gold foil, deeper gold strands, navy name */
+.logo--light { --kc-dk: none; --kc-lt: inline; --kc-gs: #b98a32; --kc-q: #b98a32; --kc-fo: rgb(11 41 64 / 0.2); }
+.logo--light .logo__name { color: var(--ink); }
 @media (max-width: 380px) {
-  .site-header .logo { --logo-h: 34px; }
-  .site-header .logo__sub { letter-spacing: 0.2em; }
+  .site-header .logo { --logo-h: 38px; }
   .menu-toggle { padding-inline: 0.75rem; }
 }
-@media (min-width: 960px) { .site-header .logo { --logo-h: 48px; } }
+@media (min-width: 960px) { .site-header .logo { --logo-h: 50px; } }
 .brand__sub { display: block; font-family: var(--font); font-size: 0.78rem; letter-spacing: 0; color: var(--on-ink-muted); margin-top: 0.32rem; font-weight: 500; }
 .ink-defs, .logo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -304,7 +305,7 @@ html.has-drawer { overflow: hidden; }
   display: grid; place-items: center; width: 116px; height: 116px; border-radius: 50%;
   border: 1.5px solid rgb(226 182 92 / 0.7); box-shadow: 0 0 0 6px rgb(4 18 30 / 0.25), 0 0 0 7px rgb(226 182 92 / 0.35);
 }
-.drawer__crest-mark { width: auto; height: 50px; }
+.drawer__crest-mark { width: auto; height: 62px; }
 .drawer__cover-name { margin: 0.5rem 0 0; font-family: var(--font-display); font-weight: 800; font-size: 0.92rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); }
 .drawer__cover-line { margin: 0; font-size: 0.85rem; color: var(--on-ink-muted); }
 @media (prefers-reduced-motion: no-preference) {
@@ -765,7 +766,7 @@ html.has-drawer { overflow: hidden; }
 .phone__bar strong { display: block; font-weight: 600; font-size: 0.98rem; }
 .phone__bar small { display: block; color: var(--on-ink-muted); font-size: 0.78rem; }
 .phone__avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ink-2); color: var(--gold); flex: none; }
-.phone__mark { width: auto; height: 19px; }
+.phone__mark { width: auto; height: 27px; }
 .chat { list-style: none; margin: 0; padding: 1rem 0.85rem; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.55rem; flex: 1; min-height: 0; overflow: hidden; }
 .msg {
   position: relative; max-width: 84%; padding: 0.55rem 0.75rem 0.35rem; border-radius: 14px;
@@ -1000,7 +1001,7 @@ p.leaf, .leaf {
   padding: 1.05rem 1.5rem 0.75rem; border-bottom: 1px solid rgb(11 41 64 / 0.12);
 }
 .pass__brand { display: block; }
-.pass__logo { --logo-h: 32px; margin-left: 0; }
+.pass__logo { --logo-h: 32px; }
 .pass__kind { font-family: var(--font-label); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 @media (max-width: 480px) {
   .pass__head, .pass__main, .pass__stub, .pass__mrz { padding-inline: 1.1rem; }
