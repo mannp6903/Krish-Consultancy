@@ -1,10 +1,10 @@
 // Builds every Krish Consultancy logo file from one drawing.
 //
-// The logo: a gold serif K drawn for the brand, with a peacock feather (mor
-// pankh: Krish, for Krishna, who wears one in his hair) laid across it, from
-// the eye on the stem to the quill at the foot of the leg. The dark heart of
-// the eye is a small globe in gold lines: from Nairobi, for the world. The name
-// sits under it in Plus Jakarta Sans Medium, with a strip of flags underneath:
+// The logo, drawn after the firm's own design (scripts/logo/reference-k.jpg): a
+// gold serif K with a peacock feather (mor pankh: Krish, for Krishna, who wears
+// one in his hair) laid across it, its eye on the stem and its quill running
+// down across the leg. The name sits under it in Plus Jakarta Sans Regular,
+// tracked open, with a strip of flags underneath:
 // Kenya, where the firm is based, then five of the countries it does visas
 // for. The drawing is in scripts/logo/mark.mjs; the lettering is outlined
 // (scripts/logo/type.json), so no file needs a web font.
@@ -242,17 +242,17 @@ const label = (x, y, t, a = 'start') => `<text x="${x}" y="${y}" text-anchor="${
 const conBox = [con.box[0] - 30, con.box[1] - 40, 2300, con.box[3] + 80];
 const construction = svg(conBox,
   `<defs>${con.defs}</defs>${con.body}` +
-  `<path d="M121 391L1140 205H1180" ${guide}/>` + label(1200, 215, 'THE EYE OF THE FEATHER: A GLOBE IN GOLD LINES') +
-  `<path d="M880 18L1140 455H1180" ${guide}/>` + label(1200, 465, 'A GOLD K DRAWN FOR THE BRAND: HEAVY STEM, HAIRLINE ARM') +
-  `<path d="M580 730L1140 705H1180" ${guide}/>` + label(1200, 715, 'THE QUILL RUNS TO THE FOOT OF THE LEG') +
-  `<path d="M960 1000L1140 945H1180" ${guide}/>` + label(1200, 955, 'THE LEG SWEEPS OUT LIKE A RUNWAY'),
-  ' role="img" aria-label="How the mark is built: a gold serif K drawn for the brand, with a heavy stem and a hairline arm; a peacock feather laid across it, its eye on the stem and its quill running to the foot of the leg; the dark heart of the eye is a globe drawn in gold lines."');
+  `<path d="M279 430L1140 205H1180" ${guide}/>` + label(1200, 215, 'THE EYE OF THE FEATHER SITS ON THE STEM') +
+  `<path d="M900 4L1140 455H1180" ${guide}/>` + label(1200, 465, 'A GOLD SERIF K: HEAVY STEM, HAIRLINE ARM') +
+  `<path d="M585 870L1140 705H1180" ${guide}/>` + label(1200, 715, 'THE QUILL RUNS DOWN ACROSS THE LEG') +
+  `<path d="M990 1000L1140 945H1180" ${guide}/>` + label(1200, 955, 'THE LEG ENDS IN A BROAD FOOT'),
+  ' role="img" aria-label="How the mark is built: a gold serif K with a heavy stem and a hairline arm, its leg ending in a broad foot; a peacock feather laid across it, its eye on the stem and its quill running down across the leg."');
 const tile = (file, bg, name, extra = '') => `<figure class="tile" style="background:${bg}"><div class="tile__art"><img src="${file}" alt="" loading="lazy"></div><figcaption><span>${name}</span><a href="${file}" download>SVG</a>${extra}</figcaption></figure>`;
 const sw = (name, hex, note, light = false) => `<li style="--c:${hex}"><span class="chip${light ? ' chip--light' : ''}"></span><b>${name}</b><code>${hex}</code><small>${note}</small></li>`;
 const sheet = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Krish Consultancy logo and brand files</title>
-<meta name="description" content="The Krish Consultancy logo: a gold K with a peacock feather whose eye holds the world, its colours, its type, and every logo file to download.">
+<meta name="description" content="The Krish Consultancy logo: a gold K with a peacock feather across it, its colours, its type, and every logo file to download.">
 <meta name="robots" content="noindex"><link rel="icon" href="../favicon.ico" sizes="any">
 <style>
 :root{--navy:${palette.navy};--gold:${palette.gold};--ivory:${palette.ivory};--ink:#14212b}
@@ -281,12 +281,12 @@ section{padding:64px 0;border-bottom:1px solid #d9d2c3}
 footer{padding:40px 0 64px;color:#3f5165;font-size:.9rem}footer a{color:var(--navy)}
 </style></head><body>
 <header><div class="wrap"><h1>${inline('krish-logo-on-navy.svg', `role="img" aria-label="${WITH_FLAGS}"`)}</h1>
-<p>A gold K with a peacock feather across it. The dark heart of the feather's eye is a small globe: from Nairobi, for travellers anywhere in the world.</p></div></header>
+<p>A gold K with a peacock feather across it, drawn after the firm's own design.</p></div></header>
 <main>
 <section><div class="wrap con"><h2>The idea</h2>${construction}<ol>
 <li><b>Krish, for Krishna.</b> The peacock feather (mor pankh) he wears in his hair is the brand's oldest sign.</li>
-<li><b>A K drawn for the brand.</b> Not a font: a high-contrast gold capital in the manner of a Roman inscription, with a heavy stem, a hairline arm and a leg that sweeps out into a pointed tail.</li>
-<li><b>The world in the eye.</b> The dark heart of the eye is a globe drawn in gold lines, its axis tilted. It turns a familiar sign into this firm's own: visas, OCI and flights for the world, from Nairobi.</li>
+<li><b>The firm's own K.</b> A high-contrast gold capital in the manner of a Roman inscription, as in the firm's own design: a heavy stem, a hairline arm and a leg that ends in a broad foot.</li>
+<li><b>The feather as it grows.</b> The eye sits on the stem: gold, a ring of teal, then blue round a dark heart. The strands rise round it like a flame and sweep back along the quill, which runs down across the leg. They were traced from the firm's design, so they follow its lines.</li>
 <li><b>The flags are a strip of their own.</b> Under the name sit six flags: Kenya, where the firm is based, then ${FLAGS.slice(1).map(([, n]) => n).join(', ')}, countries it does visas for. They are not part of the mark. Most countries do not allow national flags in a registered trademark (Paris Convention, Article 6ter), so register the mark and the name without them: use the no-flags files.</li></ol></div></section>
 <section><div class="wrap"><h2>Logo files</h2><div class="grid">
 ${tile('krish-logo-on-navy.svg', palette.navy, 'Logo with flags, on navy', ' <a href="krish-logo-on-navy-1600.png" download>PNG</a>')}
@@ -307,13 +307,13 @@ ${tile('krish-icon.svg', '#e9e4d8', 'App icon', ' <a href="../icon-512.png" down
 </div></div></section>
 <section><div class="wrap"><h2>Colours</h2><ul class="swatches">
 ${sw('Navy', palette.navy, 'The ground: header, footer, cover')}${sw('Gold', '#e4ba64', 'The K, on navy (a foil gradient, #f7df9c to #d2a14b)')}${sw('Deep gold', '#b98a32', 'The K on light grounds')}${sw('Ivory', palette.ivory, 'Paper', true)}
-${sw('Name gold', palette.name, 'The name on navy')}${sw('Teal', '#12a08f', 'Feather strands')}${sw('Green', '#1b9a6c', 'Feather strands')}${sw('Blue', '#1f7fb2', 'Feather strands')}
-${sw('Bronze', '#c9952f', 'The eye’s outer ring')}${sw('Turquoise', '#4cc9d0', 'Inside the eye')}${sw('Globe blue', '#11306e', 'The globe, with #f1d38a lines')}${sw('Stamp red', palette.stamp, 'The seal as a stamp')}
+${sw('Name gold', palette.name, 'The name on navy')}${sw('Teal', '#23857e', 'Feather strands')}${sw('Green', '#4e9a70', 'Feather strands')}${sw('Blue', '#3a66a6', 'Feather strands')}
+${sw('Eye gold', '#dcb256', 'The eye, with fine lines')}${sw('Eye blue', '#5399b3', 'The ring round the heart')}${sw('Eye heart', '#0d2445', 'The dark heart of the eye')}${sw('Stamp red', palette.stamp, 'The seal as a stamp')}
 </ul></div></section>
-<section><div class="wrap"><h2>Type</h2><p><b>Krish Consultancy</b> is Plus Jakarta Sans Medium (500), tracked out 0.01 em: gold on navy, navy on light. The website sets its headings in Plus Jakarta Sans and its reading text in Inter. Both are free fonts under the SIL Open Font License. In the logo files the letters are outlines, so no font needs to be installed.</p></div></section>
+<section><div class="wrap"><h2>Type</h2><p><b>Krish Consultancy</b> is Plus Jakarta Sans Regular (400), tracked out 0.045 em: gold on navy, navy on light. The website sets its headings in Plus Jakarta Sans and its reading text in Inter. Both are free fonts under the SIL Open Font License. In the logo files the letters are outlines, so no font needs to be installed.</p></div></section>
 <section><div class="wrap"><h2>Small sizes</h2><div class="sizes">
 ${[16, 32, 48, 180].map((s) => `<div><img src="${s === 180 ? '../apple-touch-icon.png' : s === 32 ? '../favicon-32.png' : 'krish-icon.svg'}" width="${Math.min(s, 96)}" height="${Math.min(s, 96)}" alt=""><span>${s}px</span></div>`).join('')}
-</div><p>Under about 120px tall, as in the website header, the mark has a small-size drawing with fewer, broader strands. Favicons use a tiny drawing with a bigger eye.</p></div></section>
+</div><p>Under about 120px tall, as in the website header, the mark has a small-size drawing with fewer, broader strands. Favicons use a tiny drawing with fewer strands still and a plainer eye.</p></div></section>
 <section><div class="wrap rules">
 <div><h3>Give it room</h3><p>Keep clear space round the logo at least the height of the eye of the feather.</p></div>
 <div><h3>Two grounds</h3><p>The navy version on navy or dark photos, the light version on white or ivory. Use the one-colour files for single-colour printing, embroidery or engraving.</p></div>

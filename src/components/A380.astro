@@ -6,6 +6,7 @@
 // from the engines to the left of the drawing (x < 0). No airline's livery.
 // The tail's K is the logo mark (<LogoDefs/>, rendered by Base on every page).
 // Decorative: the page around it says what the business does.
+import logo from '../data/logo.json';
 interface Props { class?: string }
 const { class: className } = Astro.props;
 ---
@@ -56,7 +57,7 @@ const { class: className } = Astro.props;
   <!-- the fin -->
   <path d="M320 164 L156 22 C153 19 150 18 146 18 L62 18 C56 18 53 22 54 27 L84 206 Z" fill="url(#a3-fin)"/>
   <path d="M320 164 L156 22 C153 19 150 18 146 18 L62 18" fill="none" stroke="#e2b65c" stroke-width="2.4" stroke-linejoin="round"/>
-  <svg x="98" y="48" width="132" height="132" viewBox="-50.5 -12 1022.5 1024" class="a380__k"><use href="#kc-mark"/></svg>
+  <svg x="98" y="48" width="132" height="132" viewBox={logo.mark.viewBox} class="a380__k"><use href="#kc-mark"/></svg>
 
   <!-- fuselage -->
   <use href="#a3-hull-path" fill="url(#a3-body)"/>

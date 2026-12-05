@@ -16,8 +16,9 @@ const outline = (text, cap, track, wght) =>
 const r = (n) => Math.round(n * 100) / 100;
 
 // The name, cap height 100, as it sits under (or beside) the mark: Plus Jakarta
-// Sans Medium (500), tracked out 0.01 em. The website sets it in live type.
-const name = outline('Krish Consultancy', 100, 0.01, 500);
+// Sans Regular (400), tracked out 0.045 em, light and open as in the client's
+// reference logo. The website sets it in live type.
+const name = outline('Krish Consultancy', 100, 0.045, 400);
 const boxes = name.glyphs.filter((g) => g.box);
 
 // Round the seal: Plus Jakarta Sans 700 capitals. The bottom line is longer than

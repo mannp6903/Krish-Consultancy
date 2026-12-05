@@ -1,109 +1,162 @@
-// The Krish Consultancy mark, drawn in code: a gold serif K drawn for the brand
-// (high-contrast, like a Roman inscription capital: a heavy stem, a hairline arm
-// and a leg that sweeps out into a pointed tail), with a peacock feather (mor
-// pankh: Krish, for Krishna, who wears one in his hair) laid across it. The eye
-// of the feather sits on the stem; its quill runs down to the foot of the leg.
-// The dark heart of the eye is a small globe drawn in gold lines: the world.
+// The Krish Consultancy mark, drawn in code after the client's own logo
+// (scripts/logo/reference-k.jpg): a gold serif K (high-contrast, like a Roman
+// inscription capital: a heavy stem, a hairline arm and a leg that ends in a
+// broad foot), with a peacock feather (mor pankh: Krish, for Krishna, who wears
+// one in his hair) laid across it. The feather's eye sits on the stem; its
+// quill runs down across the leg. The strands follow the reference: they were
+// traced from it by scripts/logo/make-feather.py (scripts/logo/feather.json).
 //
 // Units: the K's cap height is 1000, its baseline y = 1000, y runs down.
-// Used by scripts/make-logo.mjs.
-import { readFileSync } from 'node:fs';
+// Used by scripts/make-logo.mjs and scripts/logo/make-feather.py.
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const r = (n) => Math.round(n * 10) / 10;
 const P = (x, y) => `${r(x)} ${r(y)}`;
-// A small seeded random number generator, so every build draws the same feather.
-function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
-const rot = ([x, y], deg) => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; };
-const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
-const norm = ([x, y]) => { const l = Math.hypot(x, y); return [x / l, y / l]; };
 
 // ---------- The K ----------
-// Stem with bracketed serifs; a hairline arm (36 wide) with its own serif; a
-// leg that leaves the arm and sweeps down into a tail. All three run clockwise,
-// so one path fills them as a single shape.
-const xL = (y) => 742 - 0.741 * (y - 16), xR = (y) => xL(y) + 36;
-const yAtL = (x) => 16 + (742 - x) / 0.741, yAtR = (x) => 16 + (778 - x) / 0.741;
-const stem = 'M40 0H400V18C340 20 296 36 290 100V900C296 964 340 980 400 982V1000H40V982C100 980 144 964 150 900V100C144 36 100 20 40 18Z';
-const arm = `M${P(250, yAtL(250))}L${P(xL(50), 50)}C${P(xL(34), 34)} 708 18.5 680 18H640V0H880V18C795 18.5 ${P(xR(30), 30)} ${P(xR(44), 44)}L${P(250, yAtR(250))}Z`;
-const leg = 'M530 330C670 560 800 975 960 1000H745L455 420Z';
-export const K = { d: stem + arm + leg, box: [40, 0, 960, 1000] };
+// Measured from the reference. A stem with bracketed serifs; a hairline arm 28
+// wide with a serif, a big bracket on its left and a small one on its right;
+// a leg that leaves the arm and flares into a foot. All three run clockwise, so
+// one path fills them as a single shape.
+const armL = (y) => 830.56 - 0.904 * y, armR = (y) => 858.56 - 0.904 * y;
+const yArmL = (x) => (830.56 - x) / 0.904, yArmR = (x) => (858.56 - x) / 0.904;
+const stem = 'M40 0H398V16C330 18 292 34 286 100V900C292 962 330 982 398 984V1000H40V984C108 982 150 962 156 900V100C150 34 108 18 40 16Z';
+const arm = `M${P(250, yArmL(250))}L${P(armL(140), 140)}C750 75 735 14 647 9V0H922V9C860 14 ${P(armR(36), 36)} ${P(armR(50), 50)}L${P(250, yArmR(250))}Z`;
+const leg = 'M445 453C490 458 579 500 623 560L832 881C862 930 905 985 995 1000H853C780 985 680 885 656 833L418 482Z';
+export const K = { d: stem + arm + leg, box: [40, 0, 995, 1000] };
+
+// ---------- The eye and the quill ----------
+// The eye's rings, traced on the reference: the outer gold, the teal ring, the
+// blue ring and the dark heart with its notch. c is the centre of the heart,
+// where the fine lines in the gold and the blue radiate from.
+export const EYE = {
+  outer: [[160.6, 305.1], [190.9, 308.5], [215.2, 319.1], [236.4, 336.7], [254.5, 360.9], [268.2, 388.8], [277.3, 417.6], [279.4, 444.8], [274.2, 469.1], [262.1, 490.9], [242.4, 510], [221.2, 523.6], [204.5, 531.2], [184.8, 528.2], [157.6, 520.6], [130.3, 505.5], [109.1, 484.2], [95.5, 457], [88.5, 426.7], [89.4, 396.4], [97, 366.1], [112.1, 338.8], [133.3, 317.6]],
+  ring: [[163.6, 323], [190.9, 325.1], [218.2, 335.8], [239.4, 354.5], [254.5, 378.2], [263.6, 405.5], [266.7, 432.7], [263.6, 460], [253, 484.2], [236.4, 502.4], [212.1, 514.5], [187.9, 515.1], [160.6, 508.5], [133.3, 493.3], [113.6, 469.1], [103.6, 438.8], [102.4, 408.5], [106.7, 378.2], [118.2, 352.4], [139.4, 331.2]],
+  blue: [[181.8, 391.2], [212.1, 394.2], [235.8, 408.5], [248.5, 431.2], [252.1, 457], [246.1, 481.2], [231.8, 497.9], [206.1, 506.1], [177.3, 503], [148.5, 493.3], [128.8, 473.6], [121.8, 447.9], [128.8, 417.6], [151.5, 397.9]],
+  core: [[184.8, 395.8], [212.1, 401.8], [227.3, 417.6], [231.8, 440.3], [228.8, 463], [219.7, 480.6], [212.1, 478.2], [204.5, 460], [197, 449.4], [190.9, 447.3], [184.8, 450.9], [178.8, 464.5], [174.2, 484.2], [159.1, 484.2], [145.5, 469.1], [138.8, 440.3], [145.5, 414.5], [162.1, 399.4]],
+  c: [184.2, 440.3], purple: [207.6, 510],
+};
+// The quill: from the notch of the eye, down across the stem and the leg.
+export const QUILL = [[191, 452], [232, 640], [560, 872], [742, 960]];
 
 // ---------- Colours ----------
 export const colours = {
   // the K's foil, on navy and (one step deeper) on light grounds
   gold: [['0', '#f7df9c'], ['.42', '#e4ba64'], ['.68', '#d2a14b'], ['1', '#efcf83']],
   goldLight: [['0', '#d8a94e'], ['.42', '#b98a32'], ['.68', '#a37421'], ['1', '#c99a3c']],
-  strands: ['#0f8a86', '#12a08f', '#1b9a6c', '#1f7fb2', '#145f99', '#2bb5a2', '#28a35f', '#0d6f7c', '#3fc4b0', '#5cc98f'],
-  strandGold: '#e0b75e', strandGoldLight: '#b98a32',
-  quill: '#f0d088', quillLight: '#b98a32',
-  bronze: ['#e9c46e', '#b9842a'], bronzeLine: '#a8761f', green: '#2f9e6a',
-  turquoise: ['#4cc9d0', '#1b8fae'], globeRim: '#2b5fb8', globe: ['#2d63bd', '#11306e', '#0b1f4a'], globeLine: '#f1d38a',
+  // the strands, from the reference
+  strands: { indigo: '#33498a', blue: '#3a66a6', sea: '#2d7d93', teal: '#23857e', green: '#4e9a70', tealLight: '#3c9e8f', pale: '#b9c48a', gold: '#d9b45f' },
+  strandGoldLight: '#b98a32',
+  quill: '#efcb78', quillLight: '#b98a32',
+  eye: {
+    outer: ['#e6c86c', '#cdae58'], gold: ['#dcb256', '#c39a45', '#a7843c'], lines: '#76561f', ring: '#3a6f62',
+    blue: ['#72b6cf', '#5399b3', '#3f8098'], blueLines: '#2c6377', blueEdge: '#2f6f7a', core: ['#0d2445', '#163a60', '#255777'], purple: '#5a5064',
+  },
 };
 const stops = (list) => list.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('');
 export const goldGradient = (id, light = false) =>
-  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="980" y2="1000">${stops(light ? colours.goldLight : colours.gold)}</linearGradient>`;
+  `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="40" y1="0" x2="995" y2="1000">${stops(light ? colours.goldLight : colours.gold)}</linearGradient>`;
 
-// ---------- The eye ----------
-// A teardrop, round end up and point down, in the eye's own coordinates.
-const drop = (w, h, cy = 0) => {
-  const t = cy - h * 0.42, b = cy + h * 0.58;
-  return `M0 ${r(t)}C${r(w * 0.56)} ${r(t)} ${r(w * 0.52)} ${r(cy + h * 0.18)} 0 ${r(b)}C${r(-w * 0.52)} ${r(cy + h * 0.18)} ${r(-w * 0.56)} ${r(t)} 0 ${r(t)}Z`;
-};
-
-// Detail levels: full for logo files and print; small for the website (under
-// about 120px tall); tiny for favicons. Smaller sizes have fewer, broader strands.
-const DETAIL = {
-  full: { N: 86, NF: 128, lines: true, globe: 'full' },
-  small: { N: 15, NF: 22, lines: false, globe: 'small' },
-  tiny: { N: 7, NF: 12, lines: false, globe: 'tiny' },
-};
-
-function eye({ H, detail, tone, id, worldDeg, ink, ground }) {
-  const W = H * 0.66, mono = tone === 'mono';
-  const R = H * 0.165, gcy = -H * 0.2;
-  let defs = '', g = '';
-  if (mono) {
-    // engraved: ink and ground bands, like the rings of the eye
-    g += `<path d="${drop(W, H)}" fill="${ink}" stroke="${ground}" stroke-width="${detail === 'full' ? 6 : 14}"/>`;
-    g += `<path d="${drop(W * 0.8, H * 0.79, -H * 0.05)}" fill="${ground}"/>`;
-    g += `<path d="${drop(W * 0.68, H * 0.64, -H * 0.085)}" fill="${ink}"/>`;
-    g += `<circle cx="0" cy="${r(gcy)}" r="${r(R * 1.16)}" fill="${ground}"/><circle cx="0" cy="${r(gcy)}" r="${r(R)}" fill="${ink}"/>`;
-  } else {
-    defs += `<radialGradient id="${id}-b" cx="0" cy="${r(-H * 0.12)}" r="${r(H * 0.62)}" gradientUnits="userSpaceOnUse"><stop offset=".55" stop-color="${colours.bronze[0]}"/><stop offset="1" stop-color="${colours.bronze[1]}"/></radialGradient>` +
-      `<radialGradient id="${id}-t" cx="0" cy="${r(-H * 0.2)}" r="${r(H * 0.42)}" gradientUnits="userSpaceOnUse"><stop offset=".3" stop-color="${colours.turquoise[0]}"/><stop offset="1" stop-color="${colours.turquoise[1]}"/></radialGradient>` +
-      `<radialGradient id="${id}-k" cx="${r(-H * 0.04)}" cy="${r(gcy)}" r="${r(H * 0.2)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${colours.globe[0]}"/><stop offset=".75" stop-color="${colours.globe[1]}"/><stop offset="1" stop-color="${colours.globe[2]}"/></radialGradient>`;
-    g += `<path d="${drop(W, H)}" fill="url(#${id}-b)"/>`;
-    if (DETAIL[detail].lines) {
-      // fine radial lines engraved in the bronze ring
-      defs += `<clipPath id="${id}-c"><path d="${drop(W, H)}"/></clipPath>`;
-      const rand = rng(7);
-      let d = '';
-      for (let i = 0; i < 64; i++) {
-        const p0 = rot([0, -1], (i / 64) * 360), len = H * (0.34 + 0.06 * rand());
-        d += `M${P(p0[0] * H * 0.2, -H * 0.1 + p0[1] * H * 0.2)}L${P(p0[0] * len * 0.62, -H * 0.06 + p0[1] * len)}`;
-      }
-      g += `<path d="${d}" stroke="${colours.bronzeLine}" stroke-width="1.6" stroke-opacity=".5" fill="none" clip-path="url(#${id}-c)"/>`;
-    }
-    g += `<path d="${drop(W * 0.8, H * 0.79, -H * 0.05)}" fill="${colours.green}"/>`;
-    g += `<path d="${drop(W * 0.68, H * 0.64, -H * 0.085)}" fill="url(#${id}-t)"/>`;
-    g += `<circle cx="0" cy="${r(gcy)}" r="${r(R * 1.16)}" fill="${colours.globeRim}"/><circle cx="0" cy="${r(gcy)}" r="${r(R)}" fill="url(#${id}-k)"/>`;
+// ---------- Drawing helpers ----------
+// A closed Catmull-Rom spline through pts, as cubic Béziers.
+function loop(pts) {
+  const n = pts.length, q = (i) => pts[(i + n) % n];
+  let d = `M${P(...q(0))}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = q(i - 1), p1 = q(i), p2 = q(i + 1), p3 = q(i + 2);
+    d += `C${P(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)} ${P(p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)} ${P(...p2)}`;
   }
-  // the globe: meridians and parallels in gold, its axis tilted 18 degrees
-  const level = DETAIL[detail].globe;
-  const sw = { full: 3.2, small: 5.5, tiny: 8 }[level];
-  defs += `<clipPath id="${id}-g"><circle cx="0" cy="${r(gcy)}" r="${r(R)}"/></clipPath>`;
-  g += `<g clip-path="url(#${id}-g)" transform="rotate(${r(-worldDeg - 18)} 0 ${r(gcy)})" fill="none" stroke="${mono ? ground : colours.globeLine}" stroke-width="${sw}">` +
-    `<ellipse cx="0" cy="${r(gcy)}" rx="${r(R * 0.42)}" ry="${r(R)}"/>` + (level === 'full' ? `<ellipse cx="0" cy="${r(gcy)}" rx="${r(R * 0.82)}" ry="${r(R)}"/>` : '') +
-    `<path d="M${r(-R)} ${r(gcy)}H${r(R)}` + (level !== 'tiny' ? `M0 ${r(gcy - R)}V${r(gcy + R)}` : '') + (level === 'full' ? `M${r(-R)} ${r(gcy - R * 0.5)}H${r(R)}M${r(-R)} ${r(gcy + R * 0.5)}H${r(R)}` : '') + `"/></g>`;
-  return { defs, body: g, W };
+  return d + 'Z';
+}
+// Numbers in tenths, written short: relative moves, no leading zeros, no space before a minus.
+const num = (t) => { const s = (t / 10).toString(); return s.replace(/^(-?)0\./, '$1.'); };
+const nums = (list) => list.map(num).reduce((a, s) => a + (a && s[0] !== '-' ? ' ' : '') + s, '');
+// An open Catmull-Rom spline through pts, closed straight back to the start:
+// one strand's outline. Written as relative c/s commands, which a
+// Catmull-Rom spline fits exactly.
+function ring(pts) {
+  const T = pts.map(([x, y]) => [Math.round(x * 10), Math.round(y * 10)]);
+  const n = T.length, q = (i) => T[Math.max(0, Math.min(n - 1, i))];
+  let cur = T[0], d = `M${nums(cur)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const p0 = q(i - 1), p1 = q(i), p2 = q(i + 1), p3 = q(i + 2);
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6].map(Math.round);
+    const rel = (p) => [p[0] - cur[0], p[1] - cur[1]];
+    if (i === 0) { const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6].map(Math.round); d += `c${nums([...rel(c1), ...rel(c2), ...rel(p2)])}`; }
+    else d += `s${nums([...rel(c2), ...rel(p2)])}`;
+    cur = p2;
+  }
+  return d + 'z';
+}
+// A tapered strand: from its base (w0 wide) to a point at its tip.
+function strandPath(pts, w0) {
+  if (pts.length === 2) pts = [pts[0], [(pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2], pts[1]];
+  const n = pts.length, seg = [0];
+  for (let i = 1; i < n; i++) seg.push(seg[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const L = seg[n - 1] || 1, left = [], right = [];
+  for (let i = 0; i < n - 1; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[i + 1];
+    let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    const s = seg[i] / L, w = (w0 * Math.min(1, 0.45 + 5 * s) * Math.pow(1 - s, 0.7)) / 2;
+    left.push([pts[i][0] - ty * w, pts[i][1] + tx * w]); right.unshift([pts[i][0] + ty * w, pts[i][1] - tx * w]);
+  }
+  return ring([...left, pts[n - 1], ...right]);
+}
+// The quill: a tapered stroke along QUILL, thin through the eye.
+function quillPath(w1, w2, w3) {
+  const p = QUILL, n = 40, L = [], R = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, b = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3];
+    const db = [-3 * (1 - t) ** 2, 3 * (1 - t) ** 2 - 6 * t * (1 - t), 6 * t * (1 - t) - 3 * t * t, 3 * t * t];
+    const x = b.reduce((s, v, k) => s + v * p[k][0], 0), y = b.reduce((s, v, k) => s + v * p[k][1], 0);
+    let tx = db.reduce((s, v, k) => s + v * p[k][0], 0), ty = db.reduce((s, v, k) => s + v * p[k][1], 0);
+    const l = Math.hypot(tx, ty); tx /= l; ty /= l;
+    const w = (t < 0.1 ? w1 : t < 0.2 ? w1 + (w2 - w1) * ((t - 0.1) / 0.1) : w2 - (w2 - w3) * ((t - 0.2) / 0.8)) / 2;
+    L.push([x - ty * w, y + tx * w]); R.unshift([x + ty * w, y - tx * w]);
+  }
+  return 'M' + [...L, ...R].map((q) => P(...q)).join('L') + 'Z';
 }
 
-// A tapered strand from p (w wide) to a point at tip, along a cubic.
-function strand(p, c1, c2, tip, w) {
-  const t = norm([c1[0] - p[0], c1[1] - p[1]]), n = [-t[1], t[0]];
-  const tt = norm([tip[0] - c2[0], tip[1] - c2[1]]), nt = [-tt[1], tt[0]];
-  return `M${P(...add(p, n, w / 2))}C${P(...add(c1, n, w * 0.42))} ${P(...add(c2, nt, w * 0.16))} ${P(...tip)}C${P(...add(c2, nt, -w * 0.16))} ${P(...add(c1, n, -w * 0.42))} ${P(...add(p, n, -w / 2))}Z`;
+// ---------- The feather's strands ----------
+const featherFile = fileURLToPath(new URL('./feather.json', import.meta.url));
+const FEATHER = existsSync(featherFile) ? JSON.parse(readFileSync(featherFile, 'utf8')) : { full: { spacing: 5, strands: [] }, small: { spacing: 11, strands: [] }, tiny: { spacing: 19, strands: [] } };
+// darkest first, so the light and gold strands lie on top
+const ORDER = ['indigo', 'blue', 'sea', 'teal', 'green', 'tealLight', 'pale', 'gold'];
+
+// ---------- The eye ----------
+// Detail levels: full for logo files and print; small for the website (under
+// about 120px tall); tiny for favicons. Smaller sizes have fewer, broader
+// strands and a plainer eye.
+function eye({ id, detail, mono, ink, ground }) {
+  const E = EYE, c = E.c, full = detail === 'full', tiny = detail === 'tiny';
+  if (mono) {
+    let g = `<path d="${loop(E.outer)}" fill="${ink}" stroke="${ground}" stroke-width="${tiny ? 10 : full ? 4 : 7}"/>`;
+    g += `<path d="${loop(E.ring)}" fill="none" stroke="${ground}" stroke-width="${tiny ? 10 : full ? 4.5 : 7}"/>`;
+    g += `<path d="${loop(E.blue)}" fill="${ground}"/><path d="${loop(E.core)}" fill="${ink}"/>`;
+    return { defs: '', body: g };
+  }
+  const C = colours.eye;
+  let defs = `<linearGradient id="${id}o" x1="0" y1="300" x2="0" y2="530" gradientUnits="userSpaceOnUse">${stops([['0', C.outer[0]], ['1', C.outer[1]]])}</linearGradient>` +
+    `<radialGradient id="${id}g" cx="${c[0]}" cy="${c[1] - 30}" r="120" gradientUnits="userSpaceOnUse">${stops([['0', C.gold[0]], ['.65', C.gold[1]], ['1', C.gold[2]]])}</radialGradient>` +
+    `<radialGradient id="${id}b" cx="${c[0] + 12}" cy="${c[1] - 10}" r="72" gradientUnits="userSpaceOnUse">${stops([['0', C.blue[0]], ['.6', C.blue[1]], ['1', C.blue[2]]])}</radialGradient>` +
+    `<radialGradient id="${id}k" cx="${c[0] - 16}" cy="${c[1] - 18}" r="70" gradientUnits="userSpaceOnUse">${stops([['0', C.core[0]], ['.65', C.core[1]], ['1', C.core[2]]])}</radialGradient>`;
+  let g = `<path d="${loop(E.outer)}" fill="url(#${id}o)"/><path d="${loop(E.ring)}" fill="url(#${id}g)"/>`;
+  if (full) {
+    // fine lines radiating from the heart, in the gold and in the blue
+    let lines = '';
+    for (let i = 0; i < 100; i++) { const a = (i / 100) * Math.PI * 2; lines += `M${P(c[0] + Math.cos(a) * 40, c[1] + Math.sin(a) * 40)}L${P(c[0] + Math.cos(a) * 150, c[1] + Math.sin(a) * 150)}`; }
+    const pu = E.purple;
+    defs += `<radialGradient id="${id}p" cx="${pu[0]}" cy="${pu[1]}" r="52" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${C.purple}" stop-opacity=".95"/><stop offset=".6" stop-color="${C.purple}" stop-opacity=".5"/><stop offset="1" stop-color="${C.purple}" stop-opacity="0"/></radialGradient>` +
+      `<clipPath id="${id}c"><path d="${loop(E.ring)}"/></clipPath><clipPath id="${id}d"><path d="${loop(E.blue)}"/></clipPath>`;
+    g += `<g clip-path="url(#${id}c)"><path d="${lines}" stroke="${C.lines}" stroke-opacity=".55" stroke-width="1.1" fill="none"/><ellipse cx="${pu[0]}" cy="${pu[1]}" rx="62" ry="40" fill="url(#${id}p)"/></g>`;
+    g += `<path d="${loop(E.ring)}" fill="none" stroke="${C.ring}" stroke-width="4.5"/>`;
+    g += `<path d="${loop(E.blue)}" fill="url(#${id}b)"/><path d="${lines}" stroke="${C.blueLines}" stroke-opacity=".45" stroke-width=".9" fill="none" clip-path="url(#${id}d)"/><path d="${loop(E.blue)}" fill="none" stroke="${C.blueEdge}" stroke-width="2"/>`;
+  } else {
+    g += `<path d="${loop(E.ring)}" fill="none" stroke="${C.ring}" stroke-width="${tiny ? 12 : 7}"/><path d="${loop(E.blue)}" fill="url(#${id}b)"/>`;
+  }
+  g += `<path d="${loop(E.core)}" fill="url(#${id}k)"/>`;
+  return { defs, body: g };
 }
 
 // ---------- The mark ----------
@@ -114,75 +167,41 @@ function strand(p, c1, c2, tip, w) {
 // one (--kc-dk, --kc-lt); the gold strands and the quill take --kc-gs, --kc-q.
 // Returns the drawing's defs and body and its bounds [x, y, w, h].
 export function mark({ detail = 'full', tone = 'navy', ink = '#000', ground = '#fff', id = 'kcm', cssTone = false } = {}) {
-  const D = DETAIL[detail], mono = tone === 'mono', light = tone === 'light';
-  const E = [170, 432], B = [805, 962], H = detail === 'tiny' ? 360 : 320;
-  const a = norm([B[0] - E[0], B[1] - E[1]]);
-  const deg = (Math.atan2(a[1], a[0]) * 180) / Math.PI - 90; // the eye's +y points down the quill
-  const L = (p) => add(E, rot(p, deg));
-  const ey = eye({ H, detail, tone, id: id + 'e', worldDeg: deg, ink, ground });
-  const P0 = L([0, H * 0.58 - 6]);
-  // the quill: from the point of the eye to the foot of the leg, bowed a little up
-  const n = [a[1], -a[0]];
-  const M = add([(P0[0] + B[0]) / 2, (P0[1] + B[1]) / 2], n, 34);
-  const q = (u) => [(1 - u) ** 2 * P0[0] + 2 * u * (1 - u) * M[0] + u * u * B[0], (1 - u) ** 2 * P0[1] + 2 * u * (1 - u) * M[1] + u * u * B[1]];
-  const dq = (u) => [2 * (1 - u) * (M[0] - P0[0]) + 2 * u * (B[0] - M[0]), 2 * (1 - u) * (M[1] - P0[1]) + 2 * u * (B[1] - M[1])];
-  const rand = rng(3);
-  const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+  const mono = tone === 'mono', light = tone === 'light', full = detail === 'full', tiny = detail === 'tiny';
+  const set = FEATHER[detail], sp = set.spacing;
+  const pts = [[K.box[0], K.box[1]], [K.box[2], K.box[3]], ...EYE.outer];
   const fills = {};
-  const pts = [[K.box[0], K.box[1]], [K.box[2], K.box[3]], add(E, [-H * 0.62, -H * 0.62]), add(E, [H * 0.62, H * 0.62])];
-  const push = (col, p, c1, c2, tip, w) => { fills[col] = (fills[col] || '') + strand(p, c1, c2, tip, w); pts.push(p, tip); };
-  const GOLD = 'gold';
-  const big = detail === 'full';
-  // strands along the quill, longest under the eye: they leave the quill
-  // pointing toward the eye and curl outward and back at their tips
-  for (let i = 0; i < D.N; i++) {
-    for (const side of [1, -1]) {
-      const u = 0.03 + (0.95 * (i + rand() * 0.6)) / D.N;
-      const p = q(u), t = norm(dq(u)).map((v) => -v);
-      const len = (270 * Math.pow(1 - u, 0.7) + 40) * (0.75 + 0.35 * rand()) * (big ? 1 : 1.05);
-      const a0 = (big ? 30 + 18 * rand() : 34) * side;
-      const beta = (big ? 38 + 40 * rand() : 48) * side;
-      const h = (k) => rot(t, -(a0 + beta * k));
-      const tip = add(add(add(p, h(0), len / 3), h(0.5), len / 3), h(1), len / 3);
-      const w = big ? (8 + 7 * rand()) * (1.15 - u * 0.5) : detail === 'small' ? 20 : 30;
-      push(pick(colours.strands), p, add(p, h(0), len * 0.38), add(tip, h(1), -len * 0.36), tip, w);
-    }
-  }
-  // the eye's fringe: strands radiating from round its top
-  for (let i = 0; i < D.NF; i++) {
-    const ang = -150 + (300 * (i + rand() * 0.5)) / D.NF;
-    const dir = rot([0, -1], ang);
-    const s0 = [dir[0] * ey.W * 0.3, -H * 0.1 + dir[1] * H * 0.3];
-    const len = (big ? 110 + 90 * rand() : detail === 'small' ? 100 : 96) * (Math.abs(ang) > 115 ? 0.8 : 1);
-    const d1 = rot(dir, (ang > 0 ? 1 : -1) * (big ? 8 + 18 * rand() : 14));
-    const tip = [s0[0] + d1[0] * len, s0[1] + d1[1] * len];
-    const c1 = [s0[0] + dir[0] * len * 0.35, s0[1] + dir[1] * len * 0.35];
-    const c2 = [s0[0] + (dir[0] + d1[0]) * len * 0.33, s0[1] + (dir[1] + d1[1]) * len * 0.33];
-    const col = rand() < 0.2 ? GOLD : pick(colours.strands);
-    push(col, L(s0), L(c1), L(c2), L(tip), big ? 6 + 5 * rand() : detail === 'small' ? 16 : 26);
-  }
+  set.strands.forEach((s, i) => {
+    // smaller sizes: broader strands, and fewer pale and gold ones, so the plume reads as one
+    const w0 = (full ? 1.1 : 1.45) * sp * (0.5 + 0.75 * s.d) * (full ? 0.85 + 0.3 * Math.min(1, s.p.length / 6) : 1);
+    const k = full ? s.k : s.k === 'pale' ? 'tealLight' : s.k === 'gold' && i % 3 ? ['green', 'tealLight'][i % 3 - 1] : s.k;
+    fills[k] = (fills[k] || '') + strandPath(s.p, w0);
+    pts.push(...s.p);
+  });
+  const ey = eye({ id: id + 'e', detail, mono, ink, ground });
+  const q = quillPath(full ? 2 : tiny ? 9 : 5, full ? 6.2 : tiny ? 16 : 10, full ? 1.8 : tiny ? 8 : 4);
   let defs = ey.defs, body = '';
   if (mono) {
-    const kl = big ? 3.5 : detail === 'small' ? 7 : 10;
+    const kl = full ? 3 : tiny ? 9 : 6;
     body += `<path d="${K.d}" fill="${ink}"/>`;
     body += `<path d="${Object.values(fills).join('')}" fill="${ink}" stroke="${ground}" stroke-width="${kl}" paint-order="stroke"/>`;
-    body += `<path d="M${P(...P0)}Q${P(...M)} ${P(...B)}" stroke="${ground}" stroke-width="${(big ? 6 : 12) + 2 * kl}" stroke-linecap="round" fill="none"/>`;
-    body += `<path d="M${P(...P0)}Q${P(...M)} ${P(...B)}" stroke="${ink}" stroke-width="${big ? 6 : 12}" stroke-linecap="round" fill="none"/>`;
+    body += ey.body + `<path d="${q}" fill="${ink}" stroke="${ground}" stroke-width="${kl}" paint-order="stroke"/>`;
   } else {
     const gid = id + 'g';
     // the website's K: both foils, one shown at a time (--kc-dk / --kc-lt)
     if (cssTone) body += `<path d="${K.d}" fill="url(#kc-gold)" style="display:var(--kc-dk,inline)"/><path d="${K.d}" fill="url(#kc-gold-light)" style="display:var(--kc-lt,none)"/>`;
     else { defs += goldGradient(gid, light); body += `<path d="${K.d}" fill="url(#${gid})"/>`; }
-    for (const [col, d] of Object.entries(fills)) {
-      if (col === GOLD) body += cssTone ? `<path d="${d}" style="fill:var(--kc-gs,${colours.strandGold})"/>` : `<path d="${d}" fill="${light ? colours.strandGoldLight : colours.strandGold}"/>`;
-      else body += `<path d="${d}" fill="${col}"/>`;
+    for (const k of ORDER) {
+      if (!fills[k]) continue;
+      const goldish = k === 'gold' || k === 'pale';
+      if (goldish && cssTone) body += `<path d="${fills[k]}" style="fill:var(--kc-gs,${colours.strands.gold})"/>`;
+      else body += `<path d="${fills[k]}" fill="${goldish && light ? colours.strandGoldLight : colours.strands[k]}"/>`;
     }
-    const qc = cssTone ? `style="stroke:var(--kc-q,${colours.quill})"` : `stroke="${light ? colours.quillLight : colours.quill}"`;
-    body += `<path d="M${P(...P0)}Q${P(...M)} ${P(...B)}" ${qc} stroke-width="${big ? 6 : detail === 'small' ? 12 : 18}" stroke-linecap="round" fill="none"/>`;
+    body += ey.body;
+    body += cssTone ? `<path d="${q}" style="fill:var(--kc-q,${colours.quill})"/>` : `<path d="${q}" fill="${light ? colours.quillLight : colours.quill}"/>`;
   }
-  body += `<g transform="translate(${P(...E)}) rotate(${r(deg)})">${ey.body}</g>`;
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-  const pad = big ? 6 : 12;
+  const pad = full ? 8 : 14;
   const x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad;
   return { defs, body, box: [r(x0), r(y0), r(Math.max(...xs) + pad - x0), r(Math.max(...ys) + pad - y0)] };
 }

@@ -281,7 +281,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .logo { --logo-h: 48px; display: inline-flex; align-items: center; gap: calc(var(--logo-h) * 0.16); line-height: 1; }
 .logo__mark { display: block; flex: none; width: auto; height: var(--logo-h); overflow: visible; }
 .logo__text { display: inline-grid; row-gap: calc(var(--logo-h) * 0.13); }
-.logo__name { font-family: var(--font-display); font-weight: 500; font-size: calc(var(--logo-h) * 0.4); letter-spacing: 0.01em; white-space: nowrap; color: #ecc977; }
+.logo__name { font-family: var(--font-display); font-weight: 400; font-size: calc(var(--logo-h) * 0.4); letter-spacing: 0.045em; white-space: nowrap; color: #ecc977; }
 .logo__flags { display: block; width: 100%; height: auto; }
 /* on white: the deeper gold foil, deeper gold strands, navy name */
 .logo--light { --kc-dk: none; --kc-lt: inline; --kc-gs: #b98a32; --kc-q: #b98a32; --kc-fo: rgb(11 41 64 / 0.2); }
@@ -444,6 +444,8 @@ html.has-drawer { overflow: hidden; }
 }
 .drawer__close:hover { border-color: var(--gold); color: var(--gold); }
 .drawer__close svg { width: 18px; height: 18px; flex: none; }
+/* On the narrowest phones the wide name needs the room: the button keeps only its cross, and its label stays for screen readers. */
+@media (max-width: 360px) { .drawer__close { width: 44px; padding: 0; justify-content: center; } .drawer__close-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .drawer__list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
 .drawer__list > li { border-bottom: 1px solid rgb(255 255 255 / 0.1); }
 .drawer__link {
