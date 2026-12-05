@@ -570,13 +570,14 @@ html.has-drawer { overflow: hidden; }
 .sky__glow {
   position: absolute; left: 70%; top: 63%; width: clamp(90px, 9vw, 150px); aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(circle, #fffaf0 0 34%, #ffe2a6 54%, rgb(255 210 140 / 0) 72%);
-  box-shadow: 0 0 140px 70px rgb(255 205 130 / 0.32);
 }
+/* the halo is a wide gradient, not a blurred shadow, so it fades out with no edge */
+.sky__glow::before { content: ''; position: absolute; inset: -150%; border-radius: 50%; background: radial-gradient(circle, rgb(255 205 130 / 0.42), rgb(255 205 130 / 0.14) 38%, rgb(255 205 130 / 0) 70%); pointer-events: none; }
 :root[data-theme='dark'] .sky__glow {
   left: 80%; top: 15%; width: clamp(44px, 4vw, 68px);
   background: radial-gradient(circle at 38% 38%, #fbf8ee, #dcd7c6 62%, #c9c3b0);
-  box-shadow: 0 0 60px 18px rgb(220 230 255 / 0.16);
 }
+:root[data-theme='dark'] .sky__glow::before { inset: -110%; background: radial-gradient(circle, rgb(220 230 255 / 0.2), rgb(220 230 255 / 0) 70%); }
 /* On tablets the hero's buttons reach across the sun's place: set it lower, into the clouds. */
 @media (min-width: 760px) and (max-width: 1199px) { :root:not([data-theme='dark']) .sky__glow { left: 78%; top: 77%; } }
 /* the outline button keeps a little navy behind it, so it reads over the sunset */
