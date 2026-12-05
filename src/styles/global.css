@@ -1,13 +1,19 @@
 /* ==========================================================================
    Krish Consultancy: design tokens and styles
-   The palette is taken from the brand's own logo: the navy ground, the gold
-   of the "K" and the teal of the peacock feather. Red is kept for the one
-   stamps. The idea is a passport: navy leather cover, ivory pages with fine
-   security print, visa stickers, ink stamps and the coded strip at the foot.
-   Type: Bodoni Moda for headings (the high-contrast serif of printed
-   documents), Anek (Ek Type, India) for reading and controls, IBM Plex Mono
-   for codes, Cinzel only for the wordmark, as on the logo.
+   The palette is taken from the brand's logo: the navy ground, gold, and
+   the teal of the peacock feather. Red is kept for the stamps. The idea is a
+   passport: navy leather cover, ivory pages with fine security print, visa
+   stickers, ink stamps and the coded strip at the foot.
+   Type: Plus Jakarta Sans for headings, labels and buttons, Inter for
+   reading, IBM Plex Mono only for codes (airport codes, the coded strips).
    ========================================================================== */
+
+/* Plus Jakarta Sans's , . : ; moved 0.08em closer to the letter before, so big
+   headlines don't read "Nairobi ," (scripts/make-punct.py). Only those marks. */
+@font-face {
+  font-family: 'KC Punct'; src: url('../assets/fonts/kc-punct.woff2') format('woff2');
+  font-weight: 200 800; font-display: swap; unicode-range: U+002C, U+002E, U+003A, U+003B;
+}
 
 :root {
   --ink: #0b2940;
@@ -27,6 +33,7 @@
   --gold: #e2b65c;
   --gold-dark: #cfa047;
   --gold-text: #7a5813;
+  --gold-print: #8c6118; /* Consultancy in the logo on light grounds: 5.1:1 on the sticker */
   --stamp: #c8234f;
   --stamp-tint: #fbeaef;
   --peacock-tint: #e3f2f1;
@@ -38,9 +45,10 @@
   --wa-dark: var(--gold-dark);
   --on-accent: var(--ink);
 
-  --font: 'Anek Latin Variable', 'Anek Latin', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Bodoni Moda Variable', 'Bodoni Moda', Didot, 'Bodoni 72', 'Times New Roman', serif;
-  --font-ui: 'Anek Latin Variable', 'Anek Latin', system-ui, sans-serif;
+  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'KC Punct', 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: var(--font-display);
+  --font-label: var(--font-display);
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --sticker: #fbf7ee;
   --field-line: #66737f; /* 4.5:1 on the sticker, so a field's edge is plain to see */
@@ -76,7 +84,6 @@ body {
   font-family: var(--font);
   font-size: var(--step-0);
   line-height: 1.6;
-  font-stretch: 100%;
   color: var(--ink);
   background: var(--paper) url('../assets/patterns/paper.svg') 0 0 / 480px 180px repeat;
   font-feature-settings: 'kern', 'liga';
@@ -89,19 +96,18 @@ img, svg { display: block; max-width: 100%; }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
-  line-height: 1.04;
-  letter-spacing: -0.012em;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   margin: 0 0 0.5em;
-  font-weight: 560;
-  font-stretch: 100%;
+  font-weight: 700;
   text-wrap: balance;
   overflow-wrap: break-word;
   min-width: 0;
 }
-h1 { font-size: var(--step-4); line-height: 1; letter-spacing: -0.018em; font-weight: 520; }
-h2 { font-size: var(--step-3); line-height: 1.02; letter-spacing: -0.016em; font-weight: 520; }
-h3 { font-size: var(--step-1); line-height: 1.16; letter-spacing: -0.005em; }
-h4 { font-family: var(--font-ui); font-stretch: 108%; letter-spacing: 0; }
+h1 { font-size: var(--step-4); line-height: 1.05; letter-spacing: -0.026em; font-weight: 800; }
+h2 { font-size: var(--step-3); line-height: 1.08; letter-spacing: -0.024em; font-weight: 800; }
+h3 { font-size: var(--step-1); line-height: 1.22; letter-spacing: -0.015em; }
+h4 { letter-spacing: -0.01em; }
 p { margin: 0 0 1em; text-wrap: pretty; }
 
 a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
@@ -140,7 +146,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
   display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
   min-height: 50px; padding: 0.7rem 1.4rem 0.62rem;
   border-radius: 999px; border: 1.5px solid transparent;
-  font: inherit; font-weight: 600; font-stretch: 106%; font-size: 1rem; line-height: 1.2; letter-spacing: 0.005em;
+  font: inherit; font-weight: 600; font-size: 1rem; line-height: 1.2; letter-spacing: 0.005em;
   text-decoration: none; cursor: pointer; white-space: nowrap;
 }
 .btn svg { width: 19px; height: 19px; flex: none; }
@@ -167,10 +173,21 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .site-header__inner { display: flex; align-items: center; gap: 1rem; min-height: 68px; }
 .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--gold); margin-right: auto; }
 .brand:hover { color: var(--gold); }
-/* The logo: the feather K leads KRISH. Its eye rises above the cap line, so it sits a hair low. */
-.brand__logo { display: block; width: auto; height: 50px; flex: none; overflow: visible; }
-.brand__mark { width: auto; height: 46px; flex: none; overflow: visible; }
-@media (max-width: 380px) { .site-header .brand__logo { height: 44px; } }
+/* The logo: the feather, then the name in live type, sized off the feather's height
+   as in the drawn lockup (scripts/make-logo.mjs). */
+.logo { --logo-h: 44px; display: inline-flex; align-items: center; gap: calc(var(--logo-h) * 0.2); line-height: 1; }
+.logo__icon { display: block; flex: none; width: auto; height: var(--logo-h); overflow: visible; }
+.logo__text { display: block; }
+.logo__name { display: block; font-family: var(--font-display); font-weight: 800; font-size: calc(var(--logo-h) * 0.42 + 2px); letter-spacing: -0.02em; white-space: nowrap; color: var(--paper); }
+.logo__accent { color: var(--gold); }
+.logo__sub { display: block; margin-top: calc(var(--logo-h) * 0.11); font-family: var(--font-display); font-weight: 700; font-size: clamp(10px, calc(var(--logo-h) * 0.16), 12px); letter-spacing: 0.26em; text-transform: uppercase; white-space: nowrap; color: var(--on-ink-muted); }
+.logo--light .logo__name { color: var(--ink); }
+.logo--light .logo__accent { color: var(--gold-print); }
+@media (max-width: 380px) {
+  .site-header .logo { --logo-h: 34px; }
+  .menu-toggle { padding-inline: 0.75rem; }
+}
+@media (min-width: 960px) { .site-header .logo { --logo-h: 48px; } }
 .brand__sub { display: block; font-family: var(--font); font-size: 0.78rem; letter-spacing: 0; color: var(--on-ink-muted); margin-top: 0.32rem; font-weight: 500; }
 .ink-defs, .logo-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
@@ -395,7 +412,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
   .site-footer ul a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 .footer__brand .brand, .footer__brand .brand:hover { flex-direction: column; align-items: flex-start; gap: 0.9rem; margin-bottom: 1rem; color: var(--gold); }
-.footer__brand .brand__logo { height: 76px; }
+.footer__brand .logo { --logo-h: 64px; }
 .footer__brand .brand__sub { margin-top: 0; font-size: 0.9rem; }
 .footer__legal { border-top: 1px solid rgb(var(--light) / 0.15); margin-top: 2.5rem; padding-top: 1.25rem; display: grid; gap: 0.5rem; font-size: 0.85rem; }
 .footer__legal p { margin: 0; }
@@ -542,7 +559,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .chip {
   flex: none; min-height: 44px; padding: 0.45rem 1rem 0.35rem; border-radius: 999px; cursor: pointer;
   border: 1.5px solid rgb(var(--light) / 0.3); background: transparent; color: var(--on-ink);
-  font: inherit; font-weight: 700; font-stretch: 110%; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  font: inherit; font-weight: 700; transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 .chip:hover { border-color: var(--gold); }
 .chip:active { transform: translateY(1px); }
@@ -559,7 +576,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .dest-dot { fill: rgb(var(--light) / 0.7); transition: fill 0.3s; }
 .dest-dot.is-active { fill: var(--gold); }
 .hub__dot { fill: var(--gold); stroke: var(--ink); stroke-width: 2; }
-.hub__label { fill: var(--gold); font-family: var(--font-ui); font-weight: 700; font-stretch: 110%; font-size: 17px; }
+.hub__label { fill: var(--gold); font-family: var(--font-ui); font-weight: 700; font-size: 17px; }
 .rplane { fill: var(--on-ink); opacity: 0; transition: opacity 0.3s; }
 .rplane.is-active { opacity: 1; }
 .map-pin { position: absolute; transform: translate(-50%, -50%); width: 34px; height: 34px; border: 0; padding: 0; background: transparent; cursor: pointer; border-radius: 50%; }
@@ -648,7 +665,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .phone__bar strong { display: block; font-weight: 600; font-size: 0.98rem; }
 .phone__bar small { display: block; color: var(--on-ink-muted); font-size: 0.78rem; }
 .phone__avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--ink-2); color: var(--gold); flex: none; }
-.phone__mark { width: 28px; height: 28px; }
+.phone__mark { width: auto; height: 26px; }
 .chat { list-style: none; margin: 0; padding: 1rem 0.85rem; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.55rem; flex: 1; min-height: 0; overflow: hidden; }
 .msg {
   position: relative; max-width: 84%; padding: 0.55rem 0.75rem 0.35rem; border-radius: 14px;
@@ -752,7 +769,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .form-col > * { max-width: 760px; }
 .footer__tagline {
   margin: 0 0 clamp(2rem, 1.5rem + 2vw, 3.5rem);
-  font-family: var(--font-display); font-weight: 600; color: var(--gold); line-height: 1.1; letter-spacing: 0.01em;
+  font-family: var(--font-display); font-weight: 800; color: var(--gold); line-height: 1.08; letter-spacing: -0.03em;
   font-size: clamp(1.9rem, 1rem + 3.4vw, 4rem); max-width: 18ch; text-wrap: balance;
 }
 
@@ -776,7 +793,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 /* ---------- Codes: page numbers, labels and the coded strip ---------- */
 p.leaf, .leaf {
   display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1.1rem;
-  font-family: var(--font-mono); font-weight: 500; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
+  font-family: var(--font-label); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase;
   color: var(--gold-text);
 }
 .leaf::after { content: ''; flex: 0 1 72px; border-top: 1px solid currentColor; opacity: 0.5; }
@@ -797,8 +814,8 @@ p.leaf, .leaf {
 }
 .mrz--foot { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); padding-top: 1.25rem; border-top: 1px solid rgb(var(--light) / 0.1); color: var(--on-ink-faint); }
 
-.site-footer h2 { font-family: var(--font-mono); font-weight: 500; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
-.footer__tagline { font-family: var(--font-display); font-style: italic; font-weight: 480; letter-spacing: -0.01em; font-size: clamp(2.2rem, 1rem + 4vw, 4.6rem); max-width: 16ch; }
+.site-footer h2 { font-family: var(--font-label); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.footer__tagline { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.028em; font-size: clamp(2.1rem, 1rem + 3.6vw, 4.2rem); max-width: 16ch; }
 
 /* ---------- Gold foil ----------
    A metallic gradient clipped to the letters. On a fine pointer the light
@@ -839,16 +856,16 @@ p.leaf, .leaf {
 @media (min-width: 1100px) { .cover__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); } }
 .cover__copy { max-width: 640px; }
 .cover h1 {
-  color: var(--on-ink); font-size: clamp(2.75rem, 1.2rem + 4.6vw, 5.4rem); line-height: 0.98; letter-spacing: -0.02em;
-  font-weight: 500; max-width: 12ch; margin-bottom: 0.45em;
+  color: var(--on-ink); font-size: clamp(2.5rem, 1.2rem + 3.9vw, 4.6rem); line-height: 1.04; letter-spacing: -0.026em;
+  font-weight: 800; max-width: 13ch; margin-bottom: 0.5em;
 }
-.cover h1 em { font-style: italic; font-weight: 520; padding-right: 0.06em; }
+.cover h1 em { font-style: normal; font-weight: 800; }
 .cover .lead { color: var(--on-ink-muted); max-width: 44ch; font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem); margin-bottom: 0; }
 .cover__data {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem 1.5rem; margin: clamp(1.75rem, 1.25rem + 1.5vw, 2.5rem) 0 0;
   padding-top: 1.25rem; border-top: 1px solid rgb(226 182 92 / 0.25); max-width: 34rem;
 }
-.cover__data dt { font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.2rem; }
+.cover__data dt { font-family: var(--font-label); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.2rem; }
 .cover__data dd { margin: 0; color: var(--on-ink); font-size: 1rem; line-height: 1.4; }
 .cover__data a { color: var(--on-ink); text-decoration-color: rgb(var(--light) / 0.4); }
 .cover__data a:hover { color: var(--on-ink); text-decoration-color: currentColor; }
@@ -882,12 +899,12 @@ p.leaf, .leaf {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   padding: 1.05rem 1.5rem 0.75rem; border-bottom: 1px solid rgb(11 41 64 / 0.12);
 }
-.pass__brand { display: block; color: var(--ink); line-height: 0; }
-.pass__logo { display: block; width: auto; height: 34px; overflow: visible; }
-.pass__kind { font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.pass__brand { display: block; }
+.pass__logo { --logo-h: 32px; }
+.pass__kind { font-family: var(--font-label); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 @media (max-width: 480px) {
   .pass__head, .pass__main, .pass__stub, .pass__mrz { padding-inline: 1.1rem; }
-  .pass__logo { height: 30px; }
+  .pass__logo { --logo-h: 28px; }
   .pass__kind { font-size: 0.68rem; letter-spacing: 0.08em; }
 }
 .pass__main { padding: 0.9rem 1.5rem 0.25rem; min-width: 0; }
@@ -897,7 +914,7 @@ p.leaf, .leaf {
 .pass__tabs [role='tab'] {
   flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   min-height: 44px; padding: 0.4rem 0.6rem 0.35rem; border: 0; border-bottom: 2.5px solid transparent; margin-bottom: -1px;
-  background: transparent; font: inherit; font-weight: 600; font-stretch: 108%; font-size: 0.95rem; color: var(--muted); cursor: pointer;
+  background: transparent; font: inherit; font-weight: 600; font-size: 0.95rem; color: var(--muted); cursor: pointer;
   transition: color 0.2s, border-color 0.2s;
 }
 .pass__tabs [role='tab'] svg { width: 18px; height: 18px; }
@@ -925,7 +942,7 @@ p.leaf, .leaf {
 .enquiry > * { position: relative; }
 :is(.pass, .enquiry) .field { gap: 0.15rem; }
 :is(.pass, .enquiry) .field :is(label, legend), .code-field label, .big-pick__field label {
-  display: block; font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+  display: block; font-family: var(--font-label); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
 }
 :is(.pass, .enquiry) .field :is(input, select, textarea) {
   min-height: 44px; padding: 0.5rem 0.55rem 0.4rem; border: 0; border-bottom: 1.5px solid var(--field-line); border-radius: 6px 6px 0 0;
@@ -970,7 +987,7 @@ p.leaf, .leaf {
 .big-pick__field { flex: 1; min-width: 0; }
 .big-pick__field select {
   width: 100%; border: 0; background: transparent; padding: 0; color: var(--ink); cursor: pointer;
-  font-family: var(--font-display); font-weight: 600; font-size: clamp(1.5rem, 1rem + 1.7vw, 2.15rem); line-height: 1.2;
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; font-size: clamp(1.5rem, 1rem + 1.7vw, 2.15rem); line-height: 1.2;
 }
 .big-pick__field select:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
@@ -1001,7 +1018,7 @@ p.leaf, .leaf {
 
 /* ---------- Rubber stamps ---------- */
 .stamp { position: absolute; z-index: 3; pointer-events: none; color: var(--stamp); opacity: 0.9; filter: url(#ink); }
-.stamp text { font-family: var(--font-ui); font-weight: 800; font-stretch: 112%; fill: currentColor; letter-spacing: 0.04em; }
+.stamp text { font-family: var(--font-ui); font-weight: 800; fill: currentColor; letter-spacing: 0.04em; }
 .stamp--teal { color: var(--peacock); }
 .stamp--navy { color: #23466e; }
 .stamp--brown { color: #8a5a14; }
@@ -1033,11 +1050,11 @@ p.leaf, .leaf {
 .svc__img { position: relative; aspect-ratio: 7 / 9; border-radius: 8px; overflow: hidden; background: var(--ink-2); align-self: start; box-shadow: 0 0 0 1px rgb(11 41 64 / 0.15); }
 .svc__img .photo { width: 100%; height: 100%; object-fit: cover; }
 .svc__body { min-width: 0; display: flex; flex-direction: column; padding-bottom: 1rem; }
-.svc .svc__kind { margin: 0 0 0.35rem; font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock-text); }
+.svc .svc__kind { margin: 0 0 0.35rem; font-family: var(--font-label); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock-text); }
 .svc h3 { font-size: var(--step-h3); margin: 0 0 0.35rem; }
 .svc p { color: var(--muted); font-size: 0.97rem; line-height: 1.5; margin: 0; }
 .svc__data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem 1rem; margin: 0.9rem 0 0; padding-top: 0.75rem; border-top: 1px dashed rgb(11 41 64 / 0.2); }
-.svc__data dt { font-family: var(--font-mono); font-weight: 500; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.svc__data dt { font-family: var(--font-label); font-weight: 700; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .svc__data dd { margin: 0; font-weight: 600; font-size: 0.92rem; line-height: 1.3; }
 .svc__more { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 0.9rem; font-weight: 600; color: var(--peacock); }
 .svc__more .arrow, .ocard__more .arrow { width: 18px; height: 18px; }
@@ -1057,18 +1074,18 @@ p.leaf, .leaf {
 /* ---------- Steps: each number is a small round stamp ---------- */
 .how__num {
   position: relative; background: transparent; color: var(--peacock); border: 2px solid currentColor;
-  font-family: var(--font-mono); font-weight: 500; transform: rotate(-8deg);
+  font-family: var(--font-label); font-weight: 800; transform: rotate(-8deg);
   box-shadow: inset 0 0 0 3px var(--white), inset 0 0 0 4px currentColor;
 }
 .how__steps li.is-current .how__num { background: var(--gold); color: var(--ink); box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 4px var(--ink); }
 
 /* ---------- Offices and FAQ ---------- */
-.ocard .ocard__kind { margin: 0 0 0.35rem; font-family: var(--font-mono); font-weight: 500; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock-text); }
-.qa__item h3 { font-weight: 560; }
+.ocard .ocard__kind { margin: 0 0 0.35rem; font-family: var(--font-label); font-weight: 700; font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--peacock-text); }
+.qa__item h3 { font-weight: 700; }
 .checked { background: var(--sticker) url('../assets/patterns/sticker.svg') 0 0 / 240px 96px; box-shadow: 0 0 0 1px rgb(11 41 64 / 0.1); }
 
 /* Inner page heroes: the headline in the document serif with a gold rule above. */
-.photo-hero h1 { font-weight: 520; }
+.photo-hero h1 { font-weight: 800; }
 .photo-hero__inner::before { content: ''; display: block; width: 56px; height: 2px; margin-bottom: 1.1rem; background: var(--gold); }
 
 /* ---------- The cover's entrance, once on load ----------

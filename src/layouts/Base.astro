@@ -1,10 +1,10 @@
 ---
-import '@fontsource-variable/anek-latin/wdth.css';
-import '@fontsource-variable/bodoni-moda/opsz.css';
-import '@fontsource-variable/bodoni-moda/opsz-italic.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
+import '@fontsource-variable/inter/wght.css';
 import '@fontsource/ibm-plex-mono/500.css';
-// The heading face is fetched with the page, so headlines do not reflow when it arrives.
-import bodoniUrl from '@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-opsz-normal.woff2?url';
+// Both faces are fetched with the page, so text does not reflow when they arrive.
+import jakartaUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import tokens from '../styles/global.css?raw';
 import BrandLogo from '../components/BrandLogo.astro';
@@ -106,7 +106,8 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
     <meta charset="utf-8" />
     <script is:inline>document.documentElement.classList.add('js')</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" href={bodoniUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={jakartaUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
@@ -144,7 +145,6 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
       <div class="wrap site-header__inner">
         <a class="brand" href={url('')}>
           <BrandLogo />
-          <span class="visually-hidden">Krish Consultancy, Nairobi and Anand</span>
         </a>
         <nav class="nav" aria-label="Main">
           <ul>
@@ -190,8 +190,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
         <div class="footer__grid">
           <div class="footer__brand">
             <a class="brand" href={url('')}>
-              <BrandLogo height={76} />
-              <span class="visually-hidden">Krish Consultancy</span>
+              <BrandLogo height={64} />
               <span class="brand__sub">{site.tagline}</span>
             </a>
             <p>Flights, visas, OCI help and holidays from {site.founder} and the team in Nairobi and Anand.</p>

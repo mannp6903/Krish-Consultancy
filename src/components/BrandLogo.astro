@@ -1,13 +1,18 @@
 ---
-// The Krish Consultancy logo: the feather K leads KRISH, with CONSULTANCY set to
-// the same width. Decorative: put the name in text next to it (visually hidden
-// is fine). Colour comes from CSS (currentColor). Needs <LogoDefs/>.
-import logo from '../data/logo.json';
-// Below 60px tall it uses the small-size drawing: a bigger eye, a heavier quill.
-interface Props { class?: string; height?: number; small?: boolean }
-const { class: className = 'brand__logo', height = 50, small = height < 60 } = Astro.props;
-const viewBox = small ? logo.lockup.smallViewBox : logo.lockup.viewBox;
-const [, , w, h] = viewBox.split(' ').map(Number);
-const width = Math.round((height * w) / h);
+// The Krish Consultancy logo: the feather, then the name in live type (Plus
+// Jakarta Sans), Krish in ivory or navy and Consultancy in gold, NAIROBI · ANAND
+// underneath. The words are real text, so the link around it is named by them.
+// tone: "dark" for navy grounds, "light" for paper. sub: show NAIROBI · ANAND.
+// Its size comes from CSS (--logo-h); height only sets the feather's own width
+// and height attributes, so it keeps its shape before the CSS loads.
+import BrandMark from './BrandMark.astro';
+interface Props { class?: string; height?: number; tone?: 'dark' | 'light'; sub?: boolean }
+const { class: className, height = 44, tone = 'dark', sub = true } = Astro.props;
 ---
-<svg class={className} viewBox={viewBox} width={width} height={height} aria-hidden="true" focusable="false"><use href={small ? '#kc-lockup-small' : '#kc-lockup'} /></svg>
+<span class:list={["logo", `logo--${tone}`, className]}>
+  <BrandMark class="logo__icon" height={height} />
+  <span class="logo__text">
+    <span class="logo__name">Krish <span class="logo__accent">Consultancy</span></span>
+    {sub && <span class="logo__sub">Nairobi<span aria-hidden="true"> · </span><span class="visually-hidden"> and </span>Anand</span>}
+  </span>
+</span>

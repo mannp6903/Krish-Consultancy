@@ -1,11 +1,13 @@
 ---
-// The Krish Consultancy mark: Bodoni's K whose hairline arm is a peacock
-// feather quill. Decorative wherever it is used: the link or heading around it
-// carries the name. Colour comes from CSS (currentColor). Needs <LogoDefs/>,
-// which Base renders on every page.
+// The Krish Consultancy feather: a peacock feather leaning forward like a plane
+// after takeoff. Decorative wherever it is used: the link or heading around it
+// carries the name. Needs <LogoDefs/>, which Base renders on every page.
+// Below about 60px tall use the small drawing (bigger eye, heavier quill).
 import logo from '../data/logo.json';
-interface Props { class?: string; size?: number; small?: boolean }
-const { class: className = 'brand__mark', size = 48, small = false } = Astro.props;
-const viewBox = small ? logo.small.viewBox : logo.mark.viewBox;
+interface Props { class?: string; height?: number; small?: boolean }
+const { class: className = 'brand__mark', height = 48, small = height < 60 } = Astro.props;
+const viewBox = small ? logo.small.viewBox : logo.full.viewBox;
+const [, , w, h] = viewBox.split(' ').map(Number);
+const width = Math.round((height * w) / h);
 ---
-<svg class={className} viewBox={viewBox} width={size} height={size} aria-hidden="true" focusable="false"><use href={small ? '#kc-mark-small' : '#kc-mark'} /></svg>
+<svg class={className} viewBox={viewBox} width={width} height={height} aria-hidden="true" focusable="false"><use href={small ? '#kc-feather-small' : '#kc-feather'} /></svg>

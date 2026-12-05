@@ -1,32 +1,12 @@
 ---
-// The logo, defined once per page and drawn wherever it is needed with <use>
-// (BrandMark, BrandLogo). The ink is currentColor; the feather keeps its own
-// colours. Paths come from scripts/make-logo.mjs (src/data/logo.json).
+// The feather, defined once per page and drawn wherever it is needed with
+// <use> (BrandMark, BrandLogo). It keeps its own colours. The drawing comes
+// from scripts/make-logo.mjs (src/data/logo.json).
 import logo from '../data/logo.json';
-const { mark, small, lockup, palette: p } = logo;
 ---
 <svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    <g id="kc-mark">
-      <path d={mark.body} fill="currentColor" />
-      {mark.rings.map((d) => <path d={d} fill="none" stroke="currentColor" stroke-width={mark.ring} />)}
-      <path d={mark.eye.bronze} fill={p.bronze} />
-      <path d={mark.eye.teal} fill={p.teal} />
-      <path d={mark.eye.aqua} fill={p.aqua} />
-      <path d={mark.eye.core} fill={p.core} />
-    </g>
-    <g id="kc-mark-small">
-      <path d={small.body} fill="currentColor" />
-      <path d={small.eye.bronze} fill={p.bronze} />
-      <path d={small.eye.teal} fill={p.teal} />
-      <path d={small.eye.aqua} fill={p.aqua} />
-      <path d={small.eye.core} fill={p.core} />
-    </g>
-    <g id="kc-type">
-      <path d={lockup.rish} fill="currentColor" />
-      <path d={lockup.sub} transform={`translate(${lockup.subX} ${lockup.subY})`} fill="currentColor" />
-    </g>
-    <g id="kc-lockup"><use href="#kc-mark" /><use href="#kc-type" /></g>
-    <g id="kc-lockup-small"><use href="#kc-mark-small" /><use href="#kc-type" /></g>
+    <g id="kc-feather" set:html={logo.full.body} />
+    <g id="kc-feather-small" set:html={logo.small.body} />
   </defs>
 </svg>

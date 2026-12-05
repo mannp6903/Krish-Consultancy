@@ -6,24 +6,24 @@ Every form on the site writes a ready-to-send WhatsApp message. The website stor
 
 ## Look and feel
 
-**Logo: the feather K** (new in December 2026, waiting for Dhruv's approval). The K is the capital K of Bodoni Moda, the site's headline face. Its hairline arm becomes a peacock-feather quill (Krish, for Krishna, who wears the mor pankh), which climbs at the arm's own 47.78 degrees like a plane after takeoff and lifts the feather's eye above the cap line. Two hairline rings around the eye stand for the two offices, Nairobi and Anand. The mark is also the K of the word KRISH, and CONSULTANCY (IBM Plex Mono) is spaced to the exact width of KRISH. It keeps the old logo's gold K and peacock feather, but it is now a vector drawing: crisp at any size, printable in one colour, and drawn for this business alone.
+**Logo: the peacock feather** (new in December 2026, waiting for Dhruv's approval). A peacock feather (mor pankh: Krish, for Krishna, who wears one in his hair) leans 30 degrees forward, like a plane climbing after takeoff, which carries the tagline "Your dreams are cleared for takeoff". Its vane is split into two greens down the gold quill, for the two offices. Beside it, "Krish Consultancy" in Plus Jakarta Sans ExtraBold: Krish in ivory (navy on light grounds), Consultancy in gold, and NAIROBI · ANAND spaced out underneath. It keeps the old logo's peacock feather and gold, as a vector drawing that is crisp at any size and printable in one colour.
 
-- Versions: the logo, the mark on its own, a round seal (KRISH CONSULTANCY over the top, NAIROBI · ANAND along the bottom) that also works as a rubber stamp, and an app icon. Each comes in gold for navy, navy for light grounds and one colour.
-- Below about 60px tall (the header, the quote sticker, the favicon), the logo uses a small-size drawing: a bigger eye, a heavier quill and no rings, so the feather still reads.
+- Versions: the logo on navy, on light and in one colour; the feather on its own in the same three; a round seal (KRISH CONSULTANCY over the top, NAIROBI · ANAND along the bottom) in gold, navy and as a red rubber stamp; and an app icon.
+- On the site the name is live text next to the drawn feather, so it stays sharp, is read out by screen readers and follows the site's fonts. Below about 60px tall (the header, the quote sticker, the chat avatar, the favicon) the feather uses a small-size drawing: a wider vane, a bigger eye and a heavier quill, without the fine barbs.
 - All the files, the colours and the rules are on the brand sheet at [`/brand/`](https://mannp6903.github.io/Krish-Consultancy/brand/) (`public/brand/`, not linked from the menus, not indexed).
-- Everything is made by `npm run logo` (`scripts/make-logo.mjs`): the SVG files, `src/data/logo.json` (drawn on each page once and reused with `<use>`), the favicons, the app icons and the share image `public/og.jpg`. The lettering is stored as outlines in `scripts/logo/type.json`, so no file needs a font. Only if the lettering changes, rebuild it with `node scripts/logo/make-type.mjs` (needs Python with fontTools, brotli and uharfbuzz).
+- Everything is made by `npm run logo` (`scripts/make-logo.mjs`): the SVG and PNG files, `src/data/logo.json` (the feather, drawn on each page once and reused with `<use>`), the favicons, the app icons and the share image `public/og.jpg`. The lettering in the files is stored as outlines in `scripts/logo/type.json`, so no file needs a font. Only if the lettering changes, rebuild it with `node scripts/logo/make-type.mjs` (needs Python with fontTools, brotli and uharfbuzz).
 - The old logo is kept for reference in `docs/brand/original-logo-mark.png`.
 
 **The idea: the website is a passport.** The home page opens on a navy leather cover with a gold security-print rosette that engraves itself on load. The quote form is a visa sticker; the services are visa stickers that are stamped as they come into view; the pages are ivory paper with faint security print; each home section carries a page number; and every page ends with the coded strip from the foot of a passport's photo page. Nothing copies a real passport: there is no country, emblem or government name anywhere, and the footer still says the business is independent of any government.
 
-**Colours come from the logo:** the navy ground (the cover), the gold of the "K" (foil and rosette) and the teal of the peacock feather (security print and links), on warm ivory paper. The four stamps are teal, red, navy and brown, like real border-desk ink.
+**Colours come from the logo:** the navy ground (the cover), the gold of the quill (foil and rosette) and the teal of the peacock feather (security print and links), on warm ivory paper. The four stamps are teal, red, navy and brown, like real border-desk ink.
 
 **Type:**
-- [Bodoni Moda](https://github.com/indestructible-type/Bodoni) for headings: the high-contrast serif of printed documents, with optical sizes so small headings stay sturdy. The gold words on the cover are its italic, filled with a foil gradient that catches the light as the pointer crosses the cover.
-- [Anek](https://github.com/EkType/Anek) by Ek Type, an Indian type foundry, for reading text, buttons and form fields. Anek also has Gujarati and Devanagari versions for future Gujarati and Hindi pages.
-- [IBM Plex Mono](https://github.com/IBM/plex) for codes: airport codes, form labels, page numbers and the coded strips.
+- [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans) by Tokotype, an Indonesian type foundry, for headings, labels, buttons and the logo: a clean, modern geometric sans, set heavy and slightly tight for headlines. Its comma, full stop, colon and semicolon sit far from the letter before, so the site loads a 1 KB copy of just those four marks moved 0.08 em closer (`src/assets/fonts/kc-punct.woff2`, made by `scripts/make-punct.py`).
+- [Inter](https://github.com/rsms/inter) for reading text and form fields: plain and very legible at small sizes.
+- [IBM Plex Mono](https://github.com/IBM/plex) only for codes: airport codes and the coded strips.
 
-All three are open-source (SIL Open Font License) and served from the site itself.
+All three are open-source (SIL Open Font License) and served from the site itself. The heading and text fonts are preloaded, so text does not reflow when they arrive.
 
 **Security print:** the paper and sticker patterns are fine wave lines generated by `scripts/make-patterns.mjs` (about 4 KB each, gzipped). The cover rosette is drawn in code on a canvas (`src/scripts/rosette.ts`), so it costs almost nothing to load.
 
@@ -39,7 +39,7 @@ All three are open-source (SIL Open Font License) and served from the site itsel
 6. **Talk to Dhruv Patel and the team (page 06):** the one WhatsApp and call button pair, and the two offices.
 7. **Questions before you book (page 07):** every answer open, beside the six visa countries and the date their official links were last checked.
 
-No photograph is used twice on the home page. Inner pages keep their photo banners, with headings in Bodoni and their enquiry forms printed as stickers.
+No photograph is used twice on the home page. Inner pages keep their photo banners, with headings in Plus Jakarta Sans and their enquiry forms printed as stickers.
 
 **Motion, in three places only**
 
@@ -111,8 +111,8 @@ GitHub redeploys within a minute or two. When a domain is bought: set it in repo
 
 - `npm run build`: 29 HTML files (28 pages and the 404). The build stops if any title is outside 30 to 65 characters or any description outside 70 to 165.
 - `npm run check` on the GitHub Pages build, after the new logo: 0 broken internal links across 1,415 links and assets on 30 HTML files (the 29 pages and the brand sheet), srcset entries included.
-- axe-core 4 (WCAG 2.2 A/AA and best practices) at 390px and 1280px: 0 issues on all 30 HTML files, rechecked after the new logo. The decorative coded strips are kept at 4.5:1 contrast or better too.
-- Lighthouse 12 (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do: home page Performance 99 to 100, `/flights/` 100, `/visas/usa/` 100; Accessibility, Best practices and SEO 100 on all three. After the new logo: home page 96 to 98 (the gap is the rosette's blocking time, which varies run to run) and `/about/` 100. Largest paint 0.9 s on the home page and 1.0 to 1.7 s elsewhere; layout shift 0 on the home page and `/flights/`, 0.016 on `/visas/usa/`. The heading font is preloaded so headlines do not reflow.
+- axe-core 4 (WCAG 2.2 A/AA and best practices) at 390px and 1280px: 0 issues on all 30 HTML files, rechecked after the peacock-feather logo and the new fonts. The decorative coded strips are kept at 4.5:1 contrast or better too.
+- Lighthouse 12 (mobile), served with gzip as Cloudflare Pages, Netlify and GitHub Pages do, after the peacock-feather logo and the Plus Jakarta Sans and Inter fonts: home page Performance 98, `/flights/` 99, `/about/` 99; Accessibility, Best practices and SEO 100 on all three. Largest paint 1.9 to 2.3 s on the throttled mobile test (both fonts are preloaded, which costs a little here but keeps text from reflowing), layout shift 0 and blocking time 0 ms on all three.
 - The coded strip on the quote sticker was tested on all four tabs; its date check digits follow the passport rule (weights 7, 3, 1).
 - [taste-skill](https://github.com/Leonxlnx/taste-skill) checker on the home page at 1440 to 390px, after the passport redesign. Fixed: service photos that were upscaled (each landscape photo is cropped into a portrait frame, so the page now asks for the width the crop needs) and the small teal labels, now 6:1. Kept on purpose, because they are the concept: tilted stamps that overlap the sticker edges, the service stamps landing once as they come into view, and the example chat playing once. Kept as the client's choices: its one-section-per-screen layout, the real phone number and forms that hand off to WhatsApp. False positives: the two-line logo lockup read as a wrapping nav link, the gold words in the headline read as a second sentence, the hover check on the service stickers (they lift 2px and the photo zooms, confirmed in a browser) and the keyboard-focus warning on the Return / One way switch (the visible pill shows a 3px ring).
 - Every visa page's official links were opened and read on 4 December 2026; the OCI links on 3 December 2026.
@@ -121,7 +121,7 @@ GitHub redeploys within a minute or two. When a domain is bought: set it in repo
 
 - [Astro](https://astro.build) (MIT): static site builder
 - [@astrojs/sitemap](https://github.com/withastro/astro) (MIT)
-- [Bodoni Moda](https://github.com/indestructible-type/Bodoni), [Anek Latin](https://github.com/EkType/Anek) and [IBM Plex Mono](https://github.com/IBM/plex) fonts via Fontsource (SIL Open Font Licence); the logo lettering is outlined from Bodoni Moda and IBM Plex Mono
+- [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), [Inter](https://github.com/rsms/inter) and [IBM Plex Mono](https://github.com/IBM/plex) fonts via Fontsource (SIL Open Font Licence); the logo lettering is outlined from Plus Jakarta Sans, and `kc-punct.woff2` is a modified subset of it, renamed KC Punct as the licence asks
 - [sharp](https://sharp.pixelplumbing.com) (Apache-2.0): renders the favicons, app icons and share image
 - [fontTools](https://github.com/fonttools/fonttools) (MIT) and [uharfbuzz](https://github.com/harfbuzz/uharfbuzz) (Apache-2.0): outline the logo lettering (only when it changes)
 - [world-atlas](https://github.com/topojson/world-atlas), [d3-geo](https://github.com/d3/d3-geo) and [topojson-client](https://github.com/topojson/topojson-client) (ISC): build the dotted world map; nothing loads from a map service
