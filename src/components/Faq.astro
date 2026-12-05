@@ -1,10 +1,11 @@
 ---
-interface Props { items: { q: string; a: string }[] }
-const { items } = Astro.props;
+// Questions and answers as an accordion. The first one starts open.
+interface Props { items: { q: string; a: string }[]; openFirst?: boolean }
+const { items, openFirst = true } = Astro.props;
 ---
 <div class="faq">
-  {items.map((f) => (
-    <details>
+  {items.map((f, i) => (
+    <details open={openFirst && i === 0}>
       <summary>{f.q}</summary>
       <div><p>{f.a}</p></div>
     </details>

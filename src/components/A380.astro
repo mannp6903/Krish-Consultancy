@@ -1,0 +1,120 @@
+---
+// An Airbus A380 in Krish Consultancy's colours: a white double-deck fuselage
+// over a navy belly with a gold cheatline, the gold K on a navy tail, navy
+// engines with gold intakes and the name along the upper deck. Drawn for the
+// site in side view, seen from a little above, with contrails streaming back
+// from the engines to the left of the drawing (x < 0). No airline's livery.
+// The tail's K is the logo mark (<LogoDefs/>, rendered by Base on every page).
+// Decorative: the page around it says what the business does.
+interface Props { class?: string }
+const { class: className } = Astro.props;
+---
+<svg class:list={["a380", className]} viewBox="-760 0 1760 420" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="a3-body" x1="0" y1="162" x2="0" y2="286" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#f2f5f8"/><stop offset="1" stop-color="#cfd8e2"/>
+    </linearGradient>
+    <linearGradient id="a3-warm" x1="990" y1="0" x2="250" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffcf7a" stop-opacity=".42"/><stop offset=".45" stop-color="#ffcf7a" stop-opacity=".1"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="a3-navy" x1="0" y1="140" x2="0" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#174b73"/><stop offset="1" stop-color="#081f33"/>
+    </linearGradient>
+    <linearGradient id="a3-fin" x1="320" y1="20" x2="60" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1a5380"/><stop offset=".6" stop-color="#0d3150"/><stop offset="1" stop-color="#08223a"/>
+    </linearGradient>
+    <linearGradient id="a3-wing" x1="640" y1="262" x2="300" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#dfe5ec"/><stop offset="1" stop-color="#f6f8fa"/>
+    </linearGradient>
+    <linearGradient id="a3-farwing" x1="0" y1="110" x2="0" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c9d2dc"/><stop offset="1" stop-color="#a9b5c2"/>
+    </linearGradient>
+    <linearGradient id="a3-nacelle" x1="0" y1="-24" x2="0" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#215a87"/><stop offset=".45" stop-color="#0f3555"/><stop offset="1" stop-color="#061827"/>
+    </linearGradient>
+    <linearGradient id="a3-trail" x1="-760" y1="0" x2="430" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity=".6"/><stop offset=".97" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="a3-win" width="9" height="10" patternUnits="userSpaceOnUse">
+      <rect x="2.3" y="2" width="4.4" height="6.4" rx="2" fill="#22374b"/>
+    </pattern>
+    <clipPath id="a3-hull">
+      <path id="a3-hull-path" d="M24 212C60 192 120 172 200 165C230 163 250 162 270 162L856 162C930 162 976 198 979 236C981 258 968 272 944 277C930 279 918 279 905 279L640 279C612 279 600 287 572 287L432 287C402 287 392 279 360 279C300 279 230 262 150 244C100 232 58 222 24 212Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- contrails, streaming back from the engines -->
+  <g class="a380__trails" fill="none" stroke="url(#a3-trail)" stroke-linecap="round">
+    <path d="M-760 356 C-300 354 120 352 404 352" stroke-width="7"/>
+    <path d="M-760 322 C-300 321 140 319 500 319" stroke-width="6"/>
+  </g>
+
+  <!-- the far wing's tip, seen over the fuselage -->
+  <path d="M470 170 L330 112 C324 110 318 110 314 111 L282 114 L360 172 Z" fill="url(#a3-farwing)"/>
+  <path d="M330 112 L318 92 L311 112 Z" fill="#0b2940"/>
+
+  <!-- the fin -->
+  <path d="M320 164 L156 22 C153 19 150 18 146 18 L62 18 C56 18 53 22 54 27 L84 206 Z" fill="url(#a3-fin)"/>
+  <path d="M320 164 L156 22 C153 19 150 18 146 18 L62 18" fill="none" stroke="#e2b65c" stroke-width="2.4" stroke-linejoin="round"/>
+  <svg x="98" y="48" width="132" height="132" viewBox="-50.5 -12 1022.5 1024" class="a380__k"><use href="#kc-mark"/></svg>
+
+  <!-- fuselage -->
+  <use href="#a3-hull-path" fill="url(#a3-body)"/>
+  <g clip-path="url(#a3-hull)">
+    <!-- navy belly sweeping up into the tail, under a gold line -->
+    <path d="M1000 262 C860 272 700 270 520 256 C400 246 300 226 220 196 C170 178 120 160 60 150 L0 150 L0 380 L1000 380 Z" fill="url(#a3-navy)"/>
+    <path d="M1000 256 C860 266 700 264 520 250 C400 240 300 220 220 190 C170 172 120 154 60 144" fill="none" stroke="#e2b65c" stroke-width="3.4"/>
+    <rect class="a380__warm" x="0" y="150" width="1000" height="140" fill="url(#a3-warm)"/>
+    <!-- windows: upper deck and main deck -->
+    <rect x="304" y="184" width="548" height="10" fill="url(#a3-win)"/>
+    <rect x="240" y="223" width="668" height="10" fill="url(#a3-win)"/>
+    <!-- doors -->
+    <g fill="#fff" stroke="#9fb0c1" stroke-width="1.1">
+      <rect x="896" y="215" width="11" height="25" rx="3"/>
+      <rect x="774" y="215" width="11" height="25" rx="3"/>
+      <rect x="628" y="215" width="11" height="25" rx="3"/>
+      <rect x="490" y="215" width="11" height="25" rx="3"/>
+      <rect x="352" y="215" width="11" height="25" rx="3"/>
+      <rect x="838" y="175" width="10" height="23" rx="3"/>
+      <rect x="562" y="175" width="10" height="23" rx="3"/>
+      <rect x="320" y="175" width="10" height="23" rx="3"/>
+    </g>
+    <text x="586" y="181" class="a380__title">KRISH CONSULTANCY</text>
+  </g>
+  <!-- cockpit windows -->
+  <path d="M930 194 L962 209 L967 219 L935 206 Z" fill="#1a2c3e"/>
+  <path d="M939 199 L945 202 M951 205 L957 208" stroke="#eef2f6" stroke-width="1.5"/>
+  <use href="#a3-hull-path" fill="none" stroke="#0b2940" stroke-opacity=".22" stroke-width="1.2"/>
+
+  <!-- horizontal stabiliser, near side -->
+  <path d="M266 236 L150 266 C144 268 138 268 134 266 L110 248 L170 230 Z" fill="url(#a3-wing)" stroke="#8796a6" stroke-width="1"/>
+
+  <!-- engines hang under the near wing; the wing's upper surface hides their back halves -->
+  <g transform="translate(581 318)">
+    <path d="M54 -24 L-30 -21 C-43 -19 -49 -10 -50 -7 L-50 7 C-49 10 -43 19 -30 21 L54 24 Z" fill="url(#a3-nacelle)"/>
+    <path d="M-50 -8 L-74 -3 L-74 3 L-50 8 Z" fill="#7d8b99"/>
+    <ellipse cx="54" cy="0" rx="7" ry="24" fill="#e2b65c"/>
+    <ellipse cx="55.5" cy="0" rx="3.6" ry="19.5" fill="#0a1a28"/>
+  </g>
+  <g transform="translate(486 351)">
+    <path d="M54 -24 L-30 -21 C-43 -19 -49 -10 -50 -7 L-50 7 C-49 10 -43 19 -30 21 L54 24 Z" fill="url(#a3-nacelle)"/>
+    <path d="M-50 -8 L-74 -3 L-74 3 L-50 8 Z" fill="#7d8b99"/>
+    <ellipse cx="54" cy="0" rx="7" ry="24" fill="#e2b65c"/>
+    <ellipse cx="55.5" cy="0" rx="3.6" ry="19.5" fill="#0a1a28"/>
+  </g>
+
+  <!-- near wing, upper surface: swept, with the kink in its trailing edge -->
+  <path d="M652 262 L340 370 C334 372 328 373 322 372 L284 373 L398 316 L430 277 Z" fill="url(#a3-wing)" stroke="#8796a6" stroke-width="1"/>
+  <path d="M430 277 L398 316 L284 373" fill="none" stroke="#a9b6c4" stroke-width="7" stroke-linejoin="round" opacity=".65"/>
+  <path d="M652 262 L340 370" stroke="#fff" stroke-width="1.6" opacity=".85"/>
+  <path d="M560 300 L470 334 M520 292 L420 327" stroke="#c9d2dc" stroke-width="1" opacity=".8"/>
+  <!-- wingtip fence -->
+  <path d="M344 348 L333 371 L324 398 L314 371 Z" fill="#0b2940"/>
+  <path d="M344 348 L333 371" stroke="#e2b65c" stroke-width="1.6"/>
+
+  <!-- lights -->
+  <circle class="a380__beacon" cx="612" cy="161" r="3.4" fill="#ff3b3b"/>
+  <circle class="a380__nav" cx="318" cy="396" r="3.2" fill="#ff4545"/>
+  <circle class="a380__strobe" cx="314" cy="389" r="3.4" fill="#fff"/>
+  <circle class="a380__strobe a380__strobe--tail" cx="25" cy="212" r="3" fill="#fff"/>
+</svg>

@@ -191,7 +191,8 @@ export function mark({ detail = 'full', tone = 'navy', ink = '#000', ground = '#
 // The six countries the website offers visas for, from the open-source
 // flag-icons set (MIT, scripts/logo/flags/LICENSE). They sit under the name as
 // a strip of their own: they are not part of the mark.
-export const FLAGS = [['ca', 'Canada'], ['us', 'United States'], ['gb', 'United Kingdom'], ['au', 'Australia'], ['ae', 'United Arab Emirates'], ['in', 'India']];
+// Kenya first, where the firm is based, then five of the countries it does visas for.
+export const FLAGS = [['ke', 'Kenya'], ['ca', 'Canada'], ['us', 'United States'], ['gb', 'United Kingdom'], ['au', 'Australia'], ['in', 'India']];
 const flagSrc = FLAGS.map(([c]) => readFileSync(fileURLToPath(new URL(`./flags/${c}.svg`, import.meta.url)), 'utf8'));
 // A row of 3:2 flags with rounded corners, starting at x = 0, `width` wide.
 // outline: a hairline round each flag, so white edges read on any ground.

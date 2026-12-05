@@ -81,14 +81,24 @@ export const offices: Office[] = [
   },
 ];
 
-// note and code are for the phone menu, laid out as a passport's contents page:
-// a line under each name, and a three-letter code like a desk or airport code.
+/** Testimonials, shown on the home page only when filled, and only with the
+ *  client's permission. Example: { name: 'Asha K.', trip: 'UK visitor visa', text: '...' } */
+export const testimonials: { name: string; trip: string; text: string }[] = [];
+
+// The four services, in the order they appear in the header's Services menu,
+// the phone menu, the home page and the footer.
+export const services = [
+  { href: 'flights/', label: 'Flights', title: 'Flight bookings', icon: 'plane', note: 'Fares from Nairobi and anywhere' },
+  { href: 'visas/', label: 'Visas', title: 'Visa help', icon: 'passport', note: 'Canada, US, UK, Australia, UAE, India' },
+  { href: 'oci/', label: 'OCI', title: 'OCI services', icon: 'card', note: 'New cards and passport updates' },
+  { href: 'packages/', label: 'Holidays', title: 'Holiday packages', icon: 'suitcase', note: 'Dubai, Vietnam or your own dates' },
+] as const;
+
+// The main menu. Services opens the list above.
 export const nav = [
-  { href: 'flights/', label: 'Flights', note: 'Fares from Nairobi and anywhere', code: 'FLT' },
-  { href: 'visas/', label: 'Visas', note: 'Canada, US, UK, Australia, UAE, India', code: 'VSA' },
-  { href: 'oci/', label: 'OCI', note: 'New cards and passport updates', code: 'OCI' },
-  { href: 'packages/', label: 'Holidays', note: 'Dubai, Vietnam or your own dates', code: 'HOL' },
-  { href: 'guides/', label: 'Guides', note: 'OCI and visa how-tos', code: 'GDE' },
-  { href: 'about/', label: 'About', note: `${site.founder} and the team`, code: 'ABT' },
-  { href: 'contact/', label: 'Contact', note: 'WhatsApp, call or visit', code: 'CNT' },
-];
+  { href: '', label: 'Home' },
+  { href: 'about/', label: 'About us' },
+  { label: 'Services', children: services },
+  { href: 'guides/', label: 'Guides' },
+  { href: 'contact/', label: 'Contact' },
+] as const;

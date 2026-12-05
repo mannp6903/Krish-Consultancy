@@ -1,52 +1,69 @@
 ---
+// The home page, laid out section by section the way the client asked (after
+// Vin Consultancy's site): the A380 hero, who we are, three feature cards over
+// a navy statement, the four services, a call to action with counters,
+// holidays on navy, the visa countries, why choose us, the quote form on navy,
+// questions, and the guides. Every fact on it is Krish Consultancy's own:
+// nothing is counted, rated or quoted that the business has not confirmed.
 import Base from '../layouts/Base.astro';
+import SkyHero from '../components/SkyHero.astro';
 import QuotePass from '../components/QuotePass.astro';
 import Icon from '../components/Icon.astro';
-import PackageCard from '../components/PackageCard.astro';
 import Photo from '../components/Photo.astro';
-import RouteExplorer from '../components/RouteExplorer.astro';
-import BookingChat from '../components/BookingChat.astro';
-import Stamp from '../components/Stamp.astro';
-import WorldCard from '../components/WorldCard.astro';
-import { site, offices } from '../data/site';
+import Faq from '../components/Faq.astro';
+import { site, offices, services, testimonials } from '../data/site';
 import type { PhotoName } from '../data/photos';
 import { visas } from '../data/visas';
 import { packages } from '../data/packages';
+import { guides } from '../data/guides';
 import { url } from '../lib/url';
 import { waLink, telLink } from '../lib/wa';
 
-// Four services, each printed as a visa sticker with its own stamp. No
-// photograph on this page is used twice: the route map opens on Toronto and the
-// packages keep Dubai and Vietnam.
-const services = [
-  {
-    href: 'flights/', photo: 'window-wing', kind: 'Flights', more: 'Flight quotes', title: 'Flight bookings',
-    text: 'Fares checked across airlines from Nairobi and anywhere in the world, with baggage explained before you book.',
-    data: [['Valid for', 'Anywhere you fly'], ['Desk', 'Nairobi']], code: 'FLIGHTS<NBO<WORLDWIDE',
-    stamp: { kind: 'round', big: 'DEPARTED', small: 'NBO · WORLD', ring: ['KRISH CONSULTANCY', 'NAIROBI · WORLDWIDE'], tone: 'teal', rotate: 9 },
-  },
-  {
-    href: 'visas/', photo: 'london', kind: 'Visas', more: 'Visa help', title: 'Visitor and student visas',
-    text: 'Canada, the USA, the UK, Australia, the UAE and India, with every form checked before you submit.',
-    data: [['Valid for', 'Six countries'], ['Desk', 'Nairobi']], code: 'VISAS<CAN<USA<GBR<AUS<ARE<IND',
-    stamp: { kind: 'rect', big: 'CHECKED', small: 'EVERY FORM', tone: 'red', rotate: -8 },
-  },
-  {
-    href: 'oci/', photo: 'taj-mahal', kind: 'OCI', more: 'OCI services', title: 'OCI cards and updates',
-    text: 'New OCI cards, passport updates and corrections for applicants in Kenya.',
-    data: [['Valid for', 'Applicants in Kenya'], ['Desk', 'Nairobi']], code: 'OCI<KEN<NEW<CARDS<UPDATES',
-    stamp: { kind: 'oval', big: 'OCI', small: 'KENYA', tone: 'navy', rotate: -6 },
-  },
-  {
-    href: 'packages/', photo: 'maldives', kind: 'Holidays', more: 'Holiday packages', title: 'Holidays, visa included',
-    text: 'Dubai, Vietnam or a trip built around your dates, in one price.',
-    data: [['Valid for', 'Dubai, Vietnam, your trip'], ['Includes', 'Flights, hotel, visa']], code: 'HOLIDAYS<DUBAI<VIETNAM<VISA',
-    stamp: { kind: 'hex', big: 'ARRIVED', small: 'HOLIDAYS', tone: 'brown', rotate: 7 },
-  },
+const office = offices[0];
+
+// The card on the photo: years in business once confirmed, until then the days
+// a week the team answers.
+const badge = site.proof.yearsInBusiness
+  ? { top: `Nairobi's travel and visa desk for`, value: `${site.proof.yearsInBusiness}+`, label: 'Years of experience' }
+  : { top: 'Flights, visas and OCI help', value: '7', label: 'Days a week, on WhatsApp' };
+
+const features = [
+  { href: 'flights/', photo: 'window-wing', title: 'Fares compared for you' },
+  { href: 'visas/', photo: 'london', title: 'Every visa form checked' },
+  { href: 'oci/', photo: 'taj-mahal', title: 'OCI applications prepared' },
 ] as const;
-const mrzLine = (t: string) => t.padEnd(44, '<').slice(0, 44);
-// The visa rules date shows only when every country was checked on the same day.
-const checkedOn = visas.every((v) => v.checkedOn && v.checkedOn === visas[0].checkedOn) ? visas[0].checkedOn : '';
+
+const serviceText: Record<string, string> = {
+  'flights/': 'Fares checked across airlines from Nairobi and anywhere in the world, with baggage explained before you book.',
+  'visas/': 'Visitor and student visas for Canada, the USA, the UK, Australia, the UAE and India, every form checked.',
+  'oci/': 'New OCI cards, passport updates and corrections for applicants in Kenya, ready for the High Commission.',
+  'packages/': 'Dubai, Vietnam or a trip built around your dates, with flights, hotel and visa in one price.',
+};
+
+// Counters: the business's own figures once they are filled in (src/data/site.ts),
+// topped up with facts that are true today.
+const counters = [
+  site.proof.travellersHelped && { value: site.proof.travellersHelped, suffix: '+', label: 'Travellers helped' },
+  site.proof.ociApplicationsPrepared && { value: site.proof.ociApplicationsPrepared, suffix: '+', label: 'OCI applications prepared' },
+  site.proof.yearsInBusiness && { value: site.proof.yearsInBusiness, suffix: '+', label: 'Years in business' },
+  { value: visas.length, suffix: '', label: 'Countries we prepare visas for' },
+  { value: 7, suffix: '', label: 'Days a week we answer' },
+  { value: services.length, suffix: '', label: 'Services from one team' },
+].filter(Boolean).slice(0, 3) as { value: number; suffix: string; label: string }[];
+
+const holidays = [
+  ...packages.map((p) => ({ href: `packages/${p.slug}/`, photo: p.photo, title: p.name, note: p.summary })),
+  { href: 'packages/', photo: 'maldives' as PhotoName, title: 'Your own trip', note: 'Tell us the place and the dates; we put the flights, hotel and visa together.' },
+];
+
+const why = [
+  { icon: 'doc', title: 'A written quote first', text: 'Our service fee is shown separately from airline, hotel and government charges.' },
+  { icon: 'ticks', title: 'Every form checked', text: 'We check each answer against your documents before anything is submitted.' },
+  { icon: 'check', title: 'Official rules, dated', text: 'Every visa and OCI page links to the official source and the day we last read it.' },
+  { icon: 'info', title: 'Honest advice', text: 'No one can promise a visa or OCI. Only the government decides, and we say so.' },
+  { icon: 'chat', title: 'WhatsApp from anywhere', text: 'Message us from any country. The same team answers, seven days a week.' },
+  { icon: 'card', title: 'No payment on this website', text: 'We explain the ways to pay when we confirm your booking.' },
+] as const;
 
 const faqs = [
   { q: 'Do you take payment on this website?', a: 'No. This website never takes payment. We explain the ways to pay when we confirm your booking.' },
@@ -55,252 +72,295 @@ const faqs = [
   { q: 'Which countries do you help with?', a: 'Visas for Canada, the United States, the United Kingdom, Australia, the UAE and India; OCI services for applicants in Kenya; and flights and holidays to anywhere.' },
   { q: 'What does it cost?', a: 'Before we start, we send a written quote that shows our service fee separately from airline, hotel or government charges, so you can see exactly what you are paying for.' },
 ];
-
-const proof = [
-  site.proof.yearsInBusiness && { value: `${site.proof.yearsInBusiness}`, label: 'years helping travellers' },
-  site.proof.travellersHelped && { value: site.proof.travellersHelped.toLocaleString('en'), label: 'travellers helped' },
-  site.proof.ociApplicationsPrepared && { value: site.proof.ociApplicationsPrepared.toLocaleString('en'), label: 'OCI applications prepared' },
-  site.googleRating && { value: `${site.googleRating.value}`, label: `on Google from ${site.googleRating.count} reviews` },
-].filter(Boolean) as { value: string; label: string }[];
-
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
+
+// Guides, newest first, each with the photograph of its page.
+const guidePhoto: Record<string, PhotoName> = {
+  'oci-card-kenya': 'taj-mahal', 'oci-new-passport': 'window-wing', 'visa-document-checklist': 'london', 'us-visa-kenya': 'new-york',
+};
+const latest = [...guides].sort((a, b) => b.published.localeCompare(a.published)).slice(0, 3);
+const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: '2-digit' });
+const mon = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { month: 'short' });
+const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 <Base
   title="Krish Consultancy | Flights, visas and OCI help"
   fullTitle
   description={site.description}
   schema={[faqSchema]}
-  overlayHeader
 >
-  <section class="cover" aria-labelledby="hero-title" data-enter>
-    <div class="wrap cover__grid">
-      <div class="cover__copy">
-        <h1 id="hero-title">Flights, visas and <em class="foil">OCI help</em> from Nairobi to the world</h1>
-        <p class="lead" data-enter-up>Tell us your trip and we sort out the tickets, the forms and the appointments, all on WhatsApp.</p>
-        <dl class="cover__data" data-enter-up>
-          <div><dt>Office</dt><dd>Nairobi, Kenya<br />Serving travellers worldwide</dd></div>
-          <div><dt>Hours</dt><dd>{site.openingNote}</dd></div>
-          <div><dt>Telephone</dt><dd><a href={telLink(site.phoneDigits)}>Call {site.phoneDisplay}</a></dd></div>
-          {site.googleRating ? (
-            <div><dt>Google</dt><dd><a href={site.googleRating.url} rel="noopener">{site.googleRating.value} from {site.googleRating.count} reviews</a></dd></div>
-          ) : (
-            <div><dt>Payment</dt><dd>Never taken on this website</dd></div>
-          )}
-        </dl>
+  <SkyHero />
+
+  {/* Who we are */}
+  <section class="section intro" aria-labelledby="intro-title">
+    <div class="wrap intro__grid">
+      <div class="intro__media" data-reveal="left">
+        <Photo name={office.photo} sizes="(min-width: 960px) 46vw, 92vw" />
+        <div class="intro__badge" data-reveal="up" style="--d: 3">
+          <p class="intro__badge-top">{badge.top}</p>
+          <p class="intro__badge-value" data-count={parseInt(badge.value)}>{badge.value}</p>
+          <p class="intro__badge-label">{badge.label}</p>
+        </div>
       </div>
-      <div class="cover__doc" data-enter-pass>
-        <canvas class="cover__rosette" data-rosette aria-hidden="true"></canvas>
-        <QuotePass intro />
+      <div class="intro__copy" data-reveal="right">
+        <p class="eyebrow">Who we are</p>
+        <h2 id="intro-title">Krish Consultancy, your travel and visa desk in {office.city}</h2>
+        <span class="divider" aria-hidden="true"></span>
+        <p class="intro__sub">Flights, visas, OCI cards and holidays, handled by one team.</p>
+        <p>Krish Consultancy is a travel and documentation service run by {site.founder} in {office.city}, {office.country}. We book flights from anywhere in the world, prepare visa applications for six countries and get OCI applications ready for the High Commission of India in Nairobi.</p>
+        <p>Before anything is booked or submitted, you see the full price and every form. Our service fee is always shown separately from airline, hotel and government charges.</p>
+        <a class="btn btn--wa" href={url('about/')}><Icon name="arrow" /> More about us</a>
       </div>
     </div>
-    <script is:inline>
-      // The cover's entrance, once on load: the headline rises line by line out of
-      // word masks (the gold words travel as one), then the details and the sticker
-      // follow. Without script or with reduced motion the cover stands as written.
-      (function (hero) {
-        if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        var h1 = hero.querySelector('h1');
-        var original = h1.innerHTML;
-        var parts = [];
-        h1.childNodes.forEach(function (node) {
-          if (node.nodeType === 3) {
-            node.textContent.split(/(\s+)/).forEach(function (w) {
-              if (!w) return;
-              parts.push(/^\s+$/.test(w) ? ' ' : '<span class="w"><span>' + w + '</span></span>');
-            });
-          } else {
-            parts.push('<span class="w"><span>' + node.outerHTML + '</span></span>');
-          }
-        });
-        h1.innerHTML = parts.join('');
-        var tops = [];
-        h1.querySelectorAll('.w').forEach(function (w) {
-          var t = w.offsetTop;
-          if (tops.indexOf(t) < 0) tops.push(t);
-          w.style.setProperty('--l', String(tops.indexOf(t)));
-        });
-        hero.querySelectorAll('[data-enter-up]').forEach(function (el, i) { el.style.setProperty('--i', String(i)); });
-        hero.style.setProperty('--lines', String(tops.length));
-        hero.classList.add('is-entering');
-        setTimeout(function () {
-          hero.classList.remove('is-entering');
-          hero.classList.add('is-entered');
-          h1.innerHTML = original;
-        }, 2200);
-      })(document.currentScript.closest('[data-enter]'));
-    </script>
   </section>
 
-  <section class="section services-sec" aria-labelledby="services-title">
+  {/* Three feature cards over a navy statement */}
+  <section class="feature-band" aria-labelledby="statement-title">
     <div class="wrap">
-      <div class="section-head">
-        <p class="leaf" aria-hidden="true"><b>02</b> Services</p>
-        <h2 id="services-title">What we help with</h2>
+      <ul class="feats">
+        {features.map((f, i) => (
+          <li data-reveal="up" style={`--d: ${i}`}>
+            <a class="feat" href={url(f.href)}>
+              <span class="feat__img"><Photo name={f.photo} decorative sizes="(min-width: 900px) 380px, 92vw" /></span>
+              <span class="feat__title">{f.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <div class="statement">
+      <div class="wrap statement__inner" data-reveal="up">
+        <h2 id="statement-title">One desk for the ticket, the visa and the paperwork</h2>
+        <p>We compare fares across airlines, check every visa form against your documents and prepare OCI applications so your visit to the High Commission is quick. Nothing is booked or submitted until you have seen it.</p>
+      </div>
+    </div>
+  </section>
+
+  {/* The four services */}
+  <section class="section section--alt" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head section-head--split" data-reveal="up">
+        <div>
+          <p class="eyebrow">How we help</p>
+          <h2 id="services-title">Four services, one WhatsApp chat</h2>
+          <span class="divider" aria-hidden="true"></span>
+        </div>
         <p>Each service has its own page with the steps, the documents and the official links.</p>
       </div>
-      <ul class="svc-grid" data-stamps>
-        {services.map((s, i) => (
-          <li>
-            <a class="svc" href={url(s.href)}>
-              <Stamp id={`svc-stamp-${i}`} {...s.stamp} />
-              {/* The landscape photo is cropped into a portrait frame, so the size asked for is the width the crop needs. */}
-              <div class="svc__img"><Photo name={s.photo as PhotoName} decorative sizes="(min-width: 820px) 420px, (min-width: 560px) 580px, 92vw" /></div>
-              <div class="svc__body">
-                <p class="svc__kind">{String(i + 1).padStart(2, '0')} · {s.kind}</p>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-                <dl class="svc__data">
-                  {s.data.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-                </dl>
-                <span class="svc__more">{s.more} <Icon name="arrow" class="arrow" /></span>
-              </div>
-              <p class="mrz svc__mrz" aria-hidden="true"><span>{mrzLine(s.code)}</span></p>
+      <ul class="svc-cards">
+        {services.map((s) => (
+          <li data-reveal="up">
+            <a class="svc-card" href={url(s.href)}>
+              <span class="svc-card__icon"><Icon name={s.icon} /></span>
+              <span class="svc-card__kind">Service</span>
+              <h3>{s.title}</h3>
+              <p>{serviceText[s.href]}</p>
+              <span class="svc-card__more">{s.label} <Icon name="arrow" class="arrow" /></span>
             </a>
           </li>
         ))}
       </ul>
-      {proof.length > 0 && (
-        <dl class="proof" style="margin-top: 3rem">
-          {proof.map((p) => <div><dt>{p.label}</dt><dd>{p.value}</dd></div>)}
-        </dl>
-      )}
     </div>
   </section>
 
-  <RouteExplorer start="Toronto" />
-
-  <section class="section" aria-labelledby="packages-title">
+  {/* Call to action, then the counters */}
+  <section class="cta-sec" aria-labelledby="cta-title">
     <div class="wrap">
-      <div class="section-head">
-        <p class="leaf" aria-hidden="true"><b>04</b> Holidays</p>
-        <h2 id="packages-title">Holiday packages</h2>
-        <p>Flights, hotel and the visa in one booking, or a trip built around your own dates.</p>
-      </div>
-      <div class="tickets">
-        {packages.map((p) => <PackageCard pkg={p} />)}
-      </div>
-    </div>
-  </section>
-
-  <BookingChat />
-
-  <section class="section talk" aria-labelledby="talk-title">
-    <div class="wrap talk__grid">
-      <div class="talk__intro">
-        <p class="leaf" aria-hidden="true"><b>06</b> Office</p>
-        <h2 id="talk-title">Talk to {site.founder} and the team</h2>
-        <p class="lead">Message us on WhatsApp, call to talk your trip through, or visit our office in Nairobi. Wherever you live, we can help.</p>
-        <div class="btn-row">
-          <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
-          <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
-        </div>
-        <p class="talk__hours"><Icon name="clock" /> {site.openingNote}</p>
-      </div>
-      <ul class="talk__offices">
-        {offices.map((o) => (
-          <li>
-            <a class="ocard" href={url(`offices/${o.slug}/`)}>
-              <div class="ocard__img"><Photo name={o.photo} decorative sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 92vw" /></div>
-              <div class="ocard__body">
-                <p class="ocard__kind">Office · {o.country}</p>
-                <h3>{o.city}</h3>
-                <p>{o.street ? `${o.street}, ${o.city}` : `${o.region}, ${o.country}`}</p>
-                <span class="ocard__more">About the {o.city} office <Icon name="arrow" class="arrow" /></span>
-              </div>
-            </a>
-          </li>
-        ))}
-        <li><WorldCard variant="ocard" /></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section section--white faq-sec" aria-labelledby="faq-title">
-    <div class="wrap faq-grid">
-      <div class="faq-aside">
-        <p class="leaf" aria-hidden="true"><b>07</b> Questions</p>
-        <h2 id="faq-title">Questions before you book</h2>
-        <p class="faq-aside__lead">Straight answers on payment, visas and OCI. If yours is not here, ask us.</p>
-        <a class="btn btn--ghost" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> Ask on WhatsApp</a>
-        <div class="checked">
-          <p class="checked__title">Visa help for six countries</p>
-          <ul class="checked__flags">
-            {visas.map((v) => (
-              <li><a href={url(`visas/${v.slug}/`)}><img src={url(`flags/${v.flag}.svg`)} alt="" width="28" height="21" />{v.country}</a></li>
-            ))}
-          </ul>
-          {checkedOn && <p class="checked__date"><Icon name="check" /> Every official link on these pages was opened and read on {checkedOn}.</p>}
+      <div class="cta" data-reveal="up">
+        <div class="cta__img"><Photo name="hero-plane" decorative sizes="(min-width: 960px) 420px, 92vw" /></div>
+        <div class="cta__body">
+          <p class="cta__kicker">Travelling from Kenya or anywhere in the world?</p>
+          <h2 id="cta-title">Get a written quote before anything is booked</h2>
+          <a class="btn btn--navy" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like a quote for my trip.')} rel="noopener"><Icon name="arrow" /> Get a quote on WhatsApp</a>
         </div>
       </div>
-      <div class="qa">
-        {faqs.map((f) => (
-          <div class="qa__item">
-            <h3>{f.q}</h3>
-            <p>{f.a}</p>
+      <dl class="counters">
+        {counters.map((c, i) => (
+          <div data-reveal="up" style={`--d: ${i}`}>
+            <dt>{c.label}</dt>
+            <dd><span data-count={c.value}>{c.value.toLocaleString('en')}</span>{c.suffix}</dd>
           </div>
         ))}
+      </dl>
+    </div>
+  </section>
+
+  {/* Holidays, on navy */}
+  <section class="section section--deep" aria-labelledby="holidays-title">
+    <div class="wrap">
+      <div class="section-head section-head--split" data-reveal="up">
+        <div>
+          <p class="eyebrow">Holidays</p>
+          <h2 id="holidays-title">Holidays with flights, hotel and visa in one booking</h2>
+          <span class="divider" aria-hidden="true"></span>
+        </div>
+        <p>Prices depend on your dates, so we quote the current fare and hotel rate for you before anything is booked.</p>
       </div>
+      <ul class="photo-cards">
+        {holidays.map((h) => (
+          <li data-reveal="up">
+            <a class="photo-card" href={url(h.href)}>
+              <Photo name={h.photo} decorative sizes="(min-width: 900px) 33vw, 92vw" />
+              <span class="photo-card__body">
+                <strong>{h.title}</strong>
+                <span>{h.note}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {/* The visa countries */}
+  <section class="section" aria-labelledby="countries-title">
+    <div class="wrap">
+      <div class="section-head section-head--center" data-reveal="up">
+        <p class="eyebrow">Countries we help with</p>
+        <h2 id="countries-title">Visa help for these six countries</h2>
+        <span class="divider" aria-hidden="true"></span>
+      </div>
+      <ul class="country-tiles">
+        {visas.map((v) => (
+          <li data-reveal="zoom">
+            <a class="country-tile" href={url(`visas/${v.slug}/`)}>
+              <Photo name={v.photo} decorative sizes="(min-width: 900px) 33vw, (min-width: 560px) 50vw, 92vw" />
+              <span class="country-tile__name"><img src={url(`flags/${v.flag}.svg`)} alt="" width="36" height="27" />{v.country}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="touch" data-reveal="up">
+        <span>Not sure which visa you need?</span>
+        <a href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, which visa do I need for my trip?')} rel="noopener">Ask us on WhatsApp <Icon name="arrow" class="arrow" /></a>
+      </p>
+    </div>
+  </section>
+
+  {/* Why choose us */}
+  <section class="section section--alt why" aria-labelledby="why-title">
+    <div class="wrap why__grid">
+      <div class="why__media" data-reveal="left">
+        <Photo name="maasai-mara" sizes="(min-width: 960px) 40vw, 92vw" />
+      </div>
+      <div>
+        <div class="section-head" data-reveal="up">
+          <p class="eyebrow">Why Krish Consultancy</p>
+          <h2 id="why-title">Why travellers choose us</h2>
+          <span class="divider" aria-hidden="true"></span>
+        </div>
+        <ul class="why__list">
+          {why.map((w) => (
+            <li data-reveal="up">
+              <span class="why__icon"><Icon name={w.icon} /></span>
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section class="section" aria-labelledby="words-title">
+      <div class="wrap">
+        <div class="section-head section-head--center" data-reveal="up">
+          <p class="eyebrow">In their words</p>
+          <h2 id="words-title">What travellers say</h2>
+          <span class="divider" aria-hidden="true"></span>
+        </div>
+        <ul class="quotes">
+          {testimonials.map((t) => (
+            <li data-reveal="up"><blockquote><p>{t.text}</p><footer><strong>{t.name}</strong> · {t.trip}</footer></blockquote></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {/* The quote form, on navy, beside the ways to reach us */}
+  <section class="section contact-band" aria-labelledby="quote-title">
+    <div class="wrap contact-band__grid">
+      <div class="contact-band__form" data-reveal="up">
+        <p class="eyebrow">Free quote</p>
+        <h2 id="quote-title">Tell us about your trip</h2>
+        <span class="divider" aria-hidden="true"></span>
+        <QuotePass intro />
+      </div>
+      <ul class="contact-band__list">
+        <li data-reveal="right">
+          <span class="contact-band__icon"><Icon name="chat" /></span>
+          <span><small>Any questions? WhatsApp us</small><a href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question.')} rel="noopener">{site.phoneDisplay}</a></span>
+        </li>
+        <li data-reveal="right">
+          <span class="contact-band__icon"><Icon name="phone" /></span>
+          <span><small>Or call us</small><a href={telLink(site.phoneDigits)}>{site.phoneDisplay}</a></span>
+        </li>
+        {site.email && (
+          <li data-reveal="right">
+            <span class="contact-band__icon"><Icon name="mail" /></span>
+            <span><small>Email us</small><a href={`mailto:${site.email}`}>{site.email}</a></span>
+          </li>
+        )}
+        <li data-reveal="right">
+          <span class="contact-band__icon"><Icon name="pin" /></span>
+          <span><small>Our office</small><a href={url(`offices/${office.slug}/`)}>{office.city}, {office.country}</a></span>
+        </li>
+        <li data-reveal="right">
+          <span class="contact-band__icon"><Icon name="instagram" /></span>
+          <span><small>Follow us</small><a href={`https://www.instagram.com/${site.instagram}/`} rel="noopener">@{site.instagram}</a></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  {/* Questions */}
+  <section class="section faq-sec" aria-labelledby="faq-title">
+    <div class="wrap faq-grid">
+      <div class="faq-aside" data-reveal="left">
+        <p class="eyebrow">Questions</p>
+        <h2 id="faq-title">Questions before you book</h2>
+        <span class="divider" aria-hidden="true"></span>
+        <p>Straight answers on payment, visas and OCI. If yours is not here, ask us.</p>
+        <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> Ask on WhatsApp</a>
+      </div>
+      <Faq items={faqs} />
+    </div>
+  </section>
+
+  {/* Guides */}
+  <section class="section section--alt" aria-labelledby="guides-title">
+    <div class="wrap">
+      <div class="section-head section-head--split" data-reveal="up">
+        <div>
+          <p class="eyebrow">Guides</p>
+          <h2 id="guides-title">Visa and OCI guides</h2>
+          <span class="divider" aria-hidden="true"></span>
+        </div>
+        <p>Plain-English how-tos, written from the official pages. <a href={url('guides/')}>See all guides</a></p>
+      </div>
+      <ul class="news">
+        {latest.map((g) => (
+          <li data-reveal="up">
+            <a class="news-card" href={url(`guides/${g.slug}/`)}>
+              <span class="news-card__img">
+                <Photo name={guidePhoto[g.slug] ?? 'hero-plane'} decorative sizes="(min-width: 900px) 33vw, 92vw" />
+                <span class="news-card__date"><b>{day(g.published)}</b>{mon(g.published)}</span>
+              </span>
+              <span class="news-card__body">
+                <h3>{g.title}</h3>
+                <span class="news-card__meta">Guide · <time datetime={g.published}>{long(g.published)}</time></span>
+                <span class="news-card__more">Read more <Icon name="arrow" class="arrow" /></span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 </Base>
-
-<script>
-  import { drawRosette } from '../scripts/rosette';
-
-  // The rosette behind the sticker engraves itself once; it is redrawn, still,
-  // if the window changes size.
-  const canvas = document.querySelector<HTMLCanvasElement>('[data-rosette]');
-  if (canvas) {
-    drawRosette(canvas);
-    let width = canvas.clientWidth;
-    let timer = 0;
-    window.addEventListener('resize', () => {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        if (Math.abs(canvas.clientWidth - width) < 2) return;
-        width = canvas.clientWidth;
-        drawRosette(canvas, undefined, false);
-      }, 150);
-    });
-  }
-
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  // The gold words catch the light as the pointer crosses the cover, and the
-  // sticker's holographic band shifts with it.
-  const cover = document.querySelector<HTMLElement>('.cover');
-  const foil = cover?.querySelector<HTMLElement>('.foil');
-  const holo = cover?.querySelector<HTMLElement>('.pass__holo');
-  if (cover && !still && fine) {
-    let raf = 0;
-    cover.addEventListener('pointermove', (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const box = cover.getBoundingClientRect();
-        const x = (e.clientX - box.left) / box.width;
-        const y = (e.clientY - box.top) / box.height;
-        foil?.style.setProperty('--foil-x', `${(1 - x) * 100}%`);
-        holo?.style.setProperty('--holo', `${y * 100}%`);
-      });
-    });
-  }
-
-  // The service stickers are stamped once, one after another, when they come into view.
-  const grid = document.querySelector<HTMLElement>('[data-stamps]');
-  if (grid && !still && 'IntersectionObserver' in window) {
-    grid.classList.add('is-armed');
-    const io = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      io.disconnect();
-      grid.querySelectorAll('.stamp').forEach((stamp, i) => {
-        window.setTimeout(() => stamp.classList.add('is-stamped'), 250 + i * 230);
-      });
-    }, { threshold: 0.3 });
-    io.observe(grid);
-  }
-</script>

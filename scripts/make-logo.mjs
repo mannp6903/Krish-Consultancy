@@ -4,10 +4,10 @@
 // pankh: Krish, for Krishna, who wears one in his hair) laid across it, from
 // the eye on the stem to the quill at the foot of the leg. The dark heart of
 // the eye is a small globe in gold lines: from Nairobi, for the world. The name
-// sits under it in Plus Jakarta Sans Medium, with the flags of the six countries
-// the site does visas for in a strip of their own underneath. The drawing is in
-// scripts/logo/mark.mjs; the lettering is outlined (scripts/logo/type.json), so
-// no file needs a web font.
+// sits under it in Plus Jakarta Sans Medium, with a strip of flags underneath:
+// Kenya, where the firm is based, then five of the countries it does visas
+// for. The drawing is in scripts/logo/mark.mjs; the lettering is outlined
+// (scripts/logo/type.json), so no file needs a web font.
 //
 //   node scripts/make-logo.mjs
 //
@@ -109,7 +109,7 @@ const brand = root('public/brand/');
 rmSync(brand, { recursive: true, force: true });
 mkdirSync(brand, { recursive: true });
 const NAME = 'Krish Consultancy';
-const WITH_FLAGS = `Krish Consultancy: visas for ${FLAGS.map(([, n]) => n).join(', ')}`;
+const WITH_FLAGS = `Krish Consultancy: ${FLAGS.map(([, n]) => n).join(', ')}`;
 const sq = ([x, y, w, h], pad = 0) => { const s = Math.max(w, h); return [r(x - (s - w) / 2 - pad), r(y - (s - h) / 2 - pad), r(s + 2 * pad), r(s + 2 * pad)]; };
 const lock = { navy: stacked(), light: stacked({ tone: 'light', id: 'sl' }) };
 const plain = { navy: stacked({ withFlags: false, id: 'pn' }), light: stacked({ tone: 'light', withFlags: false, id: 'pl' }), mono: stacked({ tone: 'mono', withFlags: false, id: 'pm' }) };
@@ -287,7 +287,7 @@ footer{padding:40px 0 64px;color:#3f5165;font-size:.9rem}footer a{color:var(--na
 <li><b>Krish, for Krishna.</b> The peacock feather (mor pankh) he wears in his hair is the brand's oldest sign.</li>
 <li><b>A K drawn for the brand.</b> Not a font: a high-contrast gold capital in the manner of a Roman inscription, with a heavy stem, a hairline arm and a leg that sweeps out into a pointed tail.</li>
 <li><b>The world in the eye.</b> The dark heart of the eye is a globe drawn in gold lines, its axis tilted. It turns a familiar sign into this firm's own: visas, OCI and flights for the world, from Nairobi.</li>
-<li><b>The flags are a strip of their own.</b> Under the name sit the flags of the six countries the firm does visas for: ${FLAGS.map(([, n]) => n).join(', ')}. They are not part of the mark. Most countries do not allow national flags in a registered trademark (Paris Convention, Article 6ter), so register the mark and the name without them: use the no-flags files.</li></ol></div></section>
+<li><b>The flags are a strip of their own.</b> Under the name sit six flags: Kenya, where the firm is based, then ${FLAGS.slice(1).map(([, n]) => n).join(', ')}, countries it does visas for. They are not part of the mark. Most countries do not allow national flags in a registered trademark (Paris Convention, Article 6ter), so register the mark and the name without them: use the no-flags files.</li></ol></div></section>
 <section><div class="wrap"><h2>Logo files</h2><div class="grid">
 ${tile('krish-logo-on-navy.svg', palette.navy, 'Logo with flags, on navy', ' <a href="krish-logo-on-navy-1600.png" download>PNG</a>')}
 ${tile('krish-logo-on-light.svg', '#fff', 'Logo with flags, on light', ' <a href="krish-logo-on-light-1600.png" download>PNG</a>')}
