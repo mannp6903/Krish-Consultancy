@@ -33,10 +33,10 @@ const services = ['Flight booking', 'Visa', 'OCI service', 'Holiday package', 'S
       <input id={`${id}-name`} name="name" autocomplete="name" />
     </div>
     <div class="field">
-      <label for={`${id}-office`}>Nearest office</label>
+      <label for={`${id}-office`}>Where do you live?</label>
       <select id={`${id}-office`} name="office">
-        {offices.map((o) => <option value={o.city} selected={o.city === office}>{o.city}, {o.country}</option>)}
-        <option value="">I live elsewhere</option>
+        {offices.map((o) => <option value={o.city} selected={o.city === office}>In {o.country}</option>)}
+        <option value="">Outside Kenya</option>
       </select>
     </div>
     <div class="field field--full">
@@ -78,7 +78,7 @@ const services = ['Flight booking', 'Visa', 'OCI service', 'Holiday package', 'S
         `Hi Krish Consultancy, I need help with: ${get('service')}${topic ? ` (${topic})` : ''}`,
         get('message'),
         get('name') && `Name: ${get('name')}`,
-        get('office') && `Nearest office: ${get('office')}`,
+        `I live: ${get('office') ? 'in Kenya' : 'outside Kenya'}`,
       ].filter(Boolean);
       const number = numbers[get('office')] || form.dataset.default;
       const a = document.createElement('a');

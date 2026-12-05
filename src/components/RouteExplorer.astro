@@ -1,6 +1,6 @@
 ---
 // Interactive route map: pick a destination to see the flight path from Nairobi
-// or Anand, a photo, and a one-tap WhatsApp fare request.
+// (or Ahmedabad, for the safari), a photo, and a one-tap WhatsApp fare request.
 import Photo from './Photo.astro';
 import Icon from './Icon.astro';
 import { destinations, hubs, coords } from '../data/destinations';
@@ -28,7 +28,7 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
   <div class="wrap">
     <div class="routes__head">
       <p class="leaf" aria-hidden="true"><b>03</b> Routes</p>
-      <h2 id="routes-title">Routes from Nairobi and Anand</h2>
+      <h2 id="routes-title">Routes from Nairobi and beyond</h2>
       <p>Pick a destination to see the route, then ask for today’s fares in one tap.</p>
     </div>
 
@@ -49,10 +49,10 @@ const pct = (p: [number, number]) => `left:${(p[0] / MAP_W) * 100}%;top:${(p[1] 
               <circle cx={i.b[0]} cy={i.b[1]} r="4.5" />
             </g>
           ))}
-          {[[nbo, 'Nairobi'], [amd, 'Anand']].map(([p, label]) => (
+          {[[nbo, hubs.NBO.name], [amd, hubs.AMD.name]].map(([p, label]) => (
             <g class="hub">
               <circle class="hub__dot" cx={(p as number[])[0]} cy={(p as number[])[1]} r="6" />
-              <text x={(p as number[])[0] + 12} y={(p as number[])[1] + (label === 'Anand' ? -10 : 18)} class="hub__label">{label}</text>
+              <text x={(p as number[])[0] + 12} y={(p as number[])[1] + (label === hubs.AMD.name ? -10 : 18)} class="hub__label">{label}</text>
             </g>
           ))}
           {items.map((i, idx) => (

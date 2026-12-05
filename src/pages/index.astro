@@ -7,6 +7,7 @@ import Photo from '../components/Photo.astro';
 import RouteExplorer from '../components/RouteExplorer.astro';
 import BookingChat from '../components/BookingChat.astro';
 import Stamp from '../components/Stamp.astro';
+import WorldCard from '../components/WorldCard.astro';
 import { site, offices } from '../data/site';
 import type { PhotoName } from '../data/photos';
 import { visas } from '../data/visas';
@@ -20,14 +21,14 @@ import { waLink, telLink } from '../lib/wa';
 const services = [
   {
     href: 'flights/', photo: 'window-wing', kind: 'Flights', more: 'Flight quotes', title: 'Flight bookings',
-    text: 'Fares checked across airlines from Nairobi, Ahmedabad and worldwide, with baggage explained before you book.',
-    data: [['Valid for', 'Anywhere you fly'], ['Desk', 'Nairobi and Anand']], code: 'FLIGHTS<NBO<AMD<WORLDWIDE',
-    stamp: { kind: 'round', big: 'DEPARTED', small: 'NBO · AMD', ring: ['KRISH CONSULTANCY', 'NAIROBI · ANAND'], tone: 'teal', rotate: 9 },
+    text: 'Fares checked across airlines from Nairobi and anywhere in the world, with baggage explained before you book.',
+    data: [['Valid for', 'Anywhere you fly'], ['Desk', 'Nairobi']], code: 'FLIGHTS<NBO<WORLDWIDE',
+    stamp: { kind: 'round', big: 'DEPARTED', small: 'NBO · WORLD', ring: ['KRISH CONSULTANCY', 'NAIROBI · WORLDWIDE'], tone: 'teal', rotate: 9 },
   },
   {
     href: 'visas/', photo: 'london', kind: 'Visas', more: 'Visa help', title: 'Visitor and student visas',
     text: 'Canada, the USA, the UK, Australia, the UAE and India, with every form checked before you submit.',
-    data: [['Valid for', 'Six countries'], ['Desk', 'Nairobi and Anand']], code: 'VISAS<CAN<USA<GBR<AUS<ARE<IND',
+    data: [['Valid for', 'Six countries'], ['Desk', 'Nairobi']], code: 'VISAS<CAN<USA<GBR<AUS<ARE<IND',
     stamp: { kind: 'rect', big: 'CHECKED', small: 'EVERY FORM', tone: 'red', rotate: -8 },
   },
   {
@@ -78,10 +79,10 @@ const faqSchema = {
   <section class="cover" aria-labelledby="hero-title" data-enter>
     <div class="wrap cover__grid">
       <div class="cover__copy">
-        <h1 id="hero-title">Flights, visas and <em class="foil">OCI help</em> in Nairobi and Anand</h1>
+        <h1 id="hero-title">Flights, visas and <em class="foil">OCI help</em> from Nairobi to the world</h1>
         <p class="lead" data-enter-up>Tell us your trip and we sort out the tickets, the forms and the appointments, all on WhatsApp.</p>
         <dl class="cover__data" data-enter-up>
-          <div><dt>Offices</dt><dd>Nairobi, Kenya<br />Anand, Gujarat</dd></div>
+          <div><dt>Office</dt><dd>Nairobi, Kenya<br />Serving travellers worldwide</dd></div>
           <div><dt>Hours</dt><dd>{site.openingNote}</dd></div>
           <div><dt>Telephone</dt><dd><a href={telLink(site.phoneDigits)}>Call {site.phoneDisplay}</a></dd></div>
           {site.googleRating ? (
@@ -190,9 +191,9 @@ const faqSchema = {
   <section class="section talk" aria-labelledby="talk-title">
     <div class="wrap talk__grid">
       <div class="talk__intro">
-        <p class="leaf" aria-hidden="true"><b>06</b> Offices</p>
+        <p class="leaf" aria-hidden="true"><b>06</b> Office</p>
         <h2 id="talk-title">Talk to {site.founder} and the team</h2>
-        <p class="lead">Message us on WhatsApp, call to talk your trip through, or visit one of our two offices.</p>
+        <p class="lead">Message us on WhatsApp, call to talk your trip through, or visit our office in Nairobi. Wherever you live, we can help.</p>
         <div class="btn-row">
           <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
           <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
@@ -213,6 +214,7 @@ const faqSchema = {
             </a>
           </li>
         ))}
+        <li><WorldCard variant="ocard" /></li>
       </ul>
     </div>
   </section>

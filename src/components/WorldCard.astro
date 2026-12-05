@@ -1,0 +1,47 @@
+---
+// The card beside the Nairobi office: the business helps travellers anywhere,
+// on WhatsApp. The dotted world map with Nairobi marked in gold.
+// variant 'office' matches OfficeCard (about, contact); 'ocard' matches the home
+// page's office link cards.
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+import { hubs } from '../data/destinations';
+import { project, MAP_W, MAP_H } from '../lib/map';
+import { url } from '../lib/url';
+import { waLink } from '../lib/wa';
+
+interface Props { variant?: 'office' | 'ocard'; level?: 'h2' | 'h3' }
+const { variant = 'office', level = 'h3' } = Astro.props;
+const Heading = level;
+const [x, y] = project(hubs.NBO.lon, hubs.NBO.lat);
+const pin = `left:${((x / MAP_W) * 100).toFixed(2)}%;top:${((y / MAP_H) * 100).toFixed(2)}%`;
+const wa = waLink(site.whatsappDigits, 'Hi Krish Consultancy, I live outside Kenya and would like help with a trip.');
+const map = `--map-mask: url(${url('world-map.svg')})`;
+---
+{variant === 'ocard' ? (
+  <a class="ocard" href={wa} rel="noopener">
+    <div class="ocard__img worldmap" aria-hidden="true"><span class="worldmap__frame"><span class="worldmap__land" style={map}></span><span class="worldmap__pin" style={pin}></span></span></div>
+    <div class="ocard__body">
+      <p class="ocard__kind">Service · Worldwide</p>
+      <Heading>Anywhere else</Heading>
+      <p>Flights and visa paperwork for travellers in any country, all on WhatsApp.</p>
+      <span class="ocard__more">Message us on WhatsApp <Icon name="arrow" class="arrow" /></span>
+    </div>
+  </a>
+) : (
+  <article class="office">
+    <div class="office__photo worldmap" aria-hidden="true"><span class="worldmap__frame"><span class="worldmap__land" style={map}></span><span class="worldmap__pin" style={pin}></span></span></div>
+    <div class="office__content">
+      <Heading class="office__name">Worldwide</Heading>
+      <p class="muted" style="margin:0">Wherever you live</p>
+      <ul class="office__meta">
+        <li><Icon name="plane" /><span>Flights from any city, priced on WhatsApp before anything is booked</span></li>
+        <li><Icon name="passport" /><span>Visa paperwork for Canada, the USA, the UK, Australia, the UAE and India</span></li>
+        <li><Icon name="chat" /><span>Everything done on WhatsApp or by phone</span></li>
+      </ul>
+      <div class="btn-row">
+        <a class="btn btn--wa" href={wa} rel="noopener"><Icon name="chat" /> WhatsApp us</a>
+      </div>
+    </div>
+  </article>
+)}

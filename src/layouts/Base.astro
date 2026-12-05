@@ -48,7 +48,7 @@ const year = new Date().getFullYear();
 // The coded strip at the foot of a passport's photo page (the machine readable
 // zone): two lines of 44 characters, letters, digits and < as filler. Decorative.
 const mrz = (text: string) => text.toUpperCase().replace(/[^A-Z0-9<]+/g, '<').padEnd(44, '<').slice(0, 44);
-const footMrz = [mrz('P<KRCKRISH<CONSULTANCY<<NAIROBI<ANAND'), mrz(`${site.phoneDigits}<KEN<IND<OPEN<7<DAYS<A<WEEK`)];
+const footMrz = [mrz('P<KRCKRISH<CONSULTANCY<<NAIROBI<WORLDWIDE'), mrz(`${site.phoneDigits}<KEN<OPEN<7<DAYS<A<WEEK`)];
 
 const orgId = new URL(`${url('')}#org`, siteUrl).href;
 const agency = {
@@ -65,7 +65,7 @@ const agency = {
   ...(site.email ? { email: site.email } : {}),
   founder: { '@type': 'Person', name: site.founder },
   sameAs: [`https://www.instagram.com/${site.instagram}/`],
-  areaServed: [...new Set(offices.map((o) => o.country))],
+  areaServed: 'Worldwide',
   ...(site.googleRating
     ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: site.googleRating.value, reviewCount: site.googleRating.count } }
     : {}),
@@ -193,7 +193,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
               <BrandLogo height={64} />
               <span class="brand__sub">{site.tagline}</span>
             </a>
-            <p>Flights, visas, OCI help and holidays from {site.founder} and the team in Nairobi and Anand.</p>
+            <p>Flights, visas, OCI help and holidays from {site.founder} and the team in Nairobi, for travellers anywhere in the world.</p>
           </div>
           <div>
             <h2>Services</h2>
@@ -206,7 +206,7 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
             </ul>
           </div>
           <div>
-            <h2>Offices</h2>
+            <h2>Company</h2>
             <ul>
               {offices.map((o) => <li><a href={url(`offices/${o.slug}/`)}>{o.city}, {o.country}</a></li>)}
               <li><a href={url('about/')}>About us</a></li>

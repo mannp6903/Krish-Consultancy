@@ -35,11 +35,10 @@ export const site = {
   name: 'Krish Consultancy',
   tagline: 'Your dreams are cleared for takeoff',
   description:
-    'Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy, with offices in Nairobi, Kenya and Anand, Gujarat.',
+    'Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy in Nairobi, Kenya, for travellers anywhere in the world.',
   founder: 'Dhruv Patel',
   instagram: 'krishconsultancy1423',
   email: '', // TODO: e.g. hello@krishconsultancy.com
-  // Shared number used until each office has its own local line.
   phoneDisplay: '+1 437 366 0458',
   phoneDigits: '14373660458',
   whatsappDigits: '14373660458',
@@ -49,7 +48,7 @@ export const site = {
   googleRating: null as null | { value: number; count: number; url: string },
 
   /** Registration and licence numbers, shown in the footer of every page when filled.
-   *  Examples: { label: 'TICO Reg.', number: '50012345' }, { label: 'TRA Licence', number: '...' }, { label: 'GSTIN', number: '...' } */
+   *  Examples: { label: 'TICO Reg.', number: '50012345' }, { label: 'TRA Licence', number: '...' } */
   licences: [] as Licence[],
 
   /** Hard proof, shown on the home and about pages only when filled. */
@@ -79,24 +78,6 @@ export const offices: Office[] = [
     mapUrl: '',
     intro:
       'Our Nairobi desk books flights out of Jomo Kenyatta International, prepares OCI applications for the High Commission of India in Gigiri, and handles visas for Australia, the USA, Canada, the UK, the UAE and India.',
-  },
-  {
-    slug: 'anand',
-    photo: 'ahmedabad',
-    city: 'Anand',
-    region: 'Gujarat',
-    country: 'India',
-    countryCode: 'IN',
-    airport: 'AMD',
-    street: '', // TODO
-    postalCode: '',
-    hours: 'Open 7 days a week',
-    phoneDisplay: site.phoneDisplay, // TODO: local +91 number
-    phoneDigits: site.phoneDigits,
-    whatsappDigits: site.whatsappDigits,
-    mapUrl: '',
-    intro:
-      'Our Anand desk helps families in Gujarat with flights from Ahmedabad, visitor and student visas for Canada, the USA, the UK and Australia, and holiday packages.',
   },
 ];
 

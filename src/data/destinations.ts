@@ -26,7 +26,7 @@ export const destinations: Destination[] = [
 // Map positions (longitude, latitude) for the route explorer.
 export const hubs = {
   NBO: { name: 'Nairobi', lon: 36.82, lat: -1.29 },
-  AMD: { name: 'Anand', lon: 72.93, lat: 22.56 },
+  AMD: { name: 'Ahmedabad', lon: 72.57, lat: 23.02 },
 };
 export const coords: Record<string, [number, number]> = {
   Dubai: [55.27, 25.2],

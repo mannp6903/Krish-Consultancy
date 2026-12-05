@@ -20,7 +20,6 @@ const { tab = 'flight', intro = false } = Astro.props;
 const routing = {
   default: site.whatsappDigits,
   nairobi: offices.find((o) => o.slug === 'nairobi')?.whatsappDigits ?? site.whatsappDigits,
-  anand: offices.find((o) => o.slug === 'anand')?.whatsappDigits ?? site.whatsappDigits,
 };
 const tabs = [
   { id: 'flight', label: 'Flights', icon: 'plane', cta: 'Get my fare on WhatsApp' },
@@ -212,7 +211,6 @@ const mrz = [blank('V<KRCTRAVELLER'), blank(firstLines[active.id] ?? '')];
 
 <script>
   const kenya = ['NBO', 'MBA', 'KIS', 'EBB', 'DAR', 'ZNZ', 'ADD', 'JNB'];
-  const gujarat = ['AMD', 'BDQ', 'STV', 'BOM'];
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const nice = (v: string) =>
     v ? new Date(`${v}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -346,7 +344,7 @@ const mrz = [blank('V<KRCTRAVELLER'), blank(firstLines[active.id] ?? '')];
           trip === 'Return' && !!get('return') && `Return: ${nice(get('return'))}`,
           `Travellers: ${get('travellers')}`, `Cabin: ${get('cabin')}`,
         ];
-        number = kenya.includes(from) ? routing.nairobi : gujarat.includes(from) ? routing.anand : routing.default;
+        number = kenya.includes(from) ? routing.nairobi : routing.default;
       } else if (current === 'visa') {
         lines = [
           `Hi Krish Consultancy, I need help with a ${get('v-country')} visa.`,
@@ -354,20 +352,20 @@ const mrz = [blank('V<KRCTRAVELLER'), blank(firstLines[active.id] ?? '')];
           !!get('v-month') && `Travel month: ${niceMonth(get('v-month'))}`,
           `Applicants: ${get('v-people')}`,
         ];
-        number = get('v-passport') === 'Indian' ? routing.anand : routing.nairobi;
+        number = routing.nairobi;
       } else if (current === 'oci') {
         lines = [
           `Hi Krish Consultancy, I need help with OCI: ${get('o-service')}.`,
           `Applicants: ${get('o-people')}`, `I live in: ${get('o-where')}`,
         ];
-        number = get('o-where') === 'India' ? routing.anand : routing.nairobi;
+        number = routing.nairobi;
       } else {
         lines = [
           `Hi Krish Consultancy, I would like a quote for: ${get('h-package')}.`,
           !!get('h-month') && `Travel month: ${niceMonth(get('h-month'))}`,
           `Travellers: ${get('h-people')}`, `Flying from: ${get('h-from')}`,
         ];
-        number = get('h-from') === 'Nairobi' ? routing.nairobi : get('h-from') === 'Somewhere else' ? routing.default : routing.anand;
+        number = get('h-from') === 'Nairobi' ? routing.nairobi : routing.default;
       }
       if (get('name')) lines.push(`Name: ${get('name')}`);
       const a = document.createElement('a');

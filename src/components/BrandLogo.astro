@@ -1,18 +1,21 @@
 ---
-// The Krish Consultancy logo: the feather, then the name in live type (Plus
-// Jakarta Sans), Krish in ivory or navy and Consultancy in gold, NAIROBI · ANAND
-// underneath. The words are real text, so the link around it is named by them.
-// tone: "dark" for navy grounds, "light" for paper. sub: show NAIROBI · ANAND.
-// Its size comes from CSS (--logo-h); height only sets the feather's own width
-// and height attributes, so it keeps its shape before the CSS loads.
-import BrandMark from './BrandMark.astro';
+// The Krish Consultancy logo: the name is the feather (scripts/make-logo.mjs).
+// Its quill runs through every letter, light green above it and deep green
+// below, from the gold quill tip before the K to the eye after the y.
+// NAIROBI · WORLDWIDE underneath, in live type, lined up under the K. The name is
+// also in the page as hidden text, so the link around the logo is named by it.
+// tone: "dark" for navy grounds, "light" for paper. sub: show NAIROBI · WORLDWIDE.
+// Its size comes from CSS (--logo-h); height only sets the drawing's width and
+// height attributes, so it keeps its shape before the CSS loads.
+// Needs <LogoDefs/>, which Base renders on every page.
+import logo from '../data/logo.json';
 interface Props { class?: string; height?: number; tone?: 'dark' | 'light'; sub?: boolean }
 const { class: className, height = 44, tone = 'dark', sub = true } = Astro.props;
+const [, , w, h] = logo.word.viewBox.split(' ').map(Number);
+const wordH = Math.round(height * 0.52);
 ---
-<span class:list={["logo", `logo--${tone}`, className]}>
-  <BrandMark class="logo__icon" height={height} />
-  <span class="logo__text">
-    <span class="logo__name">Krish <span class="logo__accent">Consultancy</span></span>
-    {sub && <span class="logo__sub">Nairobi<span aria-hidden="true"> · </span><span class="visually-hidden"> and </span>Anand</span>}
-  </span>
+<span class:list={["logo", `logo--${tone}`, className]} style={`--k:${logo.word.kLeft}`}>
+  <span class="visually-hidden">Krish Consultancy</span>
+  <svg class="logo__word" viewBox={logo.word.viewBox} width={Math.round((wordH * w) / h)} height={wordH} aria-hidden="true" focusable="false"><use href={tone === 'light' ? '#kc-word-light' : '#kc-word'} /></svg>
+  {sub && <span class="logo__sub">Nairobi<span aria-hidden="true"> · </span><span class="visually-hidden">, </span>Worldwide</span>}
 </span>

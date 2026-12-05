@@ -1,17 +1,17 @@
 # Krish Consultancy website
 
-The website for **Krish Consultancy**: flight bookings, visa help, OCI services and holiday packages from Nairobi, Kenya and Anand, Gujarat. Founder: Dhruv Patel.
+The website for **Krish Consultancy**: flight bookings, visa help, OCI services and holiday packages from an office in Nairobi, Kenya, for travellers anywhere in the world. Founder: Dhruv Patel.
 
 Every form on the site writes a ready-to-send WhatsApp message. The website stores nothing and takes no payments.
 
 ## Look and feel
 
-**Logo: the peacock feather** (new in December 2026, waiting for Dhruv's approval). A peacock feather (mor pankh: Krish, for Krishna, who wears one in his hair) leans 30 degrees forward, like a plane climbing after takeoff, which carries the tagline "Your dreams are cleared for takeoff". Its vane is split into two greens down the gold quill, for the two offices. Beside it, "Krish Consultancy" in Plus Jakarta Sans ExtraBold: Krish in ivory (navy on light grounds), Consultancy in gold, and NAIROBI · ANAND spaced out underneath. It keeps the old logo's peacock feather and gold, as a vector drawing that is crisp at any size and printable in one colour.
+**Logo: the name is the feather** (new in December 2026, waiting for Dhruv's approval). "Krish Consultancy", in Plus Jakarta Sans ExtraBold, is drawn as one peacock feather (mor pankh: Krish, for Krishna, who wears one in his hair). The feather's quill runs through every letter and climbs a little from the K to the y, like a plane climbing after takeoff, which carries the tagline "Your dreams are cleared for takeoff". Above the quill the letters are the vane's light green, below it the deep green. The gold tip of the quill comes in before the K and the eye of the feather closes the name after the y. NAIROBI · WORLDWIDE is spaced out underneath. It keeps the old logo's peacock feather and gold, as a vector drawing that is crisp at any size and printable in one colour.
 
-- Versions: the logo on navy, on light and in one colour; the feather on its own in the same three; a round seal (KRISH CONSULTANCY over the top, NAIROBI · ANAND along the bottom) in gold, navy and as a red rubber stamp; and an app icon.
-- On the site the name is live text next to the drawn feather, so it stays sharp, is read out by screen readers and follows the site's fonts. Below about 60px tall (the header, the quote sticker, the chat avatar, the favicon) the feather uses a small-size drawing: a wider vane, a bigger eye and a heavier quill, without the fine barbs.
+- Versions: the logo on navy, on light and in one colour; the name without NAIROBI · WORLDWIDE on navy and on light; a square mark (the K, with the eye of the feather in its open side) on navy, on light and in one colour; a round seal (KRISH CONSULTANCY over the top, NAIROBI · WORLDWIDE along the bottom, the mark in the middle) in gold, navy and as a red rubber stamp; and an app icon.
+- On the site the name is drawn once per page and reused, with the name also in the page as hidden text, so screen readers read "Krish Consultancy". NAIROBI · WORLDWIDE under it is live text. The quill tip hangs out to the left so the K lines up with the text below. Below about 60px tall (the header, the footer, the quote sticker) the logo uses a small-size drawing: a heavier quill tip and a bigger eye with three rings, without the fine barbs. The chat avatar, the favicons and the app icon use the mark.
 - All the files, the colours and the rules are on the brand sheet at [`/brand/`](https://mannp6903.github.io/Krish-Consultancy/brand/) (`public/brand/`, not linked from the menus, not indexed).
-- Everything is made by `npm run logo` (`scripts/make-logo.mjs`): the SVG and PNG files, `src/data/logo.json` (the feather, drawn on each page once and reused with `<use>`), the favicons, the app icons and the share image `public/og.jpg`. The lettering in the files is stored as outlines in `scripts/logo/type.json`, so no file needs a font. Only if the lettering changes, rebuild it with `node scripts/logo/make-type.mjs` (needs Python with fontTools, brotli and uharfbuzz).
+- Everything is made by `npm run logo` (`scripts/make-logo.mjs`): the SVG and PNG files, `src/data/logo.json` (the name and the mark, drawn on each page once and reused with `<use>`), the favicons, the app icons and the share image `public/og.jpg`. The lettering in the files is stored as outlines in `scripts/logo/type.json`, so no file needs a font. Only if the lettering changes, rebuild it with `node scripts/logo/make-type.mjs` (needs Python with fontTools, brotli and uharfbuzz).
 - The old logo is kept for reference in `docs/brand/original-logo-mark.png`.
 
 **The idea: the website is a passport.** The home page opens on a navy leather cover with a gold security-print rosette that engraves itself on load. The quote form is a visa sticker; the services are visa stickers that are stamped as they come into view; the pages are ivory paper with faint security print; each home section carries a page number; and every page ends with the coded strip from the foot of a passport's photo page. Nothing copies a real passport: there is no country, emblem or government name anywhere, and the footer still says the business is independent of any government.
@@ -31,12 +31,12 @@ All three are open-source (SIL Open Font License) and served from the site itsel
 
 **The home page (December 2026), screen by screen**
 
-1. **Cover:** the headline on navy leather, the office, hours and phone details printed like a passport's data page, and the quote form as a visa sticker over the gold rosette, all above the fold on a 1440x900 laptop. Its Flights, Visa, OCI and Holidays tabs each write their own WhatsApp message, sent to the Nairobi or Anand desk. The coded strip at the foot of the sticker rewrites itself as you type (your name, route, dates with real check digits, travellers and cabin).
+1. **Cover:** the headline on navy leather, the office, hours and phone details printed like a passport's data page, and the quote form as a visa sticker over the gold rosette, all above the fold on a 1440x900 laptop. Its Flights, Visa, OCI and Holidays tabs each write their own WhatsApp message, sent to the Nairobi desk. The coded strip at the foot of the sticker rewrites itself as you type (your name, route, dates with real check digits, travellers and cabin).
 2. **What we help with (page 02):** four visa stickers, one per service, each with a photo, what it covers, which desk handles it, and its own stamp.
 3. **Routes (page 03):** the dotted world map, opening on Toronto.
 4. **Holiday packages (page 04):** two tickets with a perforated stub.
 5. **How a booking works (page 05):** the three steps, numbered with small round stamps, beside an example WhatsApp chat on a phone. It is labelled as an example and shows no prices.
-6. **Talk to Dhruv Patel and the team (page 06):** the one WhatsApp and call button pair, and the two offices.
+6. **Talk to Dhruv Patel and the team (page 06):** the one WhatsApp and call button pair, the Nairobi office, and a Worldwide card (the dotted world map with Nairobi marked in gold) for people who live anywhere else.
 7. **Questions before you book (page 07):** every answer open, beside the six visa countries and the date their official links were last checked.
 
 No photograph is used twice on the home page. Inner pages keep their photo banners, with headings in Plus Jakarta Sans and their enquiry forms printed as stickers.
@@ -61,7 +61,7 @@ Nothing fades in as you scroll, nothing loops, and all motion switches off for p
 | OCI | Overview plus new card, new passport update, address or occupation change, personal details change (based on the High Commission of India, Nairobi pages) |
 | Holidays | Dubai Essential, Vietnam Highlights, and a "plan a trip" form |
 | Guides | OCI card in Kenya, OCI after a new passport, visa document checklist, US visa from Kenya (booking, interview waivers, urgent appointments) |
-| About, Contact, Offices | About, contact, Nairobi and Anand office pages |
+| About, Contact, Office | About and contact pages, the Nairobi office page; each shows the office beside the Worldwide card |
 | Legal | Privacy policy, terms and refunds, 404 page |
 | For search and AI | `sitemap-index.xml`, `robots.txt`, `llms.txt`, Open Graph image, schema.org data (TravelAgency, Service, FAQPage, HowTo, Article, BreadcrumbList, TouristTrip) |
 
@@ -130,7 +130,7 @@ GitHub redeploys within a minute or two. When a domain is bought: set it in repo
 
 ## Photos
 
-14 photos from [Unsplash](https://unsplash.com), free for commercial use under the [Unsplash License](https://unsplash.com/license). They are stored as resized WebP files in `public/images/`, and their sources are listed in `src/data/photos.ts`. The airline lettering on the plane photograph's tail (used on the About and Guides banners) was removed so the photo does not suggest a partnership. Swap in real photos of Dhruv, the team and both offices whenever they are ready: replace the files and keep the names.
+13 photos from [Unsplash](https://unsplash.com), free for commercial use under the [Unsplash License](https://unsplash.com/license). They are stored as resized WebP files in `public/images/`, and their sources are listed in `src/data/photos.ts`. The airline lettering on the plane photograph's tail (used on the About and Guides banners) was removed so the photo does not suggest a partnership. Swap in real photos of Dhruv, the team and the Nairobi office whenever they are ready: replace the files and keep the names.
 
 ## Design references
 

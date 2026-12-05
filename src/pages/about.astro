@@ -3,16 +3,17 @@ import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Checklist from '../components/Checklist.astro';
 import OfficeCard from '../components/OfficeCard.astro';
+import WorldCard from '../components/WorldCard.astro';
 import PhotoHero from '../components/PhotoHero.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
 import { site, offices } from '../data/site';
 ---
 <Base
   title="About Krish Consultancy"
-  description={`Krish Consultancy is a travel and documentation service led by ${site.founder}, with offices in Nairobi, Kenya and Anand, Gujarat.`}
+  description={`Krish Consultancy is a travel and documentation service led by ${site.founder}, based in Nairobi, Kenya and helping travellers anywhere in the world.`}
   crumbs={[{ label: 'About' }]}
 >
-  <PhotoHero photo="hero-plane" title="One team for the ticket, the visa and the paperwork" lead={`${site.name} is a travel and documentation agency run by ${site.founder}, with offices in Nairobi, Kenya and Anand, Gujarat.`} />
+  <PhotoHero photo="hero-plane" title="One team for the ticket, the visa and the paperwork" lead={`${site.name} is a travel and documentation agency run by ${site.founder}, based in Nairobi, Kenya and helping travellers anywhere in the world.`} />
 
   <section class="section">
     <div class="wrap founder">
@@ -20,7 +21,7 @@ import { site, offices } from '../data/site';
       <div class="prose">
         <h2>How we work</h2>
         <Checklist items={[
-          'Every enquiry is answered by our own team in Nairobi or Anand.',
+          'Every enquiry is answered by our own team in Nairobi, wherever you are writing from.',
           'You see the full price, timings and baggage before anything is booked.',
           'Our service fee is shown separately from airline, hotel and government charges.',
           'We give honest advice, including when a cheaper option or a different visa suits you better.',
@@ -38,8 +39,8 @@ import { site, offices } from '../data/site';
 
   <section class="section">
     <div class="wrap">
-      <div class="section-head"><h2>Our offices</h2></div>
-      <div class="offices">{offices.map((o) => <OfficeCard office={o} />)}</div>
+      <div class="section-head"><h2>Our office, and everywhere else</h2></div>
+      <div class="offices">{offices.map((o) => <OfficeCard office={o} />)}<WorldCard /></div>
     </div>
   </section>
 

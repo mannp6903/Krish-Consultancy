@@ -170,19 +170,6 @@ export const photos = {
     ],
     "lqip": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAAAQBACdASoYAA0APu1kq04ppaQiMAgBMB2JQBOmUGdACTLKjIBHngWA4AD+UUrOteQzExOfxKwU3+yQAlhjZXagv0jK4QzpTBRW8OsIr0R+ZpdoB4WL0XGLW/HEGcbC9uuG7fnXoWU0SJ543KJqwT5JpDZvmOe03a7iLcFL2C0e2AAA",
     "source": "https://images.unsplash.com/photo-1741991110666-88115e724741"
-  },
-  "ahmedabad": {
-    "alt": "Atal Bridge over the Sabarmati River at sunset, Ahmedabad, Gujarat",
-    "width": 1464,
-    "height": 823,
-    "widths": [
-      480,
-      800,
-      1200,
-      1464
-    ],
-    "lqip": "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAABQAwCdASoYAA0APu1iqk2ppaQiMAgBMB2JQBUeg2DVmwFIgAD+1KIuhTQoMpELzjINrAPrOBZmi6qcLJfJ4v2GhZxa0dOzkWyPqP4Vr+196/+70RtgxAXRCNWyb+40YHYJ2x05cTBZKkD2nXFDD+DdQVrjAAAA",
-    "source": "https://images.unsplash.com/photo-1651408451633-ff492f347ec1"
   }
 } satisfies Record<string, Photo>;
 export type PhotoName = keyof typeof photos;

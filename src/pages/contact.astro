@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import EnquiryForm from '../components/EnquiryForm.astro';
 import OfficeCard from '../components/OfficeCard.astro';
+import WorldCard from '../components/WorldCard.astro';
 import Icon from '../components/Icon.astro';
 import PhotoHero from '../components/PhotoHero.astro';
 import { site, offices } from '../data/site';
@@ -9,7 +10,7 @@ import { waLink, telLink } from '../lib/wa';
 ---
 <Base
   title="Contact Krish Consultancy"
-  description={`WhatsApp, call or visit Krish Consultancy in Nairobi or Anand. ${site.openingNote}.`}
+  description={`WhatsApp, call or visit Krish Consultancy in Nairobi. We help travellers anywhere in the world. ${site.openingNote}.`}
   crumbs={[{ label: 'Contact' }]}
 >
   <PhotoHero photo="window-wing" title="Talk to us" lead={`WhatsApp is the quickest way to reach us. Send your question any time; we are ${site.openingNote.toLowerCase()}.`}>
@@ -22,7 +23,7 @@ import { waLink, telLink } from '../lib/wa';
   </PhotoHero>
 
   <section class="section--tight" style="padding-top: 2.5rem">
-    <div class="wrap offices">{offices.map((o) => <OfficeCard office={o} level="h2" />)}</div>
+    <div class="wrap offices">{offices.map((o) => <OfficeCard office={o} level="h2" />)}<WorldCard level="h2" /></div>
   </section>
 
   <section class="section">

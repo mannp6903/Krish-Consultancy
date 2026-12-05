@@ -35,7 +35,7 @@ export const visas: Visa[] = [
   {
     slug: 'canada',
     seoDescription:
-      'Canada visitor visa, Super Visa and study permit help from Nairobi and Anand: document checklist, forms, biometrics booking and the official IRCC links.',
+      'Canada visitor visa, Super Visa and study permit help from Nairobi and worldwide: document checklist, forms, biometrics booking and the official IRCC links.',
     photo: 'toronto',
     route: 'YYZ',
     country: 'Canada',
@@ -59,7 +59,7 @@ export const visas: Visa[] = [
   {
     slug: 'usa',
     seoDescription:
-      'US B1/B2 visitor and F-1 student visa help from Nairobi and Anand: the DS-160 form, document checklist, interview preparation and official links.',
+      'US B1/B2 visitor and F-1 student visa help from Nairobi and worldwide: the DS-160 form, document checklist, interview preparation and official links.',
     photo: 'new-york',
     route: 'JFK',
     country: 'United States',
@@ -85,7 +85,7 @@ export const visas: Visa[] = [
   {
     slug: 'uk',
     seoDescription:
-      'UK Standard Visitor and Student visa help from Nairobi and Anand: the online form, document checklist, biometrics appointment and GOV.UK links.',
+      'UK Standard Visitor and Student visa help from Nairobi and worldwide: the online form, document checklist, biometrics appointment and GOV.UK links.',
     photo: 'london',
     route: 'LHR',
     country: 'United Kingdom',
@@ -107,7 +107,7 @@ export const visas: Visa[] = [
   {
     slug: 'australia',
     seoDescription:
-      'Australia visitor (subclass 600) and student (subclass 500) visa help from Nairobi and Anand: document checklist, online lodging and official links.',
+      'Australia visitor (subclass 600) and student (subclass 500) visa help from Nairobi and worldwide: document checklist, online lodging and official links.',
     photo: 'sydney',
     route: 'SYD',
     country: 'Australia',
@@ -126,7 +126,7 @@ export const visas: Visa[] = [
   {
     slug: 'uae',
     seoDescription:
-      'UAE tourist visa help from Nairobi and Anand, on its own or with a Dubai package: the documents you need and the official UAE government link.',
+      'UAE tourist visa help from Nairobi and worldwide, on its own or with a Dubai package: the documents you need and the official UAE government link.',
     photo: 'dubai',
     route: 'DXB',
     country: 'United Arab Emirates',

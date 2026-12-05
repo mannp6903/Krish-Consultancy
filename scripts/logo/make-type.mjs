@@ -15,22 +15,22 @@ const outline = (text, cap, track, wght) =>
   JSON.parse(execFileSync(py, [here('./outline.py'), JAKARTA, text, String(cap), String(track), `wght=${wght}`]).toString());
 const r = (n) => Math.round(n * 100) / 100;
 
-// Sizes follow the approved lockup, for an icon 207.8 units tall (the feather's
-// own height): the name at 0.42 of the icon's height (cap height 0.745 em) and
-// NAIROBI · ANAND at 0.15, tracked out to 0.3 em.
-const ICON_H = 207.8;
-const NAME_CAP = r(0.42 * ICON_H * 0.745);
-const SUB_CAP = r(0.15 * ICON_H * 0.745);
-const name = outline('Krish Consultancy', NAME_CAP, -0.02, 800);
-const sub = outline('NAIROBI · ANAND', SUB_CAP, 0.3, 700);
-const join = (gs) => gs.map((g) => g.d).join('');
+// The name, cap height 100: the feather is drawn round it in the same units
+// (scripts/make-logo.mjs). Plus Jakarta Sans ExtraBold, tracked in 0.02 em.
+const name = outline('Krish Consultancy', 100, -0.02, 800);
+const boxes = name.glyphs.filter((g) => g.box);
+const K = name.glyphs[0];
+// NAIROBI · WORLDWIDE under the name: Bold capitals at 0.3 of its cap height, spaced wide.
+const SUB_CAP = 30;
+const sub = outline('NAIROBI · WORLDWIDE', SUB_CAP, 0.3, 700);
 
-// Round the seal: Plus Jakarta Sans 700 capitals.
-const ring = (text) => outline(text, 22, 0.14, 700).glyphs.map(({ x, adv, d }) => ({ x, adv, d }));
+// Round the seal: Plus Jakarta Sans 700 capitals. The bottom line is longer than
+// the top, so it is spaced a little tighter to stay clear of the side diamonds.
+const ring = (text, track) => outline(text, 22, track, 700).glyphs.map(({ x, adv, d }) => ({ x, adv, d }));
 
 // The share image's headline, as on the home page: OCI help in gold, the comma
 // pulled in 0.08 em as the site's punctuation font does (scripts/make-punct.py).
-const HEAD_CAP = 44;
+const HEAD_CAP = 42;
 const EM = HEAD_CAP / 0.745;
 const line = (runs) => {
   let x = 0;
@@ -44,14 +44,18 @@ const line = (runs) => {
 };
 const og = {
   lead: r(EM * 1.06),
-  lines: [line([['Flights'], [',', { dx: -0.08 }], [' visas and']]), line([['OCI help', { gold: true }], [' in Nairobi']]), line([['and Anand']])],
+  lines: [line([['Flights'], [',', { dx: -0.08 }], [' visas and']]), line([['OCI help', { gold: true }], [' from Nairobi']]), line([['to the world']])],
 };
 
 writeFileSync(here('./type.json'), JSON.stringify({
-  name: { krish: join(name.glyphs.slice(0, 5)), consultancy: join(name.glyphs.slice(6)), cap: NAME_CAP, inkLeft: name.inkLeft, inkRight: name.inkRight, em: name.em },
+  name: {
+    d: name.d, cap: 100, inkLeft: name.inkLeft, inkRight: name.inkRight, em: name.em,
+    top: Math.min(...boxes.map((g) => g.box[1])), bottom: Math.max(...boxes.map((g) => g.box[3])),
+    K: { d: K.d, box: K.box },
+  },
   sub: { d: sub.d, cap: SUB_CAP, inkLeft: sub.inkLeft, inkRight: sub.inkRight, em: sub.em },
-  sealTop: ring('KRISH CONSULTANCY'),
-  sealBottom: ring('NAIROBI · ANAND'),
+  sealTop: ring('KRISH CONSULTANCY', 0.14),
+  sealBottom: ring('NAIROBI · WORLDWIDE', 0.1),
   ringCap: 22,
   og,
 }) + '\n');

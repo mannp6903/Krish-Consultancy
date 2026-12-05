@@ -1,12 +1,15 @@
 ---
-// The feather, defined once per page and drawn wherever it is needed with
-// <use> (BrandMark, BrandLogo). It keeps its own colours. The drawing comes
-// from scripts/make-logo.mjs (src/data/logo.json).
+// The logo's drawings, defined once per page and drawn wherever they are needed
+// with <use> (BrandLogo, BrandMark): the name's outline, the name as the feather
+// in its two tones, and the K mark. They keep their own colours. The drawings
+// come from scripts/make-logo.mjs (src/data/logo.json).
 import logo from '../data/logo.json';
 ---
 <svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
-    <g id="kc-feather" set:html={logo.full.body} />
-    <g id="kc-feather-small" set:html={logo.small.body} />
+    <path id="kc-letters" d={logo.word.letters} />
+    <g id="kc-word" set:html={logo.word.body} />
+    <g id="kc-word-light" set:html={logo.word.light} />
+    <g id="kc-mark" set:html={logo.mark.body} />
   </defs>
 </svg>

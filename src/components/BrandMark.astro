@@ -1,13 +1,11 @@
 ---
-// The Krish Consultancy feather: a peacock feather leaning forward like a plane
-// after takeoff. Decorative wherever it is used: the link or heading around it
-// carries the name. Needs <LogoDefs/>, which Base renders on every page.
-// Below about 60px tall use the small drawing (bigger eye, heavier quill).
+// The Krish Consultancy mark: the K of the name, with the eye of the peacock
+// feather in its open side, for spaces too small for the whole name (the chat
+// avatar). Decorative wherever it is used: the text around it carries the name.
+// Needs <LogoDefs/>, which Base renders on every page.
 import logo from '../data/logo.json';
-interface Props { class?: string; height?: number; small?: boolean }
-const { class: className = 'brand__mark', height = 48, small = height < 60 } = Astro.props;
-const viewBox = small ? logo.small.viewBox : logo.full.viewBox;
-const [, , w, h] = viewBox.split(' ').map(Number);
-const width = Math.round((height * w) / h);
+interface Props { class?: string; height?: number }
+const { class: className = 'brand__mark', height = 24 } = Astro.props;
+const [, , w, h] = logo.mark.viewBox.split(' ').map(Number);
 ---
-<svg class={className} viewBox={viewBox} width={width} height={height} aria-hidden="true" focusable="false"><use href={small ? '#kc-feather-small' : '#kc-feather'} /></svg>
+<svg class={className} viewBox={logo.mark.viewBox} width={Math.round((height * w) / h)} height={height} aria-hidden="true" focusable="false"><use href="#kc-mark" /></svg>

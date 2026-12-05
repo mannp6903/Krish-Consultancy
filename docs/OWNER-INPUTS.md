@@ -8,12 +8,10 @@ Tick each box as it is done.
 
 - [ ] **Business email**, e.g. hello@krishconsultancy.com (shown in the footer, contact page and schema)
 - [ ] **Nairobi office:** street address, postcode, local +254 phone and WhatsApp numbers
-- [ ] **Anand office:** street address, PIN code, local +91 phone and WhatsApp numbers
-- [ ] **Opening hours** for each office, if "Open 7 days a week" should show times
-- [ ] **Google Maps link** for each office (once the Google Business Profiles exist, see section 6)
+- [ ] **Opening hours** for the office, if "Open 7 days a week" should show times
+- [ ] **Google Maps link** for the office (once the Google Business Profile exists, see section 6)
 - [ ] **Licence and registration numbers** shown in every footer:
   - Kenya: Tourism Regulatory Authority (TRA) licence, if held
-  - India: GSTIN, if registered
   - Ontario: **TICO registration is required by law** if the business sells travel to people in Ontario (the +1 437 number suggests it may). The number must appear on the website.
 - [ ] **Proof numbers**, only if they are true and can be backed up: years in business, travellers helped, OCI applications prepared
 - [ ] **Google rating** (value, review count, link) once there are reviews
@@ -27,7 +25,7 @@ Tick each box as it is done.
 ## 3. Photos and logo (`public/`)
 
 - [ ] **The original logo file** (SVG or a large PNG). The current one was cut from the brand's header.
-- [ ] Photos of **Dhruv**, the **team** and **both offices** (inside and the front door). They replace the stock photos on the About, Contact and office pages: keep the file names in `public/images/`.
+- [ ] Photos of **Dhruv**, the **team** and **the Nairobi office** (inside and the front door). They replace the stock photos on the About, Contact and office pages: keep the file names in `public/images/`.
 
 ## 4. Text Dhruv must approve
 
@@ -50,7 +48,7 @@ These describe how the business works, so they need his word before launch:
 
 - [ ] **Google Search Console:** verify the domain and submit `https://krishconsultancy.com/sitemap-index.xml`
 - [ ] **Bing Webmaster Tools:** import from Search Console (this also feeds ChatGPT and Copilot search)
-- [ ] **Google Business Profile** for the Nairobi office and the Anand office, using exactly the same name, address and phone as the website; then paste each Maps link into `src/data/site.ts`
+- [ ] **Google Business Profile** for the Nairobi office, using exactly the same name, address and phone as the website, with the service area set to worldwide; then paste the Maps link into `src/data/site.ts`
 - [ ] Add the website link to the **Instagram bio** (@krishconsultancy1423)
 - [ ] Ask the first happy customers for a Google review
 
