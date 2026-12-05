@@ -51,6 +51,22 @@ waveTile({
   ],
 });
 
+// Dark mode: the same weaves, lighter teal, rose and gold, for the night paper.
+waveTile({
+  file: 'paper-dark.svg', w: 480, h: 180, lines: 9,
+  families: [
+    { k: 2, k2: 1, amp: 16, mod: 0.35, step: 0.5, phase: 0, color: 'rgba(76,189,179,0.06)', width: 0.7 },
+    { k: 3, k2: 2, amp: 11, mod: 0.4, step: -0.45, phase: 1.3, color: 'rgba(255,111,142,0.035)', width: 0.7 },
+  ],
+});
+waveTile({
+  file: 'sticker-dark.svg', w: 240, h: 96, lines: 12,
+  families: [
+    { k: 2, k2: 1, amp: 7, mod: 0.5, step: 0.55, phase: 0, color: 'rgba(76,189,179,0.09)', width: 0.55 },
+    { k: 3, k2: 1, amp: 5, mod: 0.45, step: -0.6, phase: 2, color: 'rgba(226,182,92,0.085)', width: 0.55 },
+  ],
+});
+
 // The cover and footer: gold lines on navy leather, very faint.
 waveTile({
   file: 'cover.svg', w: 600, h: 240, lines: 10,

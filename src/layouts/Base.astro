@@ -38,8 +38,8 @@ if (description.length < 70 || description.length > 165) {
   throw new Error(`Description for ${Astro.url.pathname} is ${description.length} characters (needs 70 to 165): "${description}"`);
 }
 const metaDescription = description;
-// The browser bar colour is the brand navy, read from the --ink token so no colour lives outside :root.
-const themeColor = tokens.match(/--ink:\s*([^;]+);/)?.[1].trim();
+// The browser bar colour is the brand navy, read from the --navy token so no colour lives outside :root.
+const themeColor = tokens.match(/--navy:\s*([^;]+);/)?.[1].trim();
 const siteUrl = Astro.site ?? new URL('https://krishconsultancy.com');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(url('og.jpg'), siteUrl).href;
@@ -109,7 +109,9 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    {/* Before anything is drawn: mark that scripts run, and pick the theme (the
+        visitor's choice from the dark mode switch, else the device's setting). */}
+    <script is:inline>(function(){var d=document.documentElement,t;d.classList.add('js');try{t=localStorage.getItem('kc-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',t)})()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={jakartaUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
@@ -158,8 +160,11 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
             ))}
           </ul>
         </nav>
+        <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-theme-toggle>
+          <Icon name="moon" class="icon-moon" /><Icon name="sun" class="icon-sun" />
+        </button>
         <a class="btn btn--wa header-wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener">
-          <Icon name="chat" /> WhatsApp us
+          <Icon name="chat" /> <span>WhatsApp<span class="header-wa__us"> us</span></span>
         </a>
         <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
           <Icon name="menu" /> Menu
@@ -201,6 +206,11 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
               ))}
             </ol>
           </nav>
+          <button class="drawer__theme" type="button" role="switch" aria-checked="false" data-theme-toggle>
+            <Icon name="moon" class="icon-moon" /><Icon name="sun" class="icon-sun" />
+            <span class="drawer__theme-label">Dark mode</span>
+            <span class="drawer__switch" aria-hidden="true"></span>
+          </button>
           <div class="drawer__talk">
             <p class="leaf">Talk to us</p>
             <div class="drawer__btns">
@@ -298,6 +308,23 @@ const allSchema = [agency, ...(breadcrumbSchema ? [breadcrumbSchema] : []), ...s
       const header = document.querySelector<HTMLElement>('[data-header]');
       const root = document.documentElement;
       const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      // Dark mode: the switches show the theme the head script picked; a press
+      // flips it and remembers the choice. Until then the device's setting rules.
+      const themeSwitches = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
+      const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');
+      const saved = () => { try { return localStorage.getItem('kc-theme'); } catch { return null; } };
+      const showTheme = (theme: string) => {
+        root.setAttribute('data-theme', theme);
+        themeSwitches.forEach((b) => b.setAttribute('aria-checked', String(theme === 'dark')));
+      };
+      showTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      themeSwitches.forEach((b) => b.addEventListener('click', () => {
+        const theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        showTheme(theme);
+        try { localStorage.setItem('kc-theme', theme); } catch { /* private mode: this page only */ }
+      }));
+      deviceDark.addEventListener('change', (e) => { if (!saved()) showTheme(e.matches ? 'dark' : 'light'); });
 
       if (header?.classList.contains('site-header--overlay')) {
         const setSolid = () => header.classList.toggle('is-solid', window.scrollY > 40);
