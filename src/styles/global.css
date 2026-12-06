@@ -420,12 +420,17 @@ html:not(.js) .nav__drop:is(:hover, :focus-within) .nav__sub { visibility: visib
 
 /* ---------- The phone menu: a navy panel from the right ---------- */
 html.has-drawer { overflow: hidden; }
+/* Opened with show(), not showModal(): a modal dialog makes the rest of the
+   page inert, which restyles the whole page and stalled phones for a tenth of
+   a second. The script keeps focus inside instead, and the panel covers the
+   page, so it sits above everything here rather than in the top layer. */
 .drawer {
-  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; padding: 0; border: 0; background: transparent; color: var(--on-ink); overflow: hidden;
 }
 .drawer::backdrop { background: transparent; }
-.drawer__scrim { position: absolute; inset: 0; background: rgb(var(--shade) / 0.66); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* a plain shade, no blur: blurring the moving page behind cost every frame */
+.drawer__scrim { position: absolute; inset: 0; background: rgb(var(--shade) / 0.72); touch-action: none; }
 .drawer__panel {
   position: absolute; inset: 0 0 0 auto; width: min(25rem, calc(100% - 2.5rem));
   display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
@@ -618,9 +623,11 @@ html.has-drawer { overflow: hidden; }
 .sky__wisps span + span { top: 56%; width: 24vw; opacity: 0.4; }
 
 /* The plane: .sky__flight follows the scroll, .sky__plane makes the entrance,
-   and the drawing itself rides the air. */
+   and the drawing itself rides the air. It is in the copy (so on phones it
+   flies under the headline) but placed against the whole hero, behind the
+   words and in front of the clouds. */
 .sky__flight {
-  position: absolute; right: 1%; top: calc(var(--mast-h) + 5%); width: clamp(560px, 64vw, 1180px);
+  position: absolute; z-index: -1; right: 1%; top: calc(var(--mast-h) + 5%); width: clamp(560px, 64vw, 1180px);
   transform-origin: 80% 50%;
   transform: translate3d(calc(var(--p, 0) * 20vw), calc(var(--p, 0) * -28vh), 0) rotate(calc(var(--p, 0) * -7deg)) scale(calc(1 - var(--p, 0) * 0.2));
 }
@@ -629,7 +636,7 @@ html.has-drawer { overflow: hidden; }
 :root[data-theme='dark'] .a380__warm { opacity: 0.25; }
 .a380__strobe { opacity: 0; }
 
-.sky__copy { position: relative; z-index: 2; padding-block: calc(var(--mast-h) + clamp(2rem, 1rem + 4vh, 4.5rem)) clamp(7rem, 4rem + 10vw, 12rem); }
+.sky__copy { padding-block: calc(var(--mast-h) + clamp(2rem, 1rem + 4vh, 4.5rem)) clamp(7rem, 4rem + 10vw, 12rem); }
 .sky h1 {
   color: var(--on-ink); font-size: clamp(2.6rem, 1.3rem + 4.4vw, 5.2rem); line-height: 1.03; letter-spacing: -0.03em;
   max-width: 13.5ch; margin: 0; text-shadow: 0 2px 30px rgb(var(--shade) / 0.35);
@@ -659,8 +666,11 @@ html.has-drawer { overflow: hidden; }
 @media (max-width: 759px) {
   .sky { justify-content: flex-start; min-height: max(780px, 100vh); min-height: max(780px, 100svh); }
   .sky__scene::before { background: linear-gradient(180deg, rgb(7 26 44 / 0.45), rgb(7 26 44 / 0) 60%); }
-  .sky__copy { padding-bottom: 50vw; }
-  .sky__flight { top: auto; bottom: 11%; right: 3%; width: 128vw; }
+  .sky__copy { padding-top: calc(var(--mast-h) + clamp(1.5rem, 0.5rem + 3vh, 2.5rem)); padding-bottom: clamp(6rem, 30vw, 9rem); }
+  /* under the headline: the drawing is 1760 units wide and the plane the
+     right-hand 1000 of them, so at 155vw the plane runs from 8vw to 96vw */
+  .sky__flight { position: relative; right: auto; top: auto; width: 155vw; margin: 0 0 -0.4rem calc(-59vw - var(--gutter)); }
+  .sky .divider { margin-bottom: 0.4rem; }
   .sky__glow { left: 64%; top: 70%; }
   .sky .btn-row .btn { flex: 1 1 100%; }
 }
@@ -690,17 +700,19 @@ html.has-drawer { overflow: hidden; }
   .a380__strobe--tail { animation-delay: 0.28s; }
   @keyframes strobe { 0%, 5% { opacity: 1; } 8%, 100% { opacity: 0; } }
 
-  .sky__copy > * { animation: rv-up 1s var(--ease-out) backwards; }
-  .sky__copy > :nth-child(1) { animation-delay: 0.15s; }
-  .sky__copy > :nth-child(2) { animation: rv-up 1s var(--ease-out) 0.35s backwards, divider-grow 1.1s var(--ease-out) 0.55s backwards; }
-  .sky__copy > :nth-child(3) { animation-delay: 0.5s; }
-  .sky__copy > :nth-child(4) { animation-delay: 0.65s; }
+  .sky__copy > :not(.sky__flight) { animation: rv-up 1s var(--ease-out) backwards; }
+  .sky__copy > h1 { animation-delay: 0.15s; }
+  .sky__copy > .divider { animation: rv-up 1s var(--ease-out) 0.35s backwards, divider-grow 1.1s var(--ease-out) 0.55s backwards; }
+  .sky__copy > .lead { animation-delay: 0.5s; }
+  .sky__copy > .btn-row { animation-delay: 0.65s; }
   .sky h1 .gold { animation: shine 2.4s var(--ease-out) 1.1s backwards; }
   @keyframes shine { from { background-position: 100% 0; } }
   .sky__pause { animation: rv-up 0.8s var(--ease-out) 1.4s backwards; }
 
   /* paused by the visitor, or scrolled out of view */
-  .sky:is(.is-paused, .is-away) :is(.sky__scene, .sky__scene *) { animation-play-state: paused !important; }
+  /* and while the phone menu covers it (the menu sets .is-covered: a class on
+     the page root would make the browser restyle the whole page) */
+  .sky:is(.is-paused, .is-away, .is-covered) :is(.sky__scene, .sky__scene *, .sky__flight, .sky__flight *) { animation-play-state: paused !important; }
 }
 @media (prefers-reduced-motion: reduce) { .sky__pause { display: none; } }
 
@@ -1294,4 +1306,53 @@ html.has-drawer { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ==========================================================================
+   Page change: a peacock feather sweeps the screen
+   A click on a link to another page of the site sends the logo's feather
+   across the screen from the left, drawing a navy curtain behind it (Base
+   adds .kc-leave and builds .swipe). The next page opens under the curtain
+   (.kc-arrive, set in the head before anything is drawn): the curtain slides
+   on off to the right, a gold edge trailing it, while the page's own opening
+   animations bring it into place. Only transforms move, so the browser animates them off
+   the main thread while the new page is still loading. With reduced motion,
+   links simply open.
+   ========================================================================== */
+:root {
+  --sw-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  /* the feather's height, and the curtain's lean, which follows the feather's */
+  --sw-fh: min(112vh, 165vw);
+  --sw-skew: -13deg;
+}
+.swipe { position: fixed; inset: 0; z-index: 2147483000; overflow: hidden; pointer-events: none; visibility: hidden; contain: strict; }
+html.kc-leave .swipe { visibility: visible; pointer-events: auto; }
+.swipe__curtain, html.kc-arrive::before {
+  position: fixed; top: -10vh; bottom: -10vh; left: -30vh; width: calc(100vw + 60vh);
+  background: radial-gradient(70% 55% at 62% 40%, rgb(226 182 92 / 0.09), transparent 70%), #0b2940;
+  will-change: transform; pointer-events: none;
+}
+.swipe__feather {
+  position: absolute; top: calc(50vh - var(--sw-fh) / 2); height: var(--sw-fh); width: auto; max-width: none;
+  /* the quill's line through the middle of the drawing rides the curtain's edge */
+  left: calc(100vw + 30vh - var(--sw-fh) * 0.25);
+  will-change: transform;
+}
+html.kc-leave .swipe__curtain { animation: sw-cover 0.48s var(--sw-ease) both; }
+html.kc-leave .swipe__feather { animation: sw-feather 0.48s var(--sw-ease) both; }
+@keyframes sw-cover { from { transform: translateX(calc(-100vw - 60vh)) skewX(var(--sw-skew)); } to { transform: skewX(var(--sw-skew)); } }
+@keyframes sw-feather { from { transform: translateX(calc(-100vw - 60vh)) rotate(-7deg); } to { transform: rotate(5deg); } }
+
+html.kc-arrive::before { content: ''; z-index: 2147483000; animation: sw-reveal 0.56s var(--sw-ease) 0.05s both; }
+/* the curtain's trailing edge, in gold */
+html.kc-arrive::after {
+  content: ''; position: fixed; z-index: 2147483001; top: -10vh; bottom: -10vh; left: calc(-30vh - 2px); width: 4px;
+  background: linear-gradient(180deg, rgb(226 182 92 / 0), #e2b65c 30% 70%, rgb(226 182 92 / 0));
+  box-shadow: 0 0 18px 2px rgb(226 182 92 / 0.45);
+  pointer-events: none; will-change: transform;
+  animation: sw-reveal 0.56s var(--sw-ease) 0.05s both;
+}
+@keyframes sw-reveal { from { transform: skewX(var(--sw-skew)); } to { transform: translateX(calc(100vw + 60vh)) skewX(var(--sw-skew)); } }
+@media (prefers-reduced-motion: reduce) {
+  html.kc-arrive::before, html.kc-arrive::after { display: none; }
 }

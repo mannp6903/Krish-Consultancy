@@ -66,9 +66,6 @@ const stars = Array.from({ length: 46 }, () => {
         </svg>
       </div>
     ))}
-    <div class="sky__flight">
-      <div class="sky__plane"><A380 /></div>
-    </div>
     <div class="sky__clouds sky__clouds--near">
       <svg viewBox={`0 0 ${W * 2} ${H}`} preserveAspectRatio="xMinYMax meet" focusable="false">
         <defs>
@@ -86,6 +83,11 @@ const stars = Array.from({ length: 46 }, () => {
   <div class="wrap sky__copy">
     <h1 id="hero-title">Flights, visas and OCI help from <span class="gold">Nairobi to the world</span></h1>
     <span class="divider" aria-hidden="true"></span>
+    {/* The plane sits in the copy so that on phones it flies right under the
+        headline; from 760px it is placed over the sky to the right. */}
+    <div class="sky__flight" aria-hidden="true">
+      <div class="sky__plane"><A380 /></div>
+    </div>
     <p class="lead">Krish Consultancy books your flights, prepares your visa forms and gets your OCI application ready, all on WhatsApp, for travellers anywhere in the world.</p>
     <div class="btn-row">
       <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="arrow" /> Plan my trip on WhatsApp</a>

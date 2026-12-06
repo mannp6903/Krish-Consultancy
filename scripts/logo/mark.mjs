@@ -121,6 +121,29 @@ function quillPath(w1, w2, w3) {
 // ---------- The feather's strands ----------
 const featherFile = fileURLToPath(new URL('./feather.json', import.meta.url));
 const FEATHER = existsSync(featherFile) ? JSON.parse(readFileSync(featherFile, 'utf8')) : { full: { spacing: 5, strands: [] }, small: { spacing: 11, strands: [] }, tiny: { spacing: 19, strands: [] } };
+// Alone, without the K, a few traced fragments show that the K hides: bits of
+// its gold edge where the arm meets the leg, and strands near its serifs. The
+// feather alone keeps the strands near its axis (the plume above the eye, then
+// the quill) and drops gold ones that stray from it.
+const AXIS = (() => {
+  const a = [];
+  for (let i = 0; i <= 10; i++) { const t = i / 10; a.push([120 + (EYE.c[0] - 120) * t, 40 + (EYE.c[1] - 40) * t]); }
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40, b = [(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3];
+    a.push([b.reduce((s, v, k) => s + v * QUILL[k][0], 0), b.reduce((s, v, k) => s + v * QUILL[k][1], 0)]);
+  }
+  return a;
+})();
+const axisDist = (p) => {
+  let m = Infinity;
+  for (let i = 1; i < AXIS.length; i++) {
+    const [ax, ay] = AXIS[i - 1], dx = AXIS[i][0] - ax, dy = AXIS[i][1] - ay;
+    const t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / (dx * dx + dy * dy || 1)));
+    m = Math.min(m, Math.hypot(p[0] - ax - t * dx, p[1] - ay - t * dy));
+  }
+  return m;
+};
+const onFeather = (s) => { const d = Math.min(...s.p.map(axisDist)); return d <= 205 && !(s.k === 'gold' && d > 120); };
 // darkest first, so the light and gold strands lie on top
 const ORDER = ['indigo', 'blue', 'sea', 'teal', 'green', 'tealLight', 'pale', 'gold'];
 
@@ -166,12 +189,14 @@ function eye({ id, detail, mono, ink, ground }) {
 // carries the K in both foils (LogoDefs defines both gradients) and CSS shows
 // one (--kc-dk, --kc-lt); the gold strands and the quill take --kc-gs, --kc-q.
 // Returns the drawing's defs and body and its bounds [x, y, w, h].
-export function mark({ detail = 'full', tone = 'navy', ink = '#000', ground = '#fff', id = 'kcm', cssTone = false } = {}) {
+// withK: false draws the feather alone (the website's page-change sweep);
+// angle turns the drawing about the origin, and the bounds follow it.
+export function mark({ detail = 'full', tone = 'navy', ink = '#000', ground = '#fff', id = 'kcm', cssTone = false, withK = true, angle = 0 } = {}) {
   const mono = tone === 'mono', light = tone === 'light', full = detail === 'full', tiny = detail === 'tiny';
   const set = FEATHER[detail], sp = set.spacing;
-  const pts = [[K.box[0], K.box[1]], [K.box[2], K.box[3]], ...EYE.outer];
+  const pts = withK ? [[K.box[0], K.box[1]], [K.box[2], K.box[3]], ...EYE.outer] : [...EYE.outer, ...QUILL];
   const fills = {};
-  set.strands.forEach((s, i) => {
+  (withK ? set.strands : set.strands.filter(onFeather)).forEach((s, i) => {
     // smaller sizes: broader strands, and fewer pale and gold ones, so the plume reads as one
     const w0 = (full ? 1.1 : 1.45) * sp * (0.5 + 0.75 * s.d) * (full ? 0.85 + 0.3 * Math.min(1, s.p.length / 6) : 1);
     const k = full ? s.k : s.k === 'pale' ? 'tealLight' : s.k === 'gold' && i % 3 ? ['green', 'tealLight'][i % 3 - 1] : s.k;
@@ -189,7 +214,8 @@ export function mark({ detail = 'full', tone = 'navy', ink = '#000', ground = '#
   } else {
     const gid = id + 'g';
     // the website's K: both foils, one shown at a time (--kc-dk / --kc-lt)
-    if (cssTone) body += `<path d="${K.d}" fill="url(#kc-gold)" style="display:var(--kc-dk,inline)"/><path d="${K.d}" fill="url(#kc-gold-light)" style="display:var(--kc-lt,none)"/>`;
+    if (!withK) { /* the feather alone */ }
+    else if (cssTone) body += `<path d="${K.d}" fill="url(#kc-gold)" style="display:var(--kc-dk,inline)"/><path d="${K.d}" fill="url(#kc-gold-light)" style="display:var(--kc-lt,none)"/>`;
     else { defs += goldGradient(gid, light); body += `<path d="${K.d}" fill="url(#${gid})"/>`; }
     for (const k of ORDER) {
       if (!fills[k]) continue;
@@ -199,6 +225,11 @@ export function mark({ detail = 'full', tone = 'navy', ink = '#000', ground = '#
     }
     body += ey.body;
     body += cssTone ? `<path d="${q}" style="fill:var(--kc-q,${colours.quill})"/>` : `<path d="${q}" fill="${light ? colours.quillLight : colours.quill}"/>`;
+  }
+  if (angle) {
+    const c = Math.cos((angle * Math.PI) / 180), sn = Math.sin((angle * Math.PI) / 180);
+    pts.forEach((p, i) => { pts[i] = [p[0] * c - p[1] * sn, p[0] * sn + p[1] * c]; });
+    body = `<g transform="rotate(${angle})">${body}</g>`;
   }
   const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
   const pad = full ? 8 : 14;

@@ -12,8 +12,9 @@
 //   node scripts/make-logo.mjs
 //
 // Writes public/brand/* (the logo files and the brand sheet), src/data/logo.json
-// (the drawings for the site's BrandLogo, BrandMark and LogoDefs), the favicons,
-// the app icons and the share image (public/og.jpg).
+// (the drawings for the site's BrandLogo, BrandMark and LogoDefs), the feather
+// for the page change (src/assets/feather.svg), the favicons, the app icons and
+// the share image (public/og.jpg).
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -156,6 +157,15 @@ writeFileSync(root('src/data/logo.json'), JSON.stringify({
   mark: { viewBox: site.box.join(' '), defs: site.defs, body: site.body },
   flags: { viewBox: `0 0 ${siteFlags.w} ${siteFlags.h}`, defs: siteFlags.defs, body: siteFlags.body, names: FLAGS.map(([, n]) => n) },
 }) + '\n');
+
+// The feather alone, turned to lean forward, for the website's page change: it
+// sweeps across the screen drawing the navy curtain behind it (Base.astro).
+const sweep = mark({ withK: false, angle: 60, id: 'kc-w' });
+{
+  const [x, y, w, h] = sweep.box;
+  mkdirSync(root('src/assets'), { recursive: true });
+  writeFileSync(root('src/assets/feather.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${Math.round(w)}" height="${Math.round(h)}"><defs>${sweep.defs}</defs>${sweep.body}</svg>\n`);
+}
 
 // ---------- Raster icons ----------
 const png = (svgText, size) => sharp(Buffer.from(svgText), { density: 72 * Math.max(1, size / 64) }).resize(size, size).png({ compressionLevel: 9 }).toBuffer();
