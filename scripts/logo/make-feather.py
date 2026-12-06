@@ -1,4 +1,4 @@
-# Traces the feather of the client's reference logo (scripts/logo/reference-k.jpg)
+# Traces the feather of the client's reference logo (scripts/logo/client-logo.jpg)
 # into strands for the mark, so the drawn feather follows the same lines.
 #
 #   pip install numpy scipy pillow
@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 S, OX, OY = 0.825, 425, 313   # K units -> reference pixels (cap height 1000 -> 825 px)
 geo = json.loads(subprocess.check_output(['node', '--input-type=module', '-e',
     "import { K, EYE, QUILL } from './mark.mjs'; console.log(JSON.stringify({ k: K.d, eye: EYE.outer, quill: QUILL }))"], cwd=HERE))
-im = np.asarray(Image.open(os.path.join(HERE, 'reference-k.jpg')).convert('RGB')).astype(float) / 255
+im = np.asarray(Image.open(os.path.join(HERE, 'client-logo.jpg')).convert('RGB')).astype(float) / 255
 H, W = im.shape[:2]
 
 def flatten(d, steps=16):

@@ -1,21 +1,35 @@
 ---
-// The Krish Consultancy logo (scripts/make-logo.mjs): the gold K with the
-// peacock feather whose eye holds a globe, the name beside it in live type and,
-// under the name and as wide as it, the flags of the six countries the site
-// does visas for. The name is real text, so it names the link around the logo.
-// tone: "dark" for navy grounds, "light" for paper. flags: show the flag strip.
-// Its size comes from CSS (--logo-h, the mark's height); height only sets the
-// drawings' width and height attributes, so they keep their shape before the
-// CSS loads. Needs <LogoDefs/>, which Base renders on every page.
+// The Krish Consultancy logo, as the client designed it
+// (scripts/logo/client-logo.jpg): the gold K with the peacock feather, lifted
+// off its navy by scripts/make-logo.mjs, and the name in Montserrat Regular as
+// in the client's logo, in live type. The name is real text, so it names the
+// link around the logo, and the K is an image with empty alt.
+// layout: "wide", the name beside the K (header, menu); "stacked", under it,
+// as the client set it (footer).
+// tone: "dark" for navy grounds; "light" for paper, where the K sits on a navy
+// tile, as the feather's dark heart is see-through.
+// flags: the flag strip under the name, on wide screens (header).
+// Its size comes from CSS (--logo-h, the K's height); height is the largest it
+// is drawn at, to pick the image files and set its width and height.
 import logo from '../data/logo.json';
-interface Props { class?: string; height?: number; tone?: 'dark' | 'light'; flags?: boolean }
-const { class: className, height = 48, tone = 'dark', flags = true } = Astro.props;
-const [, , mw, mh] = logo.mark.viewBox.split(' ').map(Number);
+import { url } from '../lib/url';
+interface Props {
+  class?: string;
+  height?: number;
+  layout?: 'wide' | 'stacked';
+  tone?: 'dark' | 'light';
+  flags?: boolean;
+  eager?: boolean;
+}
+const { class: className, height = 48, layout = 'wide', tone = 'dark', flags = false, eager = false } = Astro.props;
+const { width: mw, height: mh, heights } = logo.mark;
+const w = (h: number) => Math.round((h * mw) / mh);
+const srcset = heights.map((h) => `${url(`logo/mark-${h}.webp`)} ${w(h)}w`).join(', ');
 const [, , fw, fh] = logo.flags.viewBox.split(' ').map(Number);
-const nameW = Math.round(height * 0.4 * 8.9);
+const nameW = Math.round(height * 0.4 * 9.4);
 ---
-<span class:list={['logo', `logo--${tone}`, className]}>
-  <svg class="logo__mark" viewBox={logo.mark.viewBox} width={Math.round((height * mw) / mh)} height={height} aria-hidden="true" focusable="false"><use href="#kc-mark" /></svg>
+<span class:list={['logo', `logo--${layout}`, `logo--${tone}`, className]}>
+  <img class="logo__mark" src={url(`logo/mark-${heights[1]}.webp`)} srcset={srcset} sizes={`${w(height)}px`} width={w(height)} height={height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   <span class="logo__text">
     <span class="logo__name">Krish Consultancy</span>
     {flags && <svg class="logo__flags" viewBox={logo.flags.viewBox} width={nameW} height={Math.round((nameW * fh) / fw)} aria-hidden="true" focusable="false"><use href="#kc-flags" /></svg>}

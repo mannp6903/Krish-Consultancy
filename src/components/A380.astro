@@ -4,9 +4,10 @@
 // engines with gold intakes and the name along the upper deck. Drawn for the
 // site in side view, seen from a little above, with contrails streaming back
 // from the engines to the left of the drawing (x < 0). No airline's livery.
-// The tail's K is the logo mark (<LogoDefs/>, rendered by Base on every page).
+// The tail's K is the client's logo: the K and feather (public/logo, made by
+// scripts/make-logo.mjs).
 // Decorative: the page around it says what the business does.
-import logo from '../data/logo.json';
+import { url } from '../lib/url';
 interface Props { class?: string }
 const { class: className } = Astro.props;
 ---
@@ -57,7 +58,7 @@ const { class: className } = Astro.props;
   <!-- the fin -->
   <path d="M320 164 L156 22 C153 19 150 18 146 18 L62 18 C56 18 53 22 54 27 L84 206 Z" fill="url(#a3-fin)"/>
   <path d="M320 164 L156 22 C153 19 150 18 146 18 L62 18" fill="none" stroke="#e2b65c" stroke-width="2.4" stroke-linejoin="round"/>
-  <svg x="98" y="48" width="132" height="132" viewBox={logo.mark.viewBox} class="a380__k"><use href="#kc-mark"/></svg>
+  <image x="98" y="48" width="132" height="132" href={url('logo/mark-192.webp')} class="a380__k"/>
 
   <!-- fuselage -->
   <use href="#a3-hull-path" fill="url(#a3-body)"/>

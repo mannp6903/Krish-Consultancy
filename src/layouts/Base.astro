@@ -166,7 +166,7 @@ const speculation = {
       <div class="site-header" data-header>
         <div class="wrap site-header__inner">
           <a class="brand" href={url('')}>
-            <BrandLogo />
+            <BrandLogo height={52} flags eager />
           </a>
           <nav class="nav" aria-label="Main">
             <ul>
@@ -192,8 +192,8 @@ const speculation = {
           <a class="btn btn--wa header-wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener">
             <Icon name="chat" /> <span>WhatsApp<span class="header-wa__us"> us</span></span>
           </a>
-          <button class="menu-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
-            <Icon name="menu" /> Menu
+          <button class="menu-toggle" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+            <Icon name="menu" />
           </button>
         </div>
       </div>
@@ -211,7 +211,8 @@ const speculation = {
       <div class="drawer__scrim" data-drawer-close aria-hidden="true"></div>
       <div class="drawer__panel">
         <div class="drawer__head">
-          <a class="brand" href={url('')}><BrandLogo height={34} flags={false} /></a>
+          {/* drawn smaller than in the header, from the same image file */}
+          <a class="brand" href={url('')}><BrandLogo height={52} eager /></a>
           <button class="drawer__close" type="button" data-drawer-close><Icon name="close" /> <span class="drawer__close-text">Close</span></button>
         </div>
         <nav aria-label="Main">
@@ -252,7 +253,7 @@ const speculation = {
     <footer class="site-footer">
       <div class="wrap footer__grid">
         <div class="footer__brand">
-          <a class="brand" href={url('')}><BrandLogo height={58} /></a>
+          <a class="brand" href={url('')}><BrandLogo height={120} layout="stacked" /></a>
           <p>Flights, visas, OCI help and holidays from {site.founder} and the team in {office.city}, {office.country}, for travellers anywhere in the world.</p>
           <ul class="footer__social">
             <li><a href={instagram} rel="noopener" aria-label={`Instagram @${site.instagram}`}><Icon name="instagram" /></a></li>

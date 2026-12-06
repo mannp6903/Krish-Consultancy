@@ -1,5 +1,9 @@
-// The Krish Consultancy mark, drawn in code after the client's own logo
-// (scripts/logo/reference-k.jpg): a gold serif K (high-contrast, like a Roman
+// The feather that sweeps across the screen on a page change, and the flag
+// strip under the name in the header (scripts/make-logo.mjs). The mark was once
+// drawn here in code after the client's own logo; the site now uses the logo
+// itself, and only the feather (withK: false) and the flags are still drawn.
+// The drawing follows the client's logo
+// (scripts/logo/client-logo.jpg): a gold serif K (high-contrast, like a Roman
 // inscription capital: a heavy stem, a hairline arm and a leg that ends in a
 // broad foot), with a peacock feather (mor pankh: Krish, for Krishna, who wears
 // one in his hair) laid across it. The feather's eye sits on the stem; its
