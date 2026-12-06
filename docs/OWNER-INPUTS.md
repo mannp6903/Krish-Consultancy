@@ -54,4 +54,5 @@ These describe how the business works, so they need his word before launch:
 
 ## 7. Every three months
 
-- [ ] Re-open every official link on the visa pages, the OCI pages and the US visa guide, and update the `checkedOn` dates (`src/data/visas.ts`, `src/data/oci.ts`, `src/pages/guides/us-visa-kenya.astro`). Last full check: **4 December 2026** for visas and the US guide, **3 December 2026** for OCI.
+- [ ] Re-open every official link on the visa pages, the OCI pages and the US visa guide, and update the `checkedOn` dates (`src/data/visas.ts`, `src/data/oci.ts`, `src/pages/guides/us-visa-kenya.astro`). Last full check: **4 December 2026** for visas and the US guide, **6 December 2026** for OCI and India (the US guide's embassy rules and the Canada study permit rule were also re-read that day).
+- [ ] **In early January 2027, rebuild and republish the site.** The OCI pages mention the High Commission's one-time waiver of the late passport-update fee, which ends on 31 December 2026; a build made after that date leaves the note out by itself.
