@@ -339,13 +339,19 @@ const speculation = {
       document.querySelectorAll<HTMLElement>('[data-drop]').forEach((drop) => {
         const btn = drop.querySelector<HTMLButtonElement>('[data-drop-toggle]');
         if (!btn) return;
+        // hovered: the list is already open, so the click that usually follows
+        // keeps it open instead of shutting it again
+        let hovered = false;
         const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); drop.classList.toggle('is-open', open); };
-        btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+        btn.addEventListener('click', () => {
+          if (hovered) { hovered = false; set(true); return; }
+          set(btn.getAttribute('aria-expanded') !== 'true');
+        });
         drop.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drop.classList.contains('is-open')) { set(false); btn.focus(); } });
         drop.addEventListener('focusout', (e) => { if (!drop.contains(e.relatedTarget as Node)) set(false); });
         document.addEventListener('click', (e) => { if (!drop.contains(e.target as Node)) set(false); });
-        drop.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') set(true); });
-        drop.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') set(false); });
+        drop.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = true; set(true); } });
+        drop.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovered = false; set(false); } });
       });
 
       // The menu behaves as a modal dialog: focus stays inside, Escape, the

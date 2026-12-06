@@ -28,11 +28,11 @@ const {
         >
           <Photo name={d.photo} decorative sizes={d.size ? '(min-width: 900px) 50vw, 100vw' : '(min-width: 900px) 25vw, 50vw'} />
           <span class="dest__route"><span class="visually-hidden">From </span>{d.from}<Icon name="plane" /><span class="visually-hidden"> to </span>{d.to}</span>
-          <span class="dest__body">
+          <div class="dest__body">
             <h3>{d.name}</h3>
             <p>{d.note}</p>
             <span class="dest__cta"><Icon name="chat" /> Get fares</span>
-          </span>
+          </div>
         </a>
       ))}
     </div>

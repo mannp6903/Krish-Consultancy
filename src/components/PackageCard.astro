@@ -14,7 +14,7 @@ const Heading = headingLevel;
     <p class="ticket__route"><span>{pkg.routeFrom}</span><Icon name="plane" /><span>{pkg.routeTo}</span></p>
     <Heading>{pkg.name}</Heading>
     <p>{pkg.summary}</p>
-    <ul class="chips" aria-label="Included">
+    <ul class="chips">
       {pkg.includes.slice(0, 4).map((i) => <li>{i}</li>)}
     </ul>
   </div>

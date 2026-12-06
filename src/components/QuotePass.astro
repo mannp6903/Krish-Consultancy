@@ -58,7 +58,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
       <div class="pass__route">
         <div class="code-field">
           <label for="q-from">From</label>
-          <input id="q-from" name="from" list="airport-list" value="NBO" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <input type="text" id="q-from" name="from" list="airport-list" value="NBO" autocomplete="off" autocapitalize="characters" spellcheck="false" />
         </div>
         <div class="flightpath" aria-hidden="true">
           <svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid meet" data-flightpath>
@@ -75,7 +75,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
         </div>
         <div class="code-field code-field--to">
           <label for="q-to">To</label>
-          <input id="q-to" name="to" list="airport-list" placeholder="LHR" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="q-error q-hint" />
+          <input type="text" id="q-to" name="to" list="airport-list" placeholder="LHR" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="q-error q-hint" />
         </div>
       </div>
       <p class="visually-hidden" id="q-hint">Type a city or a three-letter airport code.</p>
@@ -178,7 +178,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
   <div class="pass__stub">
     <div class="field">
       <label for="q-name">Your name</label>
-      <input id="q-name" name="name" autocomplete="name" placeholder="As on your passport" />
+      <input type="text" id="q-name" name="name" autocomplete="name" placeholder="As on your passport" />
     </div>
     <p class="form-error" id="q-error" role="alert" hidden>Add where you are flying to, as a city or airport code.</p>
     <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> <span data-cta-label>{active.cta}</span></button>
@@ -290,7 +290,9 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
         number = kenya.includes(from) ? routing.nairobi : routing.default;
       } else if (current === 'visa') {
         lines = [
-          `Hi Krish Consultancy, I need help with a ${get('v-country')} visa.`,
+          get('v-country') === 'Another country'
+            ? 'Hi Krish Consultancy, I need help with a visa for another country.'
+            : `Hi Krish Consultancy, I need help with a visa for ${get('v-country')}.`,
           `Passport: ${get('v-passport')}`, `Reason: ${get('v-type')}`,
           !!get('v-month') && `Travel month: ${niceMonth(get('v-month'))}`,
           `Applicants: ${get('v-people')}`,
