@@ -1,0 +1,19 @@
+---
+// One bank of the cloud sea: two identical tiles side by side, so sliding the
+// bank left by half its width brings it back to where it started.
+import { W, H, clouds, type CloudBank } from '../lib/sky';
+interface Props { bank: CloudBank }
+const { bank } = Astro.props;
+const { path, mid } = clouds[bank];
+---
+<div class={`sky__clouds sky__clouds--${bank}`}>
+  <svg viewBox={`0 0 ${W * 2} ${H}`} preserveAspectRatio="xMinYMax meet" focusable="false">
+    <defs>
+      <linearGradient id={`cloud-${bank}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="sky__cloud-top" /><stop offset={mid} class="sky__cloud-mid" /><stop offset="1" class="sky__cloud-base" />
+      </linearGradient>
+    </defs>
+    <path d={path} fill={`url(#cloud-${bank})`} />
+    <path d={path} fill={`url(#cloud-${bank})`} transform={`translate(${W} 0)`} />
+  </svg>
+</div>

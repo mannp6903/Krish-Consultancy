@@ -1,0 +1,41 @@
+---
+// What stands in an inner page's sky: a landmark of the place the page is
+// about, rising out of the cloud sea as a silhouette against the sunset (by
+// moonlight in dark mode). The outlines are in src/data/skylines.json, made by
+// scripts/skylines/make-skylines.py: traced from the site's own photographs, or
+// drawn. Tall towers carry a red warning light, and the balloon over the Mara
+// drifts. The 'plane' scene is the home page's A380, further off.
+// Decorative: the banner's title says what the page is.
+import A380 from './A380.astro';
+import skylines from '../data/skylines.json';
+import type { Scene } from '../lib/scenes';
+interface Props { scene: Scene }
+const { scene } = Astro.props;
+const s = scene in skylines ? skylines[scene as keyof typeof skylines] : undefined;
+const beacon = s && 'beacon' in s ? (s.beacon as number[]) : undefined;
+const drift = s && 'float' in s ? (s.float as string) : undefined;
+---
+{s && (
+  <div class={`skyline skyline--${scene}`} style={`--ar:${(s.w / s.h).toFixed(3)}`}>
+    <svg viewBox={`0 0 ${s.w} ${s.h}`} preserveAspectRatio="xMaxYMax meet" focusable="false">
+      <defs>
+        <linearGradient id="skyline-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="skyline__top" /><stop offset="1" class="skyline__base" />
+        </linearGradient>
+        {beacon && (
+          <radialGradient id="skyline-lamp">
+            <stop offset="0" stop-color="#ff7a66" /><stop offset=".25" stop-color="#ff4a36" stop-opacity=".8" /><stop offset="1" stop-color="#ff4a36" stop-opacity="0" />
+          </radialGradient>
+        )}
+      </defs>
+      <path class="skyline__land" d={s.d} fill="url(#skyline-fill)" />
+      {drift && <g class="skyline__drift"><path d={drift} fill="url(#skyline-fill)" /></g>}
+      {beacon && <circle class="skyline__beacon" cx={(beacon[0] / 100) * s.w} cy={(beacon[1] / 100) * s.h} r={Math.max(s.h * 0.035, 9)} fill="url(#skyline-lamp)" />}
+    </svg>
+  </div>
+)}
+{scene === 'plane' && (
+  <div class="skyline skyline--plane">
+    <div class="skyline__plane"><A380 sizes="(min-width: 760px) 34vw, 70vw" /></div>
+  </div>
+)}

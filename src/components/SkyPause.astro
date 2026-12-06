@@ -1,0 +1,10 @@
+---
+// Pauses everything that moves in the sky (src/scripts/sky.ts does the work).
+// Hidden with reduced motion, when nothing moves.
+---
+<button class="sky__pause" type="button" aria-pressed="false" data-sky-pause>
+  <svg class="sky__pause-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13M16 5.5v13" /></svg>
+  <svg class="sky__play-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5 18.5 12 8 18.5Z" /></svg>
+  <span class="visually-hidden">Pause the moving background</span>
+</button>
+<script>import '../scripts/sky';</script>

@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Photo from '../../components/Photo.astro';
+import { sceneFor } from '../../lib/scenes';
 import PhotoHero from '../../components/PhotoHero.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Checklist from '../../components/Checklist.astro';
@@ -30,7 +31,7 @@ const trip = {
   schema={[trip]}
   waMessage={`Hi Krish Consultancy, I am interested in the ${p.name} package.`}
 >
-  <PhotoHero photo={p.photo} title={p.name} lead={p.summary}>
+  <PhotoHero scene={sceneFor(p.photo)} title={p.name} lead={p.summary}>
   </PhotoHero>
 
   <section class="section">

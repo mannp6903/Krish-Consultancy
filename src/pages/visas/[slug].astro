@@ -5,6 +5,7 @@ import Checklist from '../../components/Checklist.astro';
 import Notice from '../../components/Notice.astro';
 import { visas, type Visa } from '../../data/visas';
 import { url } from '../../lib/url';
+import { sceneFor } from '../../lib/scenes';
 import PhotoHero from '../../components/PhotoHero.astro';
 import { serviceSchema } from '../../lib/schema';
 
@@ -27,7 +28,7 @@ const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
   waMessage={`Hi Krish Consultancy, I need help with a visa for ${v.country}.`}
   schema={[service]}
 >
-  <PhotoHero photo={v.photo} title={`${v.country} visa help`} lead={v.summary}>
+  <PhotoHero scene={sceneFor(v.photo)} title={`${v.country} visa help`} lead={v.summary}>
   </PhotoHero>
 
   <section class="section">

@@ -1,17 +1,23 @@
 ---
-// The banner at the top of every inner page: a photograph under a navy veil,
-// the page title and lead, and the breadcrumb trail (set on the Base layout).
-// The header rides over it. `compact` suits long article and legal titles;
-// `overlap` leaves room for a card that rises over the banner's foot.
-import Photo from './Photo.astro';
-import type { PhotoName } from '../data/photos';
+// The banner at the top of every inner page, in the home page's sky: sunset
+// over a sea of cloud (night in dark mode), and rising out of the clouds
+// something that belongs to the page (see Skyline.astro). The title, the rule,
+// the lead and the breadcrumb trail (set on the Base layout) sit above the
+// clouds; the header rides over the top. `compact` suits long article and
+// legal titles; `overlap` leaves room for a card that rises over the foot.
+import SkyScene from './SkyScene.astro';
+import SkyPause from './SkyPause.astro';
+import Skyline from './Skyline.astro';
+import type { Scene } from '../lib/scenes';
 import { url } from '../lib/url';
-interface Props { photo: PhotoName; title: string; lead?: string; alt?: string; overlap?: boolean; compact?: boolean }
-const { photo, title, lead, alt, overlap = false, compact = false } = Astro.props;
+interface Props { scene: Scene; title: string; lead?: string; overlap?: boolean; compact?: boolean }
+const { scene, title, lead, overlap = false, compact = false } = Astro.props;
 const crumbs = Astro.locals.crumbs ?? [];
 ---
-<section class:list={['photo-hero', { 'photo-hero--overlap': overlap, 'photo-hero--compact': compact }]}>
-  <Photo name={photo} priority sizes="100vw" alt={alt} />
+<section class:list={['photo-hero', `photo-hero--${scene}`, { 'photo-hero--overlap': overlap, 'photo-hero--compact': compact }]} data-sky>
+  <SkyScene wisps={scene === 'plane'} shade>
+    <Skyline scene={scene} />
+  </SkyScene>
   <div class="wrap photo-hero__inner">
     <h1>{title}</h1>
     <span class="divider" aria-hidden="true"></span>
@@ -28,4 +34,5 @@ const crumbs = Astro.locals.crumbs ?? [];
       </nav>
     )}
   </div>
+  <SkyPause />
 </section>

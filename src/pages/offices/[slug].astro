@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import OfficeCard from '../../components/OfficeCard.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Icon from '../../components/Icon.astro';
+import { sceneFor } from '../../lib/scenes';
 import PhotoHero from '../../components/PhotoHero.astro';
 import { site, offices, type Office } from '../../data/site';
 import { url } from '../../lib/url';
@@ -44,7 +45,7 @@ const links = [
   schema={[local]}
   waMessage={`Hi Krish Consultancy ${o.city}, I have a question.`}
 >
-  <PhotoHero photo={o.photo} title={`Krish Consultancy in ${o.city}`} lead={o.intro}>
+  <PhotoHero scene={sceneFor(o.photo)} title={`Krish Consultancy in ${o.city}`} lead={o.intro}>
   </PhotoHero>
   <section class="section">
     <div class="wrap split">
