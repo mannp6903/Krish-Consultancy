@@ -19,7 +19,7 @@ Founder: Dhruv Patel. Office: Nairobi, Kenya, serving travellers worldwide. Open
 - [India visa help](https://mannp6903.github.io/Krish-Consultancy/visas/india/)
 
 ## OCI pages
-- [OCI: New OCI card](https://mannp6903.github.io/Krish-Consultancy/oci/new-application/): For people of Indian origin, and spouses of Indian citizens or OCI cardholders, applying for the first time.
+- [OCI: New OCI card](https://mannp6903.github.io/Krish-Consultancy/oci/new-application/): For people of Indian origin, and spouses of Indian citizens or OCI cardholders married for at least two years, applying for the first time.
 - [OCI: New passport update](https://mannp6903.github.io/Krish-Consultancy/oci/new-passport/): Link your new passport number to your existing OCI card.
 - [OCI: Address or occupation change](https://mannp6903.github.io/Krish-Consultancy/oci/address-occupation/): Update the address or occupation recorded on your OCI.
 - [OCI: Name, date of birth or nationality change](https://mannp6903.github.io/Krish-Consultancy/oci/personal-details/): Correct or change personal details on your OCI, such as your name after marriage.
