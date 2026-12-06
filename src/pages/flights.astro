@@ -19,17 +19,17 @@ const routes = [
 const service = serviceSchema(Astro.site, 'flights/', {
   name: 'Flight bookings',
   serviceType: 'Flight booking',
-  description: 'Flights from Nairobi, Ahmedabad and worldwide, with the full price, baggage and change rules sent on WhatsApp before anything is booked.',
+  description: 'Flights from Nairobi and anywhere in the world, with the full price, baggage and change rules sent on WhatsApp before anything is booked.',
 });
 ---
 <Base
   title="Flight bookings from Nairobi and worldwide"
-  description="Flights from Nairobi, Ahmedabad and worldwide, with the full price, baggage and change rules sent on WhatsApp before anything is booked."
+  description="Flights from Nairobi and anywhere in the world, with the full price, baggage and change rules sent on WhatsApp before anything is booked."
   crumbs={[{ label: 'Flights' }]}
   waMessage="Hi Krish Consultancy, I would like a flight quote."
   schema={[service]}
 >
-  <PhotoHero photo="window-wing" overlap title="Flights from Nairobi, Ahmedabad and anywhere you start" lead="Tell us where and when. We compare airlines and routes, explain the baggage and change rules, and send the full price on WhatsApp before anything is booked." />
+  <PhotoHero photo="window-wing" overlap title="Flights from Nairobi and anywhere you start" lead="Tell us where and when. We compare airlines and routes, explain the baggage and change rules, and send the full price on WhatsApp before anything is booked." />
   <div class="wrap pass-overlap"><QuotePass /></div>
 
   <section class="section">
@@ -48,7 +48,7 @@ const service = serviceSchema(Astro.site, 'flights/', {
   <section class="section section--white" aria-labelledby="routes-title">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="routes-title">Routes from Nairobi and Ahmedabad</h2>
+        <h2 id="routes-title">Popular routes</h2>
         <p>Tap a route to ask for today's fare. Different city? Use the quote form or send us a message.</p>
       </div>
       <ul class="services">

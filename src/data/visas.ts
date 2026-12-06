@@ -10,6 +10,8 @@ export type Visa = {
   photo: PhotoName;
   route: string;
   country: string;
+  /** How the government is named in a sentence: 'Only the Canadian government decides'. */
+  government: string;
   flag: string;
   summary: string;
   /** Search result description, 70 to 165 characters. */
@@ -39,13 +41,14 @@ export const visas: Visa[] = [
     photo: 'toronto',
     route: 'YYZ',
     country: 'Canada',
+    government: 'Canadian government',
     flag: 'ca',
     summary:
       'Visitor visas for family visits and holidays, study permits for students, and the Super Visa for parents and grandparents of Canadian citizens and permanent residents.',
     types: [
       { name: 'Visitor visa', who: 'Holidays, family visits, short business trips' },
       { name: 'Super Visa', who: 'Parents and grandparents staying longer with family' },
-      { name: 'Study permit', who: 'Students with a letter of acceptance from a Canadian school' },
+      { name: 'Study permit', who: 'Students with a letter of acceptance from a Canadian school; most also need a provincial attestation letter' },
     ],
     documents: [
       ...commonDocs,
@@ -53,7 +56,10 @@ export const visas: Visa[] = [
       'Travel history: previous visas and entry stamps',
     ],
     extraSteps: ['Most applicants give fingerprints and a photo (biometrics) at a visa application centre.'],
-    official: [{ label: 'Visit Canada (IRCC)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html' }],
+    official: [
+      { label: 'Visit Canada (IRCC)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada.html' },
+      { label: 'Study permit documents (IRCC)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents.html' },
+    ],
     checkedOn: '4 December 2026',
   },
   {
@@ -63,6 +69,7 @@ export const visas: Visa[] = [
     photo: 'new-york',
     route: 'JFK',
     country: 'United States',
+    government: 'US government',
     flag: 'us',
     summary:
       'B1/B2 visitor visas for tourism, family and business, and F-1 student visas, including help preparing the DS-160 form and getting ready for the embassy interview.',
@@ -89,6 +96,7 @@ export const visas: Visa[] = [
     photo: 'london',
     route: 'LHR',
     country: 'United Kingdom',
+    government: 'UK government',
     flag: 'gb',
     summary:
       'Standard Visitor visas for holidays, family visits and business, and Student visas, with the online form, document bundle and appointment handled for you.',
@@ -111,6 +119,7 @@ export const visas: Visa[] = [
     photo: 'sydney',
     route: 'SYD',
     country: 'Australia',
+    government: 'Australian government',
     flag: 'au',
     summary:
       'Visitor visas for holidays and family visits, and Student visas, prepared and lodged online with a complete, well-organised set of documents.',
@@ -130,6 +139,7 @@ export const visas: Visa[] = [
     photo: 'dubai',
     route: 'DXB',
     country: 'United Arab Emirates',
+    government: 'UAE government',
     flag: 'ae',
     summary:
       'Tourist visas for Dubai and the other emirates, applied for before you fly. Included in our Dubai packages, or arranged on its own.',
@@ -150,6 +160,7 @@ export const visas: Visa[] = [
     photo: 'taj-mahal',
     route: 'DEL',
     country: 'India',
+    government: 'Indian government',
     flag: 'in',
     summary:
       'Indian e-Visas for Kenyans and other eligible passport holders visiting family, travelling or doing business. If you are of Indian origin, an OCI card may suit you better.',
@@ -165,9 +176,12 @@ export const visas: Visa[] = [
     ],
     extraSteps: [
       'OCI cardholders do not need a visa to visit India.',
-      'Before you land, foreigners and OCI cardholders can fill in India’s e-Arrival card online on the official portal.',
+      'Before you land, every foreign national, OCI cardholders included, must fill in India’s free e-Arrival card online.',
     ],
-    official: [{ label: 'Indian e-Visa portal', url: 'https://indianvisaonline.gov.in/evisa/' }],
-    checkedOn: '4 December 2026',
+    official: [
+      { label: 'Indian e-Visa portal', url: 'https://indianvisaonline.gov.in/evisa/' },
+      { label: 'India e-Arrival card', url: 'https://indianvisaonline.gov.in/earrival/' },
+    ],
+    checkedOn: '6 December 2026',
   },
 ];

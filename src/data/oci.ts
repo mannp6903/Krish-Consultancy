@@ -7,13 +7,23 @@ export const ociSources = {
   misc: 'https://hcinairobi.gov.in/eoinrb_pages/NTY0',
   portal: 'https://ociservices.gov.in/',
   appointment: 'https://hcinairobi.gov.in/getappointment',
+  /** Consular notice of 3 November 2026: the late passport-update penalty is waived for a time. */
+  waiverNotice: 'https://www.hcinairobi.gov.in/public_files/assets/pdf/Consular_Notice_Waiver_of_penalty_for_delays_in_Updation_on_e_OCI_Portal.pdf',
+  faq: 'https://ociservices.gov.in/onlineOCI/faq',
 };
 
-export const ociCheckedOn = '3 December 2026';
+export const ociCheckedOn = '6 December 2026';
 
 /** The passport-update fee after the free three months, as the High Commission lists it on
  *  ociSources.misc ("Ksh. 3230 equivalent to USD 25 + ICWF"). Update it when that page changes. */
 export const ociLateUpdateFee = 'KSh 3,230 (USD 25 plus the ICWF charge)';
+
+/** The one-time waiver of that fee announced in ociSources.waiverNotice. It is shown only on
+ *  builds made before it ends, so a rebuild after 31 December 2026 drops it by itself. */
+export const ociLateFeeWaiver = {
+  text: 'The Government of India has waived the late fee, as a one-time measure, for fresh applications made between 1 November and 31 December 2026.',
+  active: Date.now() <= Date.parse('2026-12-31T23:59:59+03:00'),
+};
 
 export type OciService = {
   slug: string;
@@ -37,7 +47,7 @@ export const ociServices: OciService[] = [
       'Apply for a new OCI card in Kenya: who qualifies, the documents, the photo rules and the in-person appointment at the High Commission of India in Nairobi.',
     name: 'New OCI card',
     title: 'Apply for a new OCI card',
-    short: 'For people of Indian origin, and spouses of Indian citizens or OCI cardholders, applying for the first time.',
+    short: 'For people of Indian origin, and spouses of Indian citizens or OCI cardholders married for at least two years, applying for the first time.',
     visit: 'yes',
     visitNote:
       'Yes. The High Commission only accepts applications from the applicant in person, with an appointment. We prepare everything, but we cannot submit for you.',
@@ -70,7 +80,7 @@ export const ociServices: OciService[] = [
     visit: 'depends',
     visitNote:
       'Not if you update within three months of getting the new passport. After three months, you visit the High Commission after your application is checked.',
-    feeNote: `Free within three months of the new passport. After that, the High Commission lists ${ociLateUpdateFee}. Check their page for the current fee.`,
+    feeNote: `Free within three months of the new passport. After that, the High Commission lists ${ociLateUpdateFee}.${ociLateFeeWaiver.active ? ` ${ociLateFeeWaiver.text}` : ''} Check their page for the current fee.`,
     steps: [
       'We log in to the OCI Services portal and verify your profile with your last linked passport number, OCI card number and date of birth.',
       'We choose passport particulars update, complete the form and upload your documents.',
@@ -120,6 +130,7 @@ export const ociServices: OciService[] = [
     ],
     documents: [
       'Current passport and a copy (plus proof of residence if you are not Kenyan)',
+      'Citizenship certificate',
       'Old OCI card and the old passport linked to it, originals and copies',
       'For a name change: deed poll, gazette notification or sworn affidavit',
       'Marriage certificate and a copy of your spouse’s passport, if relevant',

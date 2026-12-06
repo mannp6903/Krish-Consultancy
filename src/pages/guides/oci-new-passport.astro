@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Checklist from '../../components/Checklist.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import { guides, articleSchema } from '../../data/guides';
-import { ociSources, ociCheckedOn, ociLateUpdateFee } from '../../data/oci';
+import { ociSources, ociCheckedOn, ociLateUpdateFee, ociLateFeeWaiver } from '../../data/oci';
 import { url } from '../../lib/url';
 import PhotoHero from '../../components/PhotoHero.astro';
 const g = guides[1];
@@ -27,6 +27,10 @@ const g = guides[1];
 
         <h2>After three months: a fee and a visit</h2>
         <p>After three months, the High Commission lists a fee of {ociLateUpdateFee}, and you submit and pay at the High Commission once your application has been checked. Fees can change, so check the <a href={ociSources.misc} rel="noopener">official page</a> before you apply.</p>
+        {ociLateFeeWaiver.active && <p><strong>Until 31 December 2026:</strong> {ociLateFeeWaiver.text} See the <a href={ociSources.waiverNotice} rel="noopener">High Commission’s notice</a>.</p>}
+
+        <h2>How long it takes</h2>
+        <p>The High Commission says the update takes six to seven weeks, subject to clearance. You can travel to and from India on your OCI card while the application is being processed.</p>
 
         <h2>How to apply</h2>
         <ol>
@@ -50,7 +54,10 @@ const g = guides[1];
 
         <div class="sources">
           <strong>Sources</strong>
-          <ul><li><a href={ociSources.misc} rel="noopener">High Commission of India, Nairobi: OCI Miscellaneous Services</a></li></ul>
+          <ul>
+            <li><a href={ociSources.misc} rel="noopener">High Commission of India, Nairobi: OCI Miscellaneous Services</a></li>
+            <li><a href={ociSources.waiverNotice} rel="noopener">High Commission of India, Nairobi: consular notice of 3 November 2026</a></li>
+          </ul>
         </div>
       </div>
       <div class="split__aside">
