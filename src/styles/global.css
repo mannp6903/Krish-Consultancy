@@ -278,9 +278,9 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 /* ---------- The logo (scripts/make-logo.mjs) ----------
    The client's own logo: the gold K with the peacock feather (an image, lifted
    off the logo's navy) and the name in Montserrat Regular, gold, as in their
-   design. Wide: the name beside the K (header, menu), with the flag strip
-   under it on wide screens. Stacked: the name under the K, as the client set
-   it (footer). --logo-h is the K's height. */
+   design, with the flag strip under the name in the header and the footer.
+   Wide: the name beside the K (header, menu). Stacked: the name under the K,
+   as the client set it (footer). --logo-h is the K's height. */
 @font-face {
   font-family: 'KC Logo'; src: url('../assets/fonts/kc-logo.woff2') format('woff2');
   font-weight: 400; font-display: swap;
@@ -295,9 +295,10 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
   background: linear-gradient(90deg, #cfa959, #e0c27a 20%, #f1d892 38%, #f0d692 55%, #e5c781 72%, #d0ac5e);
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.logo__flags { display: block; width: 100%; height: auto; }
+/* as wide as the name: the strip takes no width of its own */
+.logo__flags { display: block; width: 100%; height: auto; contain: inline-size; }
 .logo--stacked { flex-direction: column; gap: calc(var(--logo-h) * 0.13); }
-.logo--stacked .logo__text { justify-items: center; }
+.logo--stacked .logo__text { justify-items: center; row-gap: calc(var(--logo-h) * 0.07); }
 .logo--stacked .logo__name { font-size: calc(var(--logo-h) * 0.138); }
 /* on white: the K on a navy tile, the name in navy */
 .logo--light .logo__mark { box-sizing: border-box; padding: calc(var(--logo-h) * 0.1); border-radius: calc(var(--logo-h) * 0.16); background: var(--navy); }
@@ -330,9 +331,8 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .site-header__inner { display: flex; align-items: center; gap: 1rem; min-height: var(--head-h); }
 .brand { display: flex; align-items: center; text-decoration: none; color: var(--gold); margin-right: auto; }
 .brand:hover { color: var(--gold); }
-.site-header .logo { --logo-h: 40px; }
-.site-header .logo__flags { display: none; }
-@media (min-width: 900px) { .site-header .logo { --logo-h: 52px; } .site-header .logo__flags { display: block; } }
+.site-header .logo { --logo-h: 42px; }
+@media (min-width: 900px) { .site-header .logo { --logo-h: 52px; } }
 @media (max-width: 370px) { .site-header .logo { --logo-h: 36px; } }
 .site-header.is-stuck {
   position: fixed; inset: 0 0 auto; background: rgb(11 41 64 / 0.97); border-bottom-color: rgb(226 182 92 / 0.35);

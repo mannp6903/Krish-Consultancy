@@ -8,7 +8,7 @@
 // as the client set it (footer).
 // tone: "dark" for navy grounds; "light" for paper, where the K sits on a navy
 // tile, as the feather's dark heart is see-through.
-// flags: the flag strip under the name, on wide screens (header).
+// flags: the flag strip under the name, as wide as it (header, footer).
 // Its size comes from CSS (--logo-h, the K's height); height is the largest it
 // is drawn at, to pick the image files and set its width and height.
 import logo from '../data/logo.json';
@@ -26,7 +26,7 @@ const { width: mw, height: mh, heights } = logo.mark;
 const w = (h: number) => Math.round((h * mw) / mh);
 const srcset = heights.map((h) => `${url(`logo/mark-${h}.webp`)} ${w(h)}w`).join(', ');
 const [, , fw, fh] = logo.flags.viewBox.split(' ').map(Number);
-const nameW = Math.round(height * 0.4 * 9.4);
+const nameW = Math.round(height * (layout === 'stacked' ? 0.138 : 0.4) * 9.4); // the name's width
 ---
 <span class:list={['logo', `logo--${layout}`, `logo--${tone}`, className]}>
   <img class="logo__mark" src={url(`logo/mark-${heights[1]}.webp`)} srcset={srcset} sizes={`${w(height)}px`} width={w(height)} height={height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />

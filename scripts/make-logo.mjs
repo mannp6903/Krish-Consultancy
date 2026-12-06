@@ -125,26 +125,56 @@ sizes.forEach((s, i) => {
 });
 writeFileSync(pub('favicon.ico'), Buffer.concat([head, ...pngs]));
 
-// ---------- The wide logo ----------
+// ---------- The flags and the wide logo ----------
+// The flag strip under the name (Kenya, then the visa countries), drawn at a
+// width in pixels, with the light hairline it has on navy.
+async function flagStrip(width) {
+  const f = flags({ width: 600, id: 'rf', outline: 'rgba(255,255,255,.35)' });
+  const svgText = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.w} ${f.h}" width="${f.w}" height="${f.h}"><defs>${f.defs}</defs>${f.body}</svg>`;
+  return sharp(Buffer.from(svgText), { density: Math.ceil(72 * Math.max(1, width / 600) * 2) }).resize({ width, kernel: 'lanczos3' }).png().toBuffer({ resolveWithObject: true });
+}
+
 // The name beside the mark, as in the website header: its capitals 0.28 of the
-// mark's height, centred on it. Made of the client's own pixels.
-async function wideLogo(markH, { background } = {}) {
+// mark's height. Without flags the capitals are centred on the mark; with
+// them, the name and the strip under it (as wide as the name) together.
+// Made of the client's own pixels.
+async function wideLogo(markH, { background, withFlags = false } = {}) {
   const gap = Math.round(markH * 0.2);
   const s = (markH * 0.28) / NAME_CAP;
   const m = await sharp(art.mark.buffer).resize({ height: markH, kernel: 'lanczos3' }).toBuffer({ resolveWithObject: true });
   const n = await sharp(art.name.buffer).resize({ width: Math.round(art.name.width * s), kernel: 'lanczos3' }).toBuffer({ resolveWithObject: true });
+  const f = withFlags ? await flagStrip(n.info.width) : null;
+  const rowGap = Math.round(markH * 0.08);
+  const nameTop = f
+    ? Math.round((markH - (n.info.height + rowGap + f.info.height)) / 2)
+    : Math.round(markH / 2 - (NAME_CAP_TOP + NAME_CAP / 2) * s);
+  const flagTop = f ? nameTop + n.info.height + rowGap : 0;
+  const y0 = Math.min(0, nameTop); // if the name and flags are taller than the mark
   const width = m.info.width + gap + n.info.width;
-  const nameTop = Math.round(markH / 2 - (NAME_CAP_TOP + NAME_CAP / 2) * s);
-  const height = Math.max(markH, nameTop + n.info.height);
+  const height = Math.max(markH, nameTop + n.info.height, f ? flagTop + f.info.height : 0) - y0;
   const pad = background ? Math.round(markH * 0.3) : 0;
+  const x = pad + m.info.width + gap, y = pad - y0;
+  const layers = [{ input: m.data, left: pad, top: y }, { input: n.data, left: x, top: y + nameTop }];
+  if (f) layers.push({ input: f.data, left: x, top: y + flagTop });
   return sharp({ create: { width: width + 2 * pad, height: height + 2 * pad, channels: 4, background: background ?? { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([{ input: m.data, left: pad, top: pad }, { input: n.data, left: pad + m.info.width + gap, top: pad + nameTop }])
+    .composite(layers)
     .png({ compressionLevel: 9 });
 }
 
+// The client's logo with the flag strip under the name, as wide as the name.
+// On the logo's navy it is the client's own square, the strip added; clear,
+// it is the logo cut out with the strip under it.
+const FLAG_GAP = 44; // under the name, in the image's pixels
+const strip = await flagStrip(art.name.width);
+const logoWithFlags = {
+  navy: sharp(CLIENT).composite([{ input: strip.data, left: art.name.x, top: art.name.y + art.name.height + FLAG_GAP }]),
+  clear: sharp({ create: { width: art.logo.width, height: art.name.y + art.name.height + FLAG_GAP + strip.info.height - art.logo.y, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: art.logo.buffer, left: 0, top: 0 }, { input: strip.data, left: art.name.x - art.logo.x, top: art.name.y + art.name.height + FLAG_GAP - art.logo.y }]),
+};
+
 // ---------- Share image (1200 x 630) ----------
-// The photo on the right, faded into navy; the wide logo and the home page's
-// headline over a guilloché rosette.
+// The photo on the right, faded into navy; the wide logo with its flags and
+// the home page's headline over a guilloché rosette.
 function rosette(cx, cy, R) {
   const TAU = Math.PI * 2, out = [];
   const path = (f) => {
@@ -176,9 +206,9 @@ ${rosette(250, 470, 420)}
 <g transform="translate(76 300)" fill="${palette.ivory}">${og.lines.map((ln, i) => `<g transform="translate(0 ${r2(i * og.lead)})">${ln.map((run) => `<path transform="translate(${run.x} 0)" d="${run.d}"${run.gold ? ` fill="${palette.gold}"` : ''}/>`).join('')}</g>`).join('')}</g>
 </svg>`;
 const photo = await sharp(root('public/images/hero-plane-1200.webp')).resize(780, H, { fit: 'cover', position: 'right' }).toBuffer();
-const ogLogo = await (await wideLogo(118)).toBuffer();
+const ogLogo = await (await wideLogo(118, { withFlags: true })).toBuffer();
 await sharp({ create: { width: W, height: H, channels: 3, background: palette.navy } })
-  .composite([{ input: photo, left: W - 780, top: 0 }, { input: Buffer.from(ogSvg), left: 0, top: 0 }, { input: ogLogo, left: 70, top: 58 }])
+  .composite([{ input: photo, left: W - 780, top: 0 }, { input: Buffer.from(ogSvg), left: 0, top: 0 }, { input: ogLogo, left: 70, top: 52 }])
   .jpeg({ quality: 84, mozjpeg: true })
   .toFile(pub('og.jpg'));
 
@@ -188,6 +218,10 @@ rmSync(brand, { recursive: true, force: true });
 mkdirSync(brand, { recursive: true });
 copyFileSync(CLIENT, brand + 'krish-consultancy-logo.jpg');
 const files = {
+  'krish-consultancy-logo-flags.jpg': logoWithFlags.navy.jpeg({ quality: 92, mozjpeg: true }),
+  'krish-logo-flags-clear.png': logoWithFlags.clear.png({ compressionLevel: 9 }),
+  'krish-logo-wide-flags-clear.png': await wideLogo(480, { withFlags: true }),
+  'krish-logo-wide-flags-on-navy.png': await wideLogo(480, { withFlags: true, background: palette.ground }),
   'krish-logo-clear.png': sharp(art.logo.buffer).png({ compressionLevel: 9 }),
   'krish-logo-wide-clear.png': await wideLogo(480),
   'krish-logo-wide-on-navy.png': await wideLogo(480, { background: palette.ground }),
@@ -200,6 +234,8 @@ for (const [name, img] of Object.entries(files)) await img.toFile(brand + name);
 await sharp(CLIENT).extract({ left: 3, top: 3, width: 1594, height: 1594 }).resize(720).jpeg({ quality: 86, mozjpeg: true }).toFile(brand + 'sheet-logo.jpg');
 await sharp(art.logo.buffer).resize({ width: 520 }).webp({ quality: 90, alphaQuality: 100 }).toFile(brand + 'sheet-logo-clear.webp');
 await (await wideLogo(140)).webp({ quality: 90, alphaQuality: 100 }).toFile(brand + 'sheet-wide.webp');
+await (await wideLogo(140, { withFlags: true })).webp({ quality: 90, alphaQuality: 100 }).toFile(brand + 'sheet-wide-flags.webp');
+await sharp(await logoWithFlags.navy.clone().toBuffer()).extract({ left: 3, top: 3, width: 1594, height: 1594 }).resize(720).jpeg({ quality: 86, mozjpeg: true }).toFile(brand + 'sheet-logo-flags.jpg');
 await sharp(art.mark.buffer).resize({ height: 300 }).webp({ quality: 90, alphaQuality: 100 }).toFile(brand + 'sheet-mark.webp');
 await sharp(art.name.buffer).resize({ width: 520 }).webp({ quality: 90, alphaQuality: 100 }).toFile(brand + 'sheet-name.webp');
 
@@ -243,12 +279,15 @@ footer{padding:40px 0 64px;color:#3f5165;font-size:.9rem}footer a{color:var(--na
 <main>
 <section><div class="wrap"><h2>Logo files</h2><div class="grid">
 ${tile('sheet-logo.jpg', palette.ground, 'The logo as designed', [['krish-consultancy-logo.jpg', 'JPG']])}
+${tile('sheet-logo-flags.jpg', palette.ground, 'The logo with the flags', [['krish-consultancy-logo-flags.jpg', 'JPG'], ['krish-logo-flags-clear.png', 'Clear PNG']])}
+${tile('sheet-wide-flags.webp', palette.navy, 'Wide with the flags, as in the header', [['krish-logo-wide-flags-clear.png', 'PNG'], ['krish-logo-wide-flags-on-navy.png', 'On navy']])}
 ${tile('sheet-logo-clear.webp', palette.navy, 'The logo, clear background', [['krish-logo-clear.png', 'PNG']])}
-${tile('sheet-wide.webp', palette.navy, 'Wide, as in the header', [['krish-logo-wide-clear.png', 'PNG'], ['krish-logo-wide-on-navy.png', 'On navy']])}
+${tile('sheet-wide.webp', palette.navy, 'Wide, without the flags', [['krish-logo-wide-clear.png', 'PNG'], ['krish-logo-wide-on-navy.png', 'On navy']])}
 ${tile('sheet-mark.webp', palette.navy, 'The K and feather', [['krish-mark-clear.png', 'PNG']])}
 ${tile('sheet-name.webp', palette.navy, 'The name', [['krish-name-clear.png', 'PNG']])}
 ${tile('../icon-512.png', '#e9e4d8', 'App icon', [['../icon-512.png', 'PNG']])}
-</div><p>The files with a clear background are cut from the logo's navy, so they are made for navy and other dark grounds: the dark heart of the feather's eye and the shadows between its strands are see-through. On white or light grounds, use the logo as designed, on its navy square.</p></div></section>
+</div><p>The files with a clear background are cut from the logo's navy, so they are made for navy and other dark grounds: the dark heart of the feather's eye and the shadows between its strands are see-through. On white or light grounds, use the logo as designed, on its navy square.</p>
+<p>The flags under the name are Kenya, where the firm is based, then ${FLAGS.slice(1).map(([, n]) => n).join(', ')}, countries it does visas for. They are a strip of their own, not part of the logo: most countries do not allow national flags in a registered trademark (Paris Convention, Article 6ter), so register the logo without them.</p></div></section>
 <section><div class="wrap"><h2>Colours</h2><ul class="swatches">
 ${sw('Logo navy', palette.ground, 'The ground of the logo')}${sw('Website navy', palette.navy, 'Header, footer, cover')}${sw('K gold', '#e4bb64', 'The K, a foil from #f3d791 to #d8aa51')}${sw('Name gold', '#f1d892', 'The name, from #cfa959 at the ends to #f1d892 in the middle')}
 ${sw('Teal', '#3c8484', 'Feather strands')}${sw('Sea green', '#549c84', 'Feather strands')}${sw('Steel blue', '#54849c', 'Feather strands')}${sw('Ivory', palette.ivory, 'Paper', true)}
