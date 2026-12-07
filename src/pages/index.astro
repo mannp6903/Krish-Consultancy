@@ -17,6 +17,7 @@ import { visas } from '../data/visas';
 import { packages } from '../data/packages';
 import { guides } from '../data/guides';
 import { url } from '../lib/url';
+import { toneFor } from '../lib/tone';
 import { waLink, telLink } from '../lib/wa';
 
 const office = offices[0];
@@ -153,7 +154,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
       </div>
       <ul class="svc-cards">
         {services.map((s) => (
-          <li data-reveal="up">
+          <li data-reveal="up" data-tone={toneFor(s.href)}>
             <a class="svc-card" href={url(s.href)}>
               <span class="svc-card__icon"><Icon name={s.icon} /></span>
               <span class="svc-card__kind">Service</span>

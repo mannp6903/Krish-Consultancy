@@ -12,6 +12,7 @@ import LogoDefs from '../components/LogoDefs.astro';
 import Icon from '../components/Icon.astro';
 import { site, offices, nav, services } from '../data/site';
 import { url } from '../lib/url';
+import { toneFor } from '../lib/tone';
 import { waLink, telLink } from '../lib/wa';
 
 interface Crumb { label: string; href?: string }
@@ -45,6 +46,8 @@ const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(url('og.jpg'), siteUrl).href;
 const path = Astro.url.pathname;
 const isCurrent = (href: string) => path.startsWith(url(href));
+// The section's colour, from the address without the base path (src/lib/tone.ts).
+const tone = toneFor(path.slice(url('').length));
 const year = new Date().getFullYear();
 const isHere = (href: string) => (href === '' ? path === url('') : isCurrent(href));
 const inServices = services.some((s) => isCurrent(s.href));
@@ -109,7 +112,7 @@ const speculation = {
 };
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-tone={tone}>
   <head>
     <meta charset="utf-8" />
     {/* Before anything is drawn: mark that scripts run, pick the theme (the
@@ -177,7 +180,7 @@ const speculation = {
                   </button>
                   <ul class="nav__sub" id="nav-services">
                     {item.children.map((c) => (
-                      <li><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}><Icon name={c.icon} /><span><strong>{c.title}</strong><small>{c.note}</small></span></a></li>
+                      <li data-tone={toneFor(c.href)}><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}><Icon name={c.icon} /><span><strong>{c.title}</strong><small>{c.note}</small></span></a></li>
                     ))}
                   </ul>
                 </li>
@@ -222,7 +225,7 @@ const speculation = {
                 <span class="drawer__group">{item.label}</span>
                 <ul class="drawer__sub">
                   {item.children.map((c) => (
-                    <li><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}><Icon name={c.icon} /><span><strong>{c.title}</strong><small>{c.note}</small></span></a></li>
+                    <li data-tone={toneFor(c.href)}><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}><Icon name={c.icon} /><span><strong>{c.title}</strong><small>{c.note}</small></span></a></li>
                   ))}
                 </ul>
               </li>

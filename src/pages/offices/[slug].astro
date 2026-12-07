@@ -7,6 +7,7 @@ import { sceneFor } from '../../lib/scenes';
 import PhotoHero from '../../components/PhotoHero.astro';
 import { site, offices, type Office } from '../../data/site';
 import { url } from '../../lib/url';
+import { toneFor } from '../../lib/tone';
 
 export function getStaticPaths() {
   return offices.map((o) => ({ params: { slug: o.slug }, props: { office: o } }));
@@ -54,7 +55,7 @@ const links = [
         <h2 style="margin-top: 2.5rem">What this office helps with</h2>
         <ul class="services">
           {links.map((l) => (
-            <li><a href={url(l.href)}><span class="services__icon"><Icon name={l.icon} /></span><h3>{l.label}</h3></a></li>
+            <li data-tone={toneFor(l.href)}><a href={url(l.href)}><span class="services__icon"><Icon name={l.icon} /></span><h3>{l.label}</h3></a></li>
           ))}
         </ul>
       </div>

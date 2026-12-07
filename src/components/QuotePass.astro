@@ -9,6 +9,7 @@ import { visas } from '../data/visas';
 import { ociServices } from '../data/oci';
 import { packages } from '../data/packages';
 import { url } from '../lib/url';
+import type { Tone } from '../lib/tone';
 
 // `intro`: the little plane crosses the route once when the form comes into view (the home page).
 interface Props { tab?: 'flight' | 'visa' | 'oci' | 'holiday'; intro?: boolean }
@@ -19,15 +20,15 @@ const routing = {
   nairobi: offices.find((o) => o.slug === 'nairobi')?.whatsappDigits ?? site.whatsappDigits,
 };
 const tabs = [
-  { id: 'flight', label: 'Flights', icon: 'plane', cta: 'Get my fare on WhatsApp' },
-  { id: 'visa', label: 'Visa', icon: 'passport', cta: 'Get visa help on WhatsApp' },
-  { id: 'oci', label: 'OCI', icon: 'card', cta: 'Get OCI help on WhatsApp' },
-  { id: 'holiday', label: 'Holidays', icon: 'suitcase', cta: 'Get a holiday quote on WhatsApp' },
-] as const;
+  { id: 'flight', label: 'Flights', icon: 'plane', cta: 'Get my fare on WhatsApp', tone: 'flights' },
+  { id: 'visa', label: 'Visa', icon: 'passport', cta: 'Get visa help on WhatsApp', tone: 'visas' },
+  { id: 'oci', label: 'OCI', icon: 'card', cta: 'Get OCI help on WhatsApp', tone: 'oci' },
+  { id: 'holiday', label: 'Holidays', icon: 'suitcase', cta: 'Get a holiday quote on WhatsApp', tone: 'holidays' },
+] as const satisfies readonly { tone: Tone }[];
 const flags = Object.fromEntries(visas.map((v) => [v.country, url(`flags/${v.flag}.svg`)]));
 const active = tabs.find((t) => t.id === tab) ?? tabs[0];
 ---
-<form class="pass" data-quote-pass data-intro={intro ? 'true' : undefined} data-routing={JSON.stringify(routing)} data-flags={JSON.stringify(flags)} novalidate aria-label="Quote request">
+<form class="pass" data-tone={active.tone} data-quote-pass data-intro={intro ? 'true' : undefined} data-routing={JSON.stringify(routing)} data-flags={JSON.stringify(flags)} novalidate aria-label="Quote request">
   <div class="pass__head">
     <span class="pass__brand"><BrandLogo class="pass__logo" height={32} tone="light" /></span>
     <span class="pass__kind">Free quote</span>
@@ -45,6 +46,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
           tabindex={t.id === active.id ? 0 : -1}
           data-tab={t.id}
           data-cta={t.cta}
+          data-tone={t.tone}
         ><Icon name={t.icon} /> {t.label}</button>
       ))}
     </div>
@@ -222,6 +224,8 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
         if (panel) panel.hidden = !on;
       });
       current = tab.dataset.tab || 'flight';
+      // the pass takes the colour of the service chosen (global.css, "Section colours")
+      if (tab.dataset.tone) form.dataset.tone = tab.dataset.tone;
       if (ctaLabel) ctaLabel.textContent = tab.dataset.cta || '';
       if (error) error.hidden = true;
       if (focus) tab.focus();
