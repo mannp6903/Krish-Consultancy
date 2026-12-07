@@ -26,6 +26,7 @@ Tick each box as it is done.
 
 - [ ] **The original logo file** (SVG or a large PNG). The current one was cut from the brand's header.
 - [ ] Photos of **Dhruv**, the **team** and **the Nairobi office** (inside and the front door). They replace the stock photos on the About, Contact and office pages: keep the file names in `public/images/`.
+- [ ] **The Emirates A380 in the home page hero.** It is a real photo of an Emirates plane, as asked, with the airline's livery and tail flag. These are Emirates' trademarks: showing the plane is fine as a picture of the aircraft people fly, but the site must never say or suggest that Krish Consultancy is Emirates' partner or official agent. If Emirates ever asks for it to come down, `scripts/a380/make-a380.py` makes the plane from any side-on photo (see the README).
 
 ## 4. Text Dhruv must approve
 

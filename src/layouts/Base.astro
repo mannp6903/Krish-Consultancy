@@ -70,6 +70,15 @@ const agency = {
   founder: { '@type': 'Person', name: site.founder },
   sameAs: [`https://www.instagram.com/${site.instagram}/`],
   areaServed: 'Worldwide',
+  // The main office, so the business has an address of its own for local search.
+  address: {
+    '@type': 'PostalAddress',
+    ...(office.street ? { streetAddress: office.street } : {}),
+    ...(office.postalCode ? { postalCode: office.postalCode } : {}),
+    addressLocality: office.city,
+    addressRegion: office.region,
+    addressCountry: office.countryCode,
+  },
   ...(site.googleRating
     ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: site.googleRating.value, reviewCount: site.googleRating.count } }
     : {}),

@@ -1,34 +1,37 @@
 ---
-// The hero's A380: a real photograph (an A380 over Los Angeles by Max
-// Okhuijsen on Unsplash, free under the Unsplash License), cut out of its sky,
-// with the airline's marks painted out and Krish Consultancy's livery put on:
-// the client's gold K and peacock feather on a navy fin, KRISH CONSULTANCY
-// along the fuselage, a navy belly and engines. scripts/a380/make-a380.py
-// makes the images, and src/data/a380.json says where the plane's lights and
-// fin are, so the page can blink the lights where they really are and run a
-// glint of sunlight across the logo on the fin.
-// Decorative: the page around it says what the business does.
+// The hero's A380: a real photograph of an Emirates Airbus A380 (A6-EUB on
+// approach to London Heathrow, by Francesco Albertazzi on Unsplash, free
+// under the Unsplash License), cut out of its sky with its livery as it is.
+// scripts/a380/make-a380.py makes the images, and src/data/a380.json says
+// where the plane's lights and fin are, so the page can blink the lights
+// where they really are and run a glint of sunlight across the flag on the
+// fin. In the home page hero the photo has alt text (for screen readers and
+// image search); in the inner-page banners it is decorative. It loads at the
+// browser's normal priority: the headline, not the plane, is the page's
+// largest paint, and on a phone the headline's font should not wait for it.
 import a380 from '../data/a380.json';
 import { url } from '../lib/url';
-interface Props { class?: string; sizes?: string }
+interface Props { class?: string; sizes?: string; decorative?: boolean }
 const {
   class: className,
   sizes = '(min-width: 2047px) 860px, (min-width: 1024px) 43vw, (min-width: 760px) 92vw, 100vw',
+  decorative = false,
 } = Astro.props;
+const alt = decorative ? '' : 'An Emirates Airbus A380 double-decker airliner in flight';
 const srcset = a380.widths.map((w) => `${url(`images/a380-${w}.webp`)} ${w}w`).join(', ');
 const at = ([x, y]: number[]) => `left:${x}%;top:${y}%`;
 const fin = `clip-path:polygon(${a380.fin.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
-const { navRed, strobeFar, tipNear, beacon, nose } = a380.lights;
+const { tipFar, tipNear, beacon, nose } = a380.lights;
 ---
-<div class:list={['a380', className]}>
+<div class:list={['a380', className]} style={`aspect-ratio:${a380.width}/${a380.height}`}>
   <img class="a380__photo" src={url('images/a380-1200.webp')} srcset={srcset} sizes={sizes}
-    width={a380.width} height={a380.height} alt="" fetchpriority="high" />
-  <span class="a380__lamp" style={fin}></span>
-  <span class="a380__glint" style={fin}><span></span></span>
-  <span class="a380__light a380__light--red" style={at(navRed)}></span>
-  <span class="a380__light a380__light--green" style={at(tipNear)}></span>
-  <span class="a380__light a380__light--taxi" style={at(nose)}></span>
-  <span class="a380__light a380__light--beacon" style={at(beacon)}></span>
-  <span class="a380__light a380__light--strobe" style={at(strobeFar)}></span>
-  <span class="a380__light a380__light--strobe a380__light--strobe2" style={at(tipNear)}></span>
+    width={a380.width} height={a380.height} alt={alt} />
+  <span class="a380__lamp" aria-hidden="true" style={fin}></span>
+  <span class="a380__glint" aria-hidden="true" style={fin}><span></span></span>
+  <span aria-hidden="true" class="a380__light a380__light--green" style={at(tipFar)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--red" style={at(tipNear)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--taxi" style={at(nose)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--beacon" style={at(beacon)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--strobe" style={at(tipFar)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--strobe a380__light--strobe2" style={at(tipNear)}></span>
 </div>

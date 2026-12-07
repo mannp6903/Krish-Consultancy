@@ -73,6 +73,18 @@ const faqs = [
   { q: 'Which countries do you help with?', a: 'Visas for Canada, the United States, the United Kingdom, Australia, Kenya and India; OCI services for applicants in Kenya; and flights and holidays to anywhere.' },
   { q: 'What does it cost?', a: 'Before we start, we send a written quote that shows our service fee separately from airline, hotel or government charges, so you can see exactly what you are paying for.' },
 ];
+// The site itself, so search results can show its name (Google reads this
+// from the home page only).
+const siteUrl = Astro.site ?? new URL('https://krishconsultancy.com');
+const websiteSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': new URL(`${url('')}#website`, siteUrl).href,
+  name: site.name,
+  url: new URL(url(''), siteUrl).href,
+  inLanguage: 'en',
+  publisher: { '@id': new URL(`${url('')}#org`, siteUrl).href },
+};
 const faqSchema = {
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
@@ -92,7 +104,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
   title="Krish Consultancy | Flights, visas and OCI help"
   fullTitle
   description={site.description}
-  schema={[faqSchema]}
+  schema={[websiteSchema, faqSchema]}
 >
   <SkyHero />
 
@@ -205,7 +217,8 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
         {holidays.map((h) => (
           <li data-reveal="up">
             <a class="photo-card" href={url(h.href)}>
-              <Photo name={h.photo} decorative sizes="(min-width: 900px) 33vw, 92vw" />
+              {/* the destination is the content here: its photo keeps its alt text, for image search */}
+              <Photo name={h.photo} sizes="(min-width: 900px) 33vw, 92vw" />
               <span class="photo-card__body">
                 <strong>{h.title}</strong>
                 <span>{h.note}</span>
@@ -343,7 +356,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
           <h2 id="guides-title">Visa and OCI guides</h2>
           <span class="divider" aria-hidden="true"></span>
         </div>
-        <p>Plain-English how-tos, written from the official pages. <a href={url('guides/')}>See all guides</a></p>
+        <p>Plain-English how-tos, written from the official pages. <a class="tap" href={url('guides/')}>See all guides</a></p>
       </div>
       <ul class="news">
         {latest.map((g) => (
