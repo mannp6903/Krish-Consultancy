@@ -6,7 +6,7 @@ Founder: Dhruv Patel. Office: Nairobi, Kenya, serving travellers worldwide. Open
 
 ## Services
 - [Flight bookings](https://mannp6903.github.io/Krish-Consultancy/flights/): flights from Nairobi, Ahmedabad and worldwide, priced on WhatsApp before booking
-- [Visa help](https://mannp6903.github.io/Krish-Consultancy/visas/): Canada, United States, United Kingdom, Australia, United Arab Emirates, India
+- [Visa help](https://mannp6903.github.io/Krish-Consultancy/visas/): Canada, United States, United Kingdom, Australia, Kenya, India
 - [OCI services](https://mannp6903.github.io/Krish-Consultancy/oci/): for applicants in Kenya, prepared for the High Commission of India, Nairobi
 - [Holiday packages](https://mannp6903.github.io/Krish-Consultancy/packages/): Dubai Essential, Vietnam Highlights
 
@@ -15,7 +15,7 @@ Founder: Dhruv Patel. Office: Nairobi, Kenya, serving travellers worldwide. Open
 - [United States visa help](https://mannp6903.github.io/Krish-Consultancy/visas/usa/)
 - [United Kingdom visa help](https://mannp6903.github.io/Krish-Consultancy/visas/uk/)
 - [Australia visa help](https://mannp6903.github.io/Krish-Consultancy/visas/australia/)
-- [United Arab Emirates visa help](https://mannp6903.github.io/Krish-Consultancy/visas/uae/)
+- [Kenya visa help](https://mannp6903.github.io/Krish-Consultancy/visas/kenya/)
 - [India visa help](https://mannp6903.github.io/Krish-Consultancy/visas/india/)
 
 ## OCI pages
