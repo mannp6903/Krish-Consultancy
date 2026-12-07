@@ -61,7 +61,7 @@ const trip = {
         {p.fromPrice
           ? <p class="lead" style="color:var(--ink)"><strong>From {p.fromPrice.currency} {p.fromPrice.amount.toLocaleString('en')}</strong> {p.fromPrice.per}. The final price depends on your dates and is confirmed before you book.</p>
           : <p>Flight fares and hotel rates change daily, so we quote this trip for your exact dates and number of travellers. You see the full price, with everything included, before anything is booked.</p>}
-        {p.slug === 'dubai-essential' && <p>The UAE tourist visa is included. Read about <a href={url('visas/uae/')}>UAE visa requirements</a>.</p>}
+        {p.slug === 'dubai-essential' && <p>The UAE tourist visa is included in the package.</p>}
       </div>
       <div class="split__aside">
         <EnquiryForm id="package-enquiry" service="Holiday package" topic={p.name} heading="Get a price for your dates" placeholder="Your travel dates, number of adults and children, and departure city" />

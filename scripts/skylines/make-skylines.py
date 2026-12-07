@@ -343,12 +343,14 @@ if __name__ == '__main__':
     w, b, p, f = kenya(); data['kenya'] = scene(mirror(p, w), b, mirror(f, w))
     w, b, p = maldives(); data['maldives'] = scene(mirror(p, w), b)
     opera = [q for q in raw['sydney'][0] if q[:, 0].min() >= 680]
-    # the visa countries: Canada, the USA, the UK, the UAE, India and Australia
+    # the visa countries: Canada, the USA, the UK, Kenya (an acacia, as on the
+    # Maasai Mara), India and Australia
+    thorn = acacia(0, 0, 330, 205, 1)
     world = group([
         (crop(*raw['toronto'], .5, .7), raw['toronto'][1], 300),
         (crop(*raw['new-york'], .3, .56), raw['new-york'][1], 200),
         (crop(*raw['london'], .78, .99), raw['london'][1], 290),
-        (crop(*raw['dubai'], .2, .42), raw['dubai'][1], 330),
+        (thorn, 0, 130),
         (crop(*raw['taj-mahal'], .12, .88), raw['taj-mahal'][1], 170),
         (opera, raw['sydney'][1], 105),
     ], gap=26)

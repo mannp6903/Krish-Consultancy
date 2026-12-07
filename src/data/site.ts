@@ -77,7 +77,7 @@ export const offices: Office[] = [
     whatsappDigits: site.whatsappDigits,
     mapUrl: '',
     intro:
-      'Our Nairobi desk books flights out of Jomo Kenyatta International, prepares OCI applications for the High Commission of India in Gigiri, and handles visas for Australia, the USA, Canada, the UK, the UAE and India.',
+      'Our Nairobi desk books flights out of Jomo Kenyatta International, prepares OCI applications for the High Commission of India in Gigiri, and handles visas for Australia, the USA, Canada, the UK, Kenya and India.',
   },
 ];
 
@@ -89,7 +89,7 @@ export const testimonials: { name: string; trip: string; text: string }[] = [];
 // the phone menu, the home page and the footer.
 export const services = [
   { href: 'flights/', label: 'Flights', title: 'Flight bookings', icon: 'plane', note: 'Fares from Nairobi and anywhere' },
-  { href: 'visas/', label: 'Visas', title: 'Visa help', icon: 'passport', note: 'Canada, US, UK, Australia, UAE, India' },
+  { href: 'visas/', label: 'Visas', title: 'Visa help', icon: 'passport', note: 'Canada, US, UK, Australia, Kenya, India' },
   { href: 'oci/', label: 'OCI', title: 'OCI services', icon: 'card', note: 'New cards and passport updates' },
   { href: 'packages/', label: 'Holidays', title: 'Holiday packages', icon: 'suitcase', note: 'Dubai, Vietnam or your own dates' },
 ] as const;
