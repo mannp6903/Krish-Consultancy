@@ -1,8 +1,9 @@
 ---
 // The Krish Consultancy logo, as the client designed it
 // (scripts/logo/client-logo.jpg): the gold K with the peacock feather, lifted
-// off its navy by scripts/make-logo.mjs, and the name in Montserrat Regular as
-// in the client's logo, in live type. The name is real text, so it names the
+// off its navy by scripts/make-logo.mjs, and the name in live type, in
+// Montserrat as in the client's logo but SemiBold and larger, as the client
+// asked, so it reads clearly beside the K at screen sizes. The name is real text, so it names the
 // link around the logo, and the K is an image with empty alt.
 // layout: "wide", the name beside the K (header, menu); "stacked", under it,
 // as the client set it (footer).
@@ -26,7 +27,7 @@ const { width: mw, height: mh, heights } = logo.mark;
 const w = (h: number) => Math.round((h * mw) / mh);
 const srcset = heights.map((h) => `${url(`logo/mark-${h}.webp`)} ${w(h)}w`).join(', ');
 const [, , fw, fh] = logo.flags.viewBox.split(' ').map(Number);
-const nameW = Math.round(height * (layout === 'stacked' ? 0.138 : 0.4) * 9.4); // the name's width
+const nameW = Math.round(height * (layout === 'stacked' ? 0.2 : 0.5) * 9.6); // the name's width
 ---
 <span class:list={['logo', `logo--${layout}`, `logo--${tone}`, className]}>
   <img class="logo__mark" src={url(`logo/mark-${heights[1]}.webp`)} srcset={srcset} sizes={`${w(height)}px`} width={w(height)} height={height} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />

@@ -13,7 +13,7 @@
 //   public/logo/*.webp         the K and feather, and the whole logo, clear
 //                              around them, for the website
 //   src/data/logo.json         their sizes, and the flag strip for the header
-//   src/assets/fonts/kc-logo.woff2   Montserrat Regular, only the name's letters
+//   src/assets/fonts/kc-logo.woff2   Montserrat SemiBold, only the name's letters
 //   public/brand/*             the brand sheet and the files to download
 //   the favicons, the app icons and the share image (public/og.jpg)
 //   src/assets/feather.svg     the feather that sweeps across on a page change
@@ -72,9 +72,10 @@ writeFileSync(root('src/data/logo.json'), JSON.stringify({
   flags: { viewBox: `0 0 ${siteFlags.w} ${siteFlags.h}`, defs: siteFlags.defs, body: siteFlags.body, names: FLAGS.map(([, n]) => n) },
 }) + '\n');
 
-// The name's typeface: Montserrat Regular (SIL Open Font License), cut down to
-// the letters of the name, so the header fetches a few kilobytes.
-const montserrat = root('node_modules/@fontsource/montserrat/files/montserrat-latin-400-normal.woff2');
+// The name's typeface: Montserrat (SIL Open Font License), as in the client's
+// logo, in SemiBold so the name reads clearly on screen (the client asked for it
+// to stand out), cut down to the letters of the name: a few kilobytes.
+const montserrat = root('node_modules/@fontsource/montserrat/files/montserrat-latin-600-normal.woff2');
 const fontOut = root('src/assets/fonts/kc-logo.woff2');
 try {
   execFileSync('pyftsubset', [montserrat, '--text=Krish Consultancy', '--flavor=woff2', `--output-file=${fontOut}`, '--layout-features=kern', '--no-hinting', '--desubroutinize']);
@@ -292,7 +293,7 @@ ${tile('../icon-512.png', '#e9e4d8', 'App icon', [['../icon-512.png', 'PNG']])}
 ${sw('Logo navy', palette.ground, 'The ground of the logo')}${sw('Website navy', palette.navy, 'Header, footer, cover')}${sw('K gold', '#e4bb64', 'The K, a foil from #f3d791 to #d8aa51')}${sw('Name gold', '#f1d892', 'The name, from #cfa959 at the ends to #f1d892 in the middle')}
 ${sw('Teal', '#3c8484', 'Feather strands')}${sw('Sea green', '#549c84', 'Feather strands')}${sw('Steel blue', '#54849c', 'Feather strands')}${sw('Ivory', palette.ivory, 'Paper', true)}
 </ul></div></section>
-<section><div class="wrap"><h2>Type</h2><p><b>Krish Consultancy</b> is set in Montserrat Regular (400), tracked out 0.03 em, in gold, as in the logo. The website sets the name in Montserrat too, so it reads the same in the header, the menu and the footer; its headings are Plus Jakarta Sans and its reading text Inter. All three are free fonts under the SIL Open Font License.</p></div></section>
+<section><div class="wrap"><h2>Type</h2><p><b>Krish Consultancy</b> is set in Montserrat Regular (400), tracked out 0.03 em, in gold, as in the logo. The website sets the name in Montserrat too, in SemiBold (600) so it reads clearly beside the K on screens, the same in the header, the menu and the footer; its headings are Plus Jakarta Sans and its reading text Inter. All three are free fonts under the SIL Open Font License.</p></div></section>
 <section><div class="wrap"><h2>Small sizes</h2><div class="sizes">
 ${[[16, '../favicon-32.png'], [32, '../favicon-32.png'], [48, '../apple-touch-icon.png'], [180, '../apple-touch-icon.png']].map(([s, src]) => `<div><img src="${src}" width="${Math.min(s, 96)}" height="${Math.min(s, 96)}" alt=""><span>${s}px</span></div>`).join('')}
 </div><p>Favicons and app icons are the logo's K and feather on its own navy square, without the name.</p></div></section>
