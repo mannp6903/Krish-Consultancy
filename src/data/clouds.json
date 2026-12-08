@@ -1,0 +1,20 @@
+{
+  "far": {
+    "width": 1978,
+    "height": 300,
+    "credit": "So Viet on Unsplash (Unsplash License)",
+    "source": "https://unsplash.com/photos/ilDM_AuRR-s"
+  },
+  "mid": {
+    "width": 1777,
+    "height": 330,
+    "credit": "Vladimir Anikeev on Unsplash (Unsplash License)",
+    "source": "https://unsplash.com/photos/IM8ZyYaSW6g"
+  },
+  "near": {
+    "width": 2674,
+    "height": 400,
+    "credit": "Pero Kalimero on Unsplash (Unsplash License)",
+    "source": "https://unsplash.com/photos/9BJRGlqoIUk"
+  }
+}

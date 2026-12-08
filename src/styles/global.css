@@ -151,7 +151,7 @@
   --sky-warm: 255 214 140; --sun-core: #fffaf0; --sun-edge: #ffe2a6; --sun-rgb: 255 205 130;
   --cloud-far: #f3cfae; --cloud-far-2: #c99a9a; --cloud-far-3: #8e7590;
   --cloud-mid: #fde4c8; --cloud-mid-2: #e6b8aa; --cloud-mid-3: #c4a2b0;
-  --cloud-near: #fffaf3; --cloud-near-2: #f8e9e2;
+  --cloud-near: #fff2e4; --cloud-near-2: #f7e2d8;
   --rim: 255 206 150; --skyline-base: #4a4766;
   --night-glow: 0; /* the section's colour on the horizon at night */
 }
@@ -654,9 +654,9 @@ html.has-drawer { overflow: hidden; }
 .photo-hero--compact { min-height: clamp(380px, 18vw + 300px, 560px); }
 .photo-hero--compact h1 { font-size: clamp(2rem, 1.3rem + 2.2vw, 3.1rem); max-width: 26ch; }
 /* a lower, smaller cloud sea than the home page's, so the words clear it */
-.photo-hero .sky__clouds--far { bottom: 6%; height: clamp(84px, 10vw, 170px); }
-.photo-hero .sky__clouds--mid { bottom: 2%; height: clamp(74px, 9vw, 150px); }
-.photo-hero .sky__clouds--near { bottom: -3%; height: clamp(84px, 10.5vw, 180px); }
+.photo-hero .sky__clouds--far { --lift: 6%; --h: clamp(84px, 10vw, 170px); }
+.photo-hero .sky__clouds--mid { --lift: 2%; --h: clamp(74px, 9vw, 150px); }
+.photo-hero .sky__clouds--near { --h: clamp(84px, 10vw, 170px); }
 .photo-hero .sky__glow { left: 74%; top: 66%; width: clamp(70px, 7vw, 118px); }
 :root[data-theme='dark'] .photo-hero .sky__glow { left: 88%; top: calc(var(--mast-h) + 6%); width: clamp(34px, 3.2vw, 54px); }
 
@@ -764,31 +764,61 @@ html.has-drawer { overflow: hidden; }
 @media (min-width: 760px) and (max-width: 1199px) { :root:not([data-theme='dark']) .sky .sky__glow { left: 78%; top: 77%; } }
 /* the outline button keeps a little navy behind it, so it reads over the sunset */
 .sky .btn--light { background-color: rgb(7 26 44 / 0.3); }
-/* Each bank of cloud is two identical tiles side by side; sliding the bank
-   left by half its width brings it back to where it started. */
-.sky__clouds { position: absolute; left: 0; display: flex; width: max-content; }
-.sky__clouds svg { height: 100%; width: auto; max-width: none; aspect-ratio: 20 / 1; }
-.sky__clouds--far { bottom: 8%; height: clamp(150px, 19vw, 310px); opacity: 0.85; }
-.sky__clouds--mid { bottom: 3%; height: clamp(130px, 17vw, 280px); }
-.sky__clouds--near { bottom: -5%; height: clamp(150px, 20vw, 330px); }
-.sky__clouds--far .sky__cloud-top { stop-color: var(--cloud-far); }
-.sky__clouds--far .sky__cloud-mid { stop-color: var(--cloud-far-2); }
-.sky__clouds--far .sky__cloud-base { stop-color: var(--cloud-far-3); }
-.sky__clouds--mid .sky__cloud-top { stop-color: var(--cloud-mid); }
-.sky__clouds--mid .sky__cloud-mid { stop-color: var(--cloud-mid-2); }
-.sky__clouds--mid .sky__cloud-base { stop-color: var(--cloud-mid-3); }
-.sky__clouds--near .sky__cloud-top { stop-color: var(--cloud-near); }
-.sky__clouds--near .sky__cloud-mid { stop-color: var(--cloud-near-2); }
-.sky__clouds--near .sky__cloud-base { stop-color: var(--paper); }
-:root[data-theme='dark'] .sky__clouds--far .sky__cloud-top { stop-color: #3b5473; }
-:root[data-theme='dark'] .sky__clouds--far .sky__cloud-mid { stop-color: #233a55; }
-:root[data-theme='dark'] .sky__clouds--far .sky__cloud-base { stop-color: #14283d; }
-:root[data-theme='dark'] .sky__clouds--mid .sky__cloud-top { stop-color: #50698a; }
-:root[data-theme='dark'] .sky__clouds--mid .sky__cloud-mid { stop-color: #2c4563; }
-:root[data-theme='dark'] .sky__clouds--mid .sky__cloud-base { stop-color: #172c43; }
-:root[data-theme='dark'] .sky__clouds--near .sky__cloud-top { stop-color: #6f86a6; }
-:root[data-theme='dark'] .sky__clouds--near .sky__cloud-mid { stop-color: #2f4866; }
-:root[data-theme='dark'] .sky__clouds--near .sky__cloud-base { stop-color: var(--paper); }
+/* The clouds: each bank is a strip of real cloud tops (Clouds.astro,
+   scripts/clouds/make-clouds.py). The strip's alpha masks the bank, which is
+   painted in its colours (sunlit at the top, shaded at the foot: each
+   section's sky, or the night), and its grey, the cloud's own light and
+   shade, is multiplied over them. The strip repeats with no seam; the bank is
+   three strips wide and slides left by one, which brings it back to where it
+   started. --h is its height, --ar the strip's width over its height. The
+   real tops reach the strip's top edge, so each bank is set lower by --drop
+   of its height (part of it below the sky's foot); the near bank's colour
+   meets the page's at the foot. */
+.sky__clouds {
+  --tile: calc(var(--h) * var(--ar));
+  position: absolute; left: 0; bottom: calc(var(--lift) - var(--drop) * var(--h));
+  height: var(--h); width: calc(var(--tile) * 3);
+  background: linear-gradient(180deg, var(--c-top) 0%, var(--c-mid) var(--c-at, 50%), var(--c-base) var(--c-end, 100%));
+  -webkit-mask-repeat: repeat-x; mask-repeat: repeat-x;
+  -webkit-mask-size: var(--tile) 100%; mask-size: var(--tile) 100%;
+  -webkit-mask-position: 0 0; mask-position: 0 0;
+}
+.sky__clouds::after {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: multiply; opacity: var(--shade);
+  background-repeat: repeat-x; background-size: var(--tile) 100%; background-position: 0 0;
+}
+.sky__clouds--far {
+  --lift: 8%; --drop: 0.3; --h: clamp(150px, 19vw, 310px); --shade: 0.7; opacity: 0.85;
+  --c-top: var(--cloud-far); --c-mid: var(--cloud-far-2); --c-base: var(--cloud-far-3);
+  -webkit-mask-image: url('../assets/clouds/clouds-far.webp'); mask-image: url('../assets/clouds/clouds-far.webp');
+}
+.sky__clouds--far::after { background-image: url('../assets/clouds/clouds-far.webp'); }
+.sky__clouds--mid {
+  --lift: 3%; --drop: 0.3; --h: clamp(130px, 17vw, 280px); --shade: 0.75;
+  --c-top: var(--cloud-mid); --c-mid: var(--cloud-mid-2); --c-base: var(--cloud-mid-3);
+  -webkit-mask-image: url('../assets/clouds/clouds-mid.webp'); mask-image: url('../assets/clouds/clouds-mid.webp');
+}
+.sky__clouds--mid::after { background-image: url('../assets/clouds/clouds-mid.webp'); }
+.sky__clouds--near {
+  --lift: 0px; --drop: 0.3; --h: clamp(140px, 17vw, 290px); --shade: 0.8;
+  --c-top: var(--cloud-near); --c-mid: var(--cloud-near-2); --c-base: var(--paper); --c-at: 34%; --c-end: 68%;
+  -webkit-mask-image: url('../assets/clouds/clouds-near.webp'); mask-image: url('../assets/clouds/clouds-near.webp');
+}
+.sky__clouds--near::after { background-image: url('../assets/clouds/clouds-near.webp'); }
+:root[data-theme='dark'] .sky__clouds--far { --c-top: #3b5473; --c-mid: #233a55; --c-base: #14283d; }
+:root[data-theme='dark'] .sky__clouds--mid { --c-top: #50698a; --c-mid: #2c4563; --c-base: #172c43; }
+:root[data-theme='dark'] .sky__clouds--near { --c-top: #6f86a6; --c-mid: #2f4866; --c-base: var(--paper); }
+/* With scripts on, the photos wait until the page has loaded, so the
+   headline and the plane come first and a slow phone is not kept waiting;
+   meanwhile a mist rises from the sky's foot, then the clouds fade in over
+   it as it goes. Without scripts the photos load with the page. */
+.js:not(.sky-clouds) .sky__clouds { -webkit-mask-image: none; mask-image: none; opacity: 0; }
+.js:not(.sky-clouds) .sky__clouds::after { background-image: none; }
+.sky__scene::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(70px, 9vw, 150px);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0), var(--paper)); opacity: 0;
+}
+.js:not(.sky-clouds) .sky__scene::after { opacity: 1; }
 /* two wisps of cloud streaming past the plane */
 .sky__wisps span {
   position: absolute; left: 0; top: 36%; width: 34vw; height: 2px; border-radius: 2px; opacity: 0.6;
@@ -882,11 +912,12 @@ html.has-drawer { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .sky__clouds, .sky__scene::after { transition: opacity 1.6s ease-out; }
   .sky__clouds { animation: drift linear infinite; }
   .sky__clouds--far { animation-duration: 170s; }
   .sky__clouds--mid { animation-duration: 90s; }
   .sky__clouds--near { animation-duration: 46s; }
-  @keyframes drift { to { translate: -50% 0; } }
+  @keyframes drift { to { translate: calc(var(--tile) * -1) 0; } }
   .sky__wisps span { animation: wisp 6.5s linear infinite; }
   .sky__wisps span + span { animation-duration: 9.5s; animation-delay: -4s; }
   @keyframes wisp { from { transform: translateX(110vw); } to { transform: translateX(-40vw); } }

@@ -316,6 +316,9 @@ const speculation = {
 
     <script>
       import featherUrl from '../assets/feather.svg?url';
+      import cloudsFar from '../assets/clouds/clouds-far.webp?url';
+      import cloudsMid from '../assets/clouds/clouds-mid.webp?url';
+      import cloudsNear from '../assets/clouds/clouds-near.webp?url';
       const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
       const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]');
       const header = document.querySelector<HTMLElement>('[data-header]');
@@ -338,6 +341,18 @@ const speculation = {
         try { localStorage.setItem('kc-theme', theme); } catch { /* private mode: this page only */ }
       }));
       deviceDark.addEventListener('change', (e) => { if (!saved()) showTheme(e.matches ? 'dark' : 'light'); });
+
+      // The clouds' photos load once the page has; when all three are ready
+      // the clouds fade in (global.css, "Clouds").
+      if (document.querySelector('.sky__clouds')) {
+        const showClouds = () => Promise.all([cloudsFar, cloudsMid, cloudsNear].map((src) => {
+          const img = new Image();
+          img.src = src;
+          return img.decode().catch(() => undefined);
+        })).then(() => root.classList.add('sky-clouds'));
+        if (document.readyState === 'complete') showClouds();
+        else window.addEventListener('load', showClouds, { once: true });
+      }
 
       // The header rides over the banner; once the banner scrolls away it comes
       // back down as a solid bar, and goes again on the way back to the top.
