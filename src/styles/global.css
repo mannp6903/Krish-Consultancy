@@ -245,6 +245,8 @@ body {
 }
 
 img, svg { display: block; max-width: 100%; }
+/* a photo's blurred stand-in (Photo.astro) fills its frame until the photo loads */
+.photo { background-size: cover; background-position: center; background-color: var(--navy-2); }
 
 h1, h2, h3, h4 {
   font-family: var(--font-display);
