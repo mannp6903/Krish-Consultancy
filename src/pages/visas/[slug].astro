@@ -3,7 +3,8 @@ import Base from '../../layouts/Base.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Checklist from '../../components/Checklist.astro';
 import Notice from '../../components/Notice.astro';
-import { visas, type Visa } from '../../data/visas';
+import { visas, sourcesFor, type Visa } from '../../data/visas';
+import Faq from '../../components/Faq.astro';
 import { url } from '../../lib/url';
 import { sceneFor } from '../../lib/scenes';
 import PhotoHero from '../../components/PhotoHero.astro';
@@ -20,13 +21,20 @@ const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
   serviceType: 'Visa application assistance',
   description: v.seoDescription,
 });
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: v.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const sources = sourcesFor(v);
+const ext = (href: string) => ({ href, rel: 'noopener' });
 ---
 <Base
   title={`${v.country} visa help from Nairobi and worldwide`}
   description={v.seoDescription}
   crumbs={[{ label: 'Visas', href: 'visas/' }, { label: v.country }]}
   waMessage={`Hi Krish Consultancy, I need help with a visa for ${v.country}.`}
-  schema={[service]}
+  schema={[service, faqSchema]}
 >
   <PhotoHero scene={sceneFor(v.photo)} title={`${v.country} visa help`} lead={v.summary}>
   </PhotoHero>
@@ -36,8 +44,8 @@ const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
       <div>
         <dl class="facts">
           <div class="fact"><dt>Who decides</dt><dd>Only the {v.government}. No agent can guarantee a visa.</dd></div>
-          <div class="fact"><dt>Government fee</dt><dd>Set by the {v.government} and paid to them. Check the official page for today's fee.</dd></div>
-          <div class="fact"><dt>Processing time</dt><dd>Varies by visa and season. We plan your dates around the current official times.</dd></div>
+          <div class="fact"><dt>Government fee</dt><dd>Set by the {v.government} and paid to them. Today’s fee is on the official page linked below.</dd></div>
+          <div class="fact"><dt>Processing time</dt><dd>Varies by visa and season. The official times are linked below, and we plan your dates around them.</dd></div>
           <div class="fact"><dt>Our service fee</dt><dd>Quoted in writing before we start, separate from the government fee.</dd></div>
         </dl>
 
@@ -46,6 +54,12 @@ const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
           {v.types.map((t) => <li><h3>{t.name}</h3><p>{t.who}</p></li>)}
         </ul>
 
+        <h2>How the application works</h2>
+        <p class="muted">The official process, step by step, from the {v.government}’s own pages.</p>
+        <ol class="steps steps--plain process">
+          {v.process.map((s) => <li><p>{s}</p></li>)}
+        </ol>
+
         <h2>Documents most applicants need</h2>
         <p class="muted">The official checklist for your visa is the final word. We match it to your situation and tell you what is missing.</p>
         <Checklist items={v.documents} />
@@ -53,7 +67,39 @@ const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
         {isIndia && <p>Of Indian origin? See our <a href={url('oci/')}>OCI services</a> instead.</p>}
         {v.slug === 'usa' && <p>Applying from Kenya? Read our guide to <a href={url('guides/us-visa-kenya/')}>booking, interview waivers and urgent appointments in Nairobi</a>.</p>}
 
-        <h2>How we help</h2>
+        {v.mustShow.length > 0 && (
+          <>
+            <h2>What the officer must see</h2>
+            <p class="muted">A visa can be refused if any of these is not shown. Each point comes from the official rules, and each is what we check your documents against.</p>
+            <dl class="facts facts--must">
+              {v.mustShow.map((m) => <div class="fact"><dt>{m.title}</dt><dd>{m.body}</dd></div>)}
+            </dl>
+          </>
+        )}
+
+        <h2>Good to know</h2>
+        <ul class="know">
+          {v.goodToKnow.map((k) => <li>{k}</li>)}
+        </ul>
+
+        <h2>Today’s times and fees</h2>
+        <p class="muted">These change often, so we link the official pages instead of copying numbers that go out of date.</p>
+        <ul class="tools">
+          {v.tools.map((tl) => (
+            <li>
+              <a {...ext(tl.url)}>
+                <span class="tools__label">{tl.label}</span>
+                <span class="tools__note">{tl.note}</span>
+                <svg class="tools__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <h2>Questions about {v.country} visas</h2>
+        <Faq items={v.faqs} openFirst={false} />
+
+        <h2 class="after-faq">How we help</h2>
         <ol class="steps steps--plain" style="margin-top: 1rem">
           <li><p>Confirm the right visa for your trip and your documents.</p></li>
           <li><p>Prepare a checklist for your case and review every document.</p></li>
@@ -63,7 +109,7 @@ const service = serviceSchema(Astro.site, `visas/${v.slug}/`, {
 
         <div class="sources">
           <strong>Official sources{v.checkedOn && `, checked ${v.checkedOn}`}</strong>
-          <ul>{v.official.map((o) => <li><a href={o.url} rel="noopener">{o.label}</a></li>)}</ul>
+          <ul>{sources.map((o) => <li><a {...ext(o.url)}>{o.label}</a></li>)}</ul>
         </div>
       </div>
       <div class="split__aside">

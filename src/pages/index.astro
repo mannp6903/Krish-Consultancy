@@ -1,7 +1,7 @@
 ---
 // The home page, laid out section by section the way the client asked (after
 // Vin Consultancy's site): the A380 hero, who we are, three feature cards over
-// a navy statement, the four services, a call to action with counters,
+// how it works (on navy), the four services, a call to action with counters,
 // holidays on navy, the visa countries, why choose us, the quote form on navy,
 // questions, and the guides. Every fact on it is Krish Consultancy's own:
 // nothing is counted, rated or quoted that the business has not confirmed.
@@ -29,10 +29,18 @@ const badge = site.proof.yearsInBusiness
   : { top: 'Flights, visas and OCI help', value: '7', label: 'Days a week, on WhatsApp' };
 
 const features = [
-  { href: 'flights/', photo: 'window-wing', title: 'Fares compared for you' },
-  { href: 'visas/', photo: 'london', title: 'Every visa form checked' },
-  { href: 'oci/', photo: 'taj-mahal', title: 'OCI applications prepared' },
+  { href: 'flights/', photo: 'departures', title: 'Fares compared for you' },
+  { href: 'visas/', photo: 'passport-stamps', title: 'Every visa form checked' },
+  { href: 'oci/', photo: 'india-gate', title: 'OCI applications prepared' },
 ] as const;
+
+// How it works: the four steps every booking and application follows.
+const flow = [
+  { title: 'Tell us your trip', text: 'Send your dates, where you are going and your passport country on WhatsApp, from anywhere in the world.' },
+  { title: 'Get a written quote', text: 'Our fee, shown apart from airline, hotel and government charges, and a document checklist made for your case.' },
+  { title: 'We prepare and check', text: 'We fill in the forms, check every answer against your documents and book any appointment you need.' },
+  { title: 'You approve, we submit', text: 'Nothing is booked or submitted until you have seen it, and we stay with you until the decision.' },
+];
 
 const serviceText: Record<string, string> = {
   'flights/': 'Fares checked across airlines from Nairobi and anywhere in the world, with baggage explained before you book.',
@@ -72,6 +80,8 @@ const faqs = [
   { q: 'Can you guarantee my visa?', a: 'No one can. Only the embassy or immigration department decides. What we can do is make sure your application is complete, consistent and submitted on time.' },
   { q: 'Which countries do you help with?', a: 'Visas for Canada, the United States, the United Kingdom, Australia, Kenya and India; OCI services for applicants in Kenya; and flights and holidays to anywhere.' },
   { q: 'What does it cost?', a: 'Before we start, we send a written quote that shows our service fee separately from airline, hotel or government charges, so you can see exactly what you are paying for.' },
+  { q: 'How long does a visa take?', a: 'It depends on the country, the visa and the season, and only the government sets it. Before you book flights we check the current official processing or appointment wait time for your visa, and plan your dates around it.' },
+  { q: 'I do not live in Kenya. Can you still help?', a: 'Yes. Flights, visa forms and holidays are handled on WhatsApp for travellers anywhere in the world. Only OCI applications are for applicants in Kenya, because they are made at the High Commission of India in Nairobi.' },
 ];
 // The site itself, so search results can show its name (Google reads this
 // from the home page only).
@@ -91,9 +101,9 @@ const faqSchema = {
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 
-// Guides, newest first, each with the photograph of its page.
+// Guides, newest first, each with a photograph of its subject (none repeats a photo above it).
 const guidePhoto: Record<string, PhotoName> = {
-  'oci-card-kenya': 'taj-mahal', 'oci-new-passport': 'window-wing', 'visa-document-checklist': 'london', 'us-visa-kenya': 'new-york',
+  'oci-card-kenya': 'hawa-mahal', 'oci-new-passport': 'trip-planning', 'visa-document-checklist': 'window-wing', 'us-visa-kenya': 'us-capitol',
 };
 const latest = [...guides].sort((a, b) => b.published.localeCompare(a.published)).slice(0, 3);
 const day = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: '2-digit' });
@@ -146,9 +156,20 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
       </ul>
     </div>
     <div class="statement">
-      <div class="wrap statement__inner" data-reveal="up">
-        <h2 id="statement-title">One desk for the ticket, the visa and the paperwork</h2>
-        <p>We compare fares across airlines, check every visa form against your documents and prepare OCI applications so your visit to the High Commission is quick. Nothing is booked or submitted until you have seen it.</p>
+      <div class="wrap statement__inner">
+        <div data-reveal="up">
+          <p class="eyebrow">How it works</p>
+          <h2 id="statement-title">From your first message to your boarding pass</h2>
+        </div>
+        <ol class="flow">
+          {flow.map((f, i) => (
+            <li data-reveal="up" style={`--d: ${i}`}>
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </li>
+          ))}
+        </ol>
+        <a class="btn btn--wa" data-reveal="up" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help with my trip.')} rel="noopener"><Icon name="chat" /> Start on WhatsApp</a>
       </div>
     </div>
   </section>

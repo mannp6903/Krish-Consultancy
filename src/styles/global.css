@@ -328,7 +328,7 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .section-head .divider + p { margin-top: 1.25rem; }
 .section--deep .section-head p:not(.eyebrow) { color: var(--on-ink-muted); }
 .section-head--center { margin-inline: auto; text-align: center; }
-.section-head--center .eyebrow { justify-content: center; }
+.section-head--center .eyebrow, .statement .eyebrow { justify-content: center; }
 .section-head--center .divider { margin-inline: auto; }
 @media (min-width: 900px) {
   .section-head--split { max-width: none; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 3rem; align-items: end; }
@@ -875,6 +875,13 @@ html.has-drawer { overflow: hidden; }
   color: var(--on-ink); font-size: clamp(2.6rem, 1.3rem + 4.4vw, 5.2rem); line-height: 1.03; letter-spacing: -0.03em;
   max-width: 13.5ch; margin: 0; text-shadow: 0 2px 30px rgb(var(--shade) / 0.35);
 }
+/* three promises under the buttons, each on a navy chip so it reads over the sunset */
+.sky__trust { list-style: none; margin: 1.1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 0.55rem; }
+.sky__trust li {
+  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.42rem 0.85rem 0.42rem 0.6rem; border-radius: 999px;
+  background: rgb(7 26 44 / 0.6); border: 1px solid rgb(255 255 255 / 0.14); color: #fff; font: 600 0.88rem/1.2 var(--font-ui);
+}
+.sky__trust svg { width: 1.05rem; height: 1.05rem; color: var(--accent); flex: none; }
 .sky .lead { color: rgb(255 255 255 / 0.9); max-width: 44ch; font-size: clamp(1.08rem, 1rem + 0.4vw, 1.3rem); margin: 0 0 2rem; text-shadow: 0 1px 16px rgb(var(--shade) / 0.4); }
 .sky .divider { margin: 1.4rem 0 1.5rem; }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
@@ -948,6 +955,7 @@ html.has-drawer { overflow: hidden; }
   .sky__copy > .divider { animation: rv-up 1s var(--ease-out) 0.35s backwards, divider-grow 1.1s var(--ease-out) 0.55s backwards; }
   .sky__copy > .lead { animation-delay: 0.5s; }
   .sky__copy > .btn-row { animation-delay: 0.65s; }
+  .sky__copy > .sky__trust { animation-delay: 0.8s; }
   .sky h1 .gold { animation: shine 2.4s var(--ease-out) 1.1s backwards; }
   @keyframes shine { from { background-position: 100% 0; } }
   .sky__pause { animation: rv-up 0.8s var(--ease-out) 1.4s backwards; }
@@ -1018,7 +1026,33 @@ html.has-drawer { overflow: hidden; }
 }
 @media (max-width: 759px) { .statement { margin-top: -5rem; padding-top: 8rem; } }
 .statement h2 { color: var(--on-ink); max-width: 22ch; margin-inline: auto; }
-.statement p { max-width: 62ch; margin: 1.25rem auto 0; font-size: var(--step-1); line-height: 1.6; }
+.statement .btn { margin-top: clamp(2rem, 1.5rem + 1.5vw, 3rem); }
+/* How it works: four numbered steps joined by a dotted flight path */
+.flow { list-style: none; counter-reset: flow; margin: clamp(2rem, 1.5rem + 2vw, 3.25rem) 0 0; padding: 0; display: grid; gap: 2rem 1.75rem; text-align: left; }
+@media (min-width: 620px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .flow { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.flow li { counter-increment: flow; position: relative; }
+.flow li::before {
+  content: counter(flow); display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1.1rem;
+  border-radius: 50%; border: 2px solid var(--accent); background: var(--navy); color: var(--accent);
+  font: 800 1.15rem/1 var(--font-display); position: relative; z-index: 1;
+}
+@media (min-width: 1000px) {
+  .flow li:not(:last-child)::after {
+    content: ''; position: absolute; top: 1.5rem; left: 3.75rem; right: -1rem;
+    border-top: 2px dashed rgb(var(--accent-rgb) / 0.45);
+  }
+}
+/* on phones the number sits beside its step, and the path runs down */
+@media (max-width: 619px) {
+  .flow { gap: 1.6rem; }
+  .flow li { display: grid; grid-template-columns: 3rem minmax(0, 1fr); column-gap: 1rem; }
+  .flow li::before { grid-row: span 2; margin: 0; }
+  .flow li:not(:last-child)::after { content: ''; position: absolute; left: 1.5rem; top: 3.25rem; bottom: -1.35rem; border-left: 2px dashed rgb(var(--accent-rgb) / 0.45); }
+  .flow h3 { padding-top: 0.6rem; }
+}
+.flow h3 { color: var(--on-ink); font-size: var(--step-1); margin: 0 0 0.45rem; }
+.flow p { margin: 0; color: var(--on-ink-muted); line-height: 1.6; }
 
 /* ---------- Four service cards: the card fills navy on hover ---------- */
 .svc-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
@@ -1036,7 +1070,7 @@ html.has-drawer { overflow: hidden; }
 .svc-card__icon svg { width: 30px; height: 30px; }
 .svc-card__kind { font: 700 0.75rem/1 var(--font-ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 0.6rem; transition: color 0.35s; }
 .svc-card h3 { font-size: var(--step-h3); margin: 0 0 0.6rem; }
-.svc-card p { color: var(--muted); font-size: 0.98rem; line-height: 1.6; margin: 0 0 1.4rem; transition: color 0.35s; }
+.svc-card p { color: var(--muted); font-size: 1rem; line-height: 1.6; margin: 0 0 1.4rem; transition: color 0.35s; }
 .svc-card__more { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: auto; font: 700 0.82rem/1 var(--font-ui); letter-spacing: 0.1em; text-transform: uppercase; }
 .svc-card__more .arrow { width: 18px; height: 18px; color: var(--accent-ink); transition: transform 0.2s var(--ease), color 0.35s; }
 .svc-card:hover { color: var(--on-ink); transform: translateY(-4px); box-shadow: var(--shadow-lift); }
@@ -1128,7 +1162,7 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 .why__icon svg { width: 24px; height: 24px; }
 .why__list li:hover .why__icon { background: var(--accent); color: var(--navy); }
 .why__list h3 { font-size: 1.12rem; margin: 0.3rem 0 0.35rem; }
-.why__list p { margin: 0; color: var(--muted); font-size: 0.97rem; line-height: 1.6; }
+.why__list p { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.6; }
 
 /* ---------- Testimonials (shown only when there are any) ---------- */
 .quotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem; }
@@ -1453,6 +1487,25 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 
 .split { display: grid; gap: 2.5rem; }
 @media (min-width: 960px) { .split { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 4rem; align-items: start; } .split__aside { position: sticky; top: 100px; } }
+/* ---------- Visa pages: the official process, what the officer must see, facts and live tools ---------- */
+.process { margin: 1rem 0 0.5rem; }
+.facts--must { margin-top: 1.25rem; }
+.know { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 0.9rem; }
+.know li { position: relative; padding-left: 1.5rem; }
+.know li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--accent); }
+.tools { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 0.75rem; }
+.tools a {
+  position: relative; display: grid; gap: 0.25rem; padding: 1rem 3.25rem 1rem 1.3rem; text-decoration: none;
+  background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius);
+  transition: border-color 0.25s, transform 0.25s var(--ease-out);
+}
+.tools a:hover { border-color: var(--accent); transform: translateY(-2px); }
+.tools__label { font: 700 1.02rem/1.35 var(--font-display); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; text-decoration-color: var(--line); }
+.tools a:hover .tools__label { text-decoration-color: currentColor; }
+.tools__note { color: var(--muted); font-size: 0.97rem; }
+.tools__arrow { position: absolute; right: 1.2rem; top: 50%; width: 20px; height: 20px; translate: 0 -50%; color: var(--accent-ink); }
+.split .faq { margin-top: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .tools a { transition: none; } .tools a:hover { transform: none; } }
 .sources { font-size: var(--step--1); color: var(--muted); border-top: 1px solid var(--line); padding-top: 1rem; margin-top: 2rem; }
 .sources ul { padding-left: 1.1rem; margin: 0.4rem 0 0; }
 .sources li + li { margin-top: 0.3rem; }

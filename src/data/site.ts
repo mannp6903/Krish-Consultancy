@@ -63,7 +63,7 @@ export const site = {
 export const offices: Office[] = [
   {
     slug: 'nairobi',
-    photo: 'nairobi',
+    photo: 'nairobi-park',
     city: 'Nairobi',
     region: 'Nairobi County',
     country: 'Kenya',
