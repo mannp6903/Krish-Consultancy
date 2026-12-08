@@ -100,7 +100,7 @@ export const visas: Visa[] = [
     official: [
       { label: 'Study permit documents (IRCC)', url: 'https://www.canada.ca/en/immigration-refugees-citizenship/services/study-canada/study-permit/get-documents.html' },
     ],
-    checkedOn: '',
+    checkedOn: '8 December 2026',
   },
   {
     slug: 'usa',
@@ -149,7 +149,7 @@ export const visas: Visa[] = [
       { q: 'Do I get the fee back if the visa is refused?', a: 'No. The visa application fee is a non-refundable processing fee, whatever the decision.' },
     ],
     official: [{ label: 'US Embassy in Kenya: visas', url: 'https://ke.usembassy.gov/visas/' }],
-    checkedOn: '',
+    checkedOn: '8 December 2026',
   },
   {
     slug: 'uk',
@@ -199,7 +199,7 @@ export const visas: Visa[] = [
       { label: 'Check if you need a UK visa (GOV.UK)', url: 'https://www.gov.uk/check-uk-visa' },
       { label: 'Standard Visitor visa (GOV.UK)', url: 'https://www.gov.uk/standard-visitor' },
     ],
-    checkedOn: '',
+    checkedOn: '8 December 2026',
   },
   {
     slug: 'australia',
@@ -243,7 +243,7 @@ export const visas: Visa[] = [
       { q: 'How long does an Australian visitor visa take?', a: 'Check the official processing time guide. It is based on recently decided applications, and Home Affairs says it is a guide only, not specific to yours.' },
     ],
     official: [{ label: 'Visa finder (Home Affairs)', url: 'https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-finder' }],
-    checkedOn: '',
+    checkedOn: '8 December 2026',
   },
   {
     slug: 'kenya',
@@ -292,11 +292,11 @@ export const visas: Visa[] = [
     ],
     faqs: [
       { q: 'Does my child need a Kenya eTA?', a: 'Yes. The official eTA site says every visitor, infants and children included, needs an approved eTA before the journey starts, unless their passport is exempt.' },
-      { q: 'How early should I apply for a Kenya eTA?', a: 'Processing usually takes three working days but can take longer. The Kenyan government recommends applying at least two weeks before you travel.' },
+      { q: 'How early should I apply for a Kenya eTA?', a: 'Processing usually takes three working days but can take longer, and the official site also offers urgent processing. The Kenyan government recommends applying at least two weeks before you travel.' },
       { q: 'I am only changing planes in Nairobi. Do I need an eTA?', a: 'Not if you stay inside the airport: passengers in transit who do not leave the airport are exempt. If you leave the airport, you need one unless your passport is exempt.' },
     ],
     official: [],
-    checkedOn: '',
+    checkedOn: '8 December 2026',
   },
   {
     slug: 'india',
@@ -344,7 +344,7 @@ export const visas: Visa[] = [
       { q: 'I have an OCI card. Do I need an Indian visa?', a: 'No. OCI cardholders do not need a visa to visit India, but they still fill in the free e-Arrival card before landing.' },
     ],
     official: [],
-    checkedOn: '',
+    checkedOn: '8 December 2026',
   },
 ];
 
