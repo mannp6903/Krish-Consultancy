@@ -45,6 +45,8 @@ export const site = {
   openingNote: 'Open 7 days a week',
   /** The words on every WhatsApp button that starts a conversation (the forms keep their own send buttons). */
   waLabel: 'Get a quote on WhatsApp',
+  /** Who built the website, credited at the foot of every page. */
+  builtBy: { name: 'Mann Patel', url: 'https://mannpatel.me' },
 
   /** Google rating, shown only when filled. Example: { value: 4.9, count: 37, url: 'https://g.page/...' } */
   googleRating: null as null | { value: number; count: number; url: string },

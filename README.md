@@ -49,6 +49,8 @@ All three are open-source (SIL Open Font License) and served from the site itsel
 
 **Buttons:** square and in capitals: gold for the main action (the section's colour on the service pages), navy or outline for the second choice. On hover they fill from the left. Every WhatsApp button that starts a conversation on the home page, in the header, in the phone menu and in the phone bar reads the same, "Get a quote on WhatsApp" (`waLabel` in `src/data/site.ts`); the header, and the phone bar on narrow phones, show "Get a quote" beside the WhatsApp icon and keep "on WhatsApp" in the button's name for screen readers. The forms keep their own send buttons.
 
+**Credit:** the last line of every page's footer reads "Website built by Mann Patel", linked to https://mannpatel.me (`builtBy` in `src/data/site.ts`).
+
 **The home page, section by section**
 
 Each promise is made once on the page: the price in writing first and every form checked in the hero's lead, the steps in How it works, and the rest in Why us.
