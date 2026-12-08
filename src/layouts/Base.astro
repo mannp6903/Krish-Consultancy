@@ -26,8 +26,15 @@ interface Props {
 }
 
 const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false } = Astro.props;
-// The page banner (PhotoHero) prints the breadcrumb trail under the page title.
+// The page banner (PhotoHero) prints the breadcrumb trail above the page title.
 Astro.locals.crumbs = crumbs;
+// Where space is short (the header, the phone bar on narrow phones) the WhatsApp
+// button shows the start of site.waLabel; " on WhatsApp" stays in its name for
+// screen readers, and the icon says it on screen.
+const waTailText = ' on WhatsApp';
+const [waShort, waTail] = site.waLabel.endsWith(waTailText)
+  ? [site.waLabel.slice(0, -waTailText.length), waTailText]
+  : [site.waLabel, ''];
 const suffixed = `${title} | ${site.name}`;
 const pageTitle = fullTitle || suffixed.length > 65 ? title : suffixed;
 // Titles and descriptions are written to fit search results, never cut off.
@@ -164,7 +171,7 @@ const speculation = {
       <div class="topbar">
         <div class="wrap topbar__inner">
           <ul class="topbar__info">
-            <li><Icon name="pin" /> {office.city}, {office.country} · Travellers worldwide</li>
+            <li><Icon name="pin" /> {office.city}, {office.country}, for travellers worldwide</li>
             <li><Icon name="phone" /> <a href={telLink(site.phoneDigits)}>{site.phoneDisplay}</a></li>
             {site.email && <li><Icon name="mail" /> <a href={`mailto:${site.email}`}>{site.email}</a></li>}
             <li><Icon name="clock" /> {site.openingNote}</li>
@@ -202,7 +209,7 @@ const speculation = {
             <Icon name="moon" class="icon-moon" /><Icon name="sun" class="icon-sun" />
           </button>
           <a class="btn btn--wa header-wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener">
-            <Icon name="chat" /> <span>WhatsApp<span class="header-wa__us"> us</span></span>
+            <Icon name="chat" /> <span>{waShort}{waTail && <span class="header-wa__tail">{waTail}</span>}</span>
           </a>
           <button class="menu-toggle" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
             <Icon name="menu" />
@@ -250,10 +257,10 @@ const speculation = {
         </button>
         <div class="drawer__talk">
           <div class="drawer__btns">
-            <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> WhatsApp</a>
+            <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
             <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call</a>
           </div>
-          <p class="drawer__hours">{site.openingNote} · {office.city}, {office.country} · Travellers worldwide</p>
+          <p class="drawer__hours">{site.openingNote}<br />{office.city}, {office.country}, for travellers worldwide</p>
         </div>
       </div>
     </dialog>
@@ -276,23 +283,22 @@ const speculation = {
         <div>
           <h2>Services</h2>
           <ul class="footer__links">
-            {services.map((s) => <li><a href={url(s.href)}><Icon name="arrow" />{s.title}</a></li>)}
+            {services.map((s) => <li><a href={url(s.href)}>{s.title}</a></li>)}
           </ul>
         </div>
         <div>
           <h2>Quick links</h2>
           <ul class="footer__links">
-            <li><a href={url('about/')}><Icon name="arrow" />About us</a></li>
-            {offices.map((o) => <li><a href={url(`offices/${o.slug}/`)}><Icon name="arrow" />{o.city} office</a></li>)}
-            <li><a href={url('guides/')}><Icon name="arrow" />Guides</a></li>
-            <li><a href={url('contact/')}><Icon name="arrow" />Contact</a></li>
+            <li><a href={url('about/')}>About us</a></li>
+            {offices.map((o) => <li><a href={url(`offices/${o.slug}/`)}>{o.city} office</a></li>)}
+            <li><a href={url('guides/')}>Guides</a></li>
+            <li><a href={url('contact/')}>Contact</a></li>
           </ul>
         </div>
         <div>
           <h2>Talk to us</h2>
           <ul class="footer__contact">
-            <li><Icon name="chat" /><span>WhatsApp<br /><a href={waLink(site.whatsappDigits, waMessage)} rel="noopener">{site.phoneDisplay}</a></span></li>
-            <li><Icon name="phone" /><span>Call<br /><a href={telLink(site.phoneDigits)}>{site.phoneDisplay}</a></span></li>
+            <li><Icon name="chat" /><span>WhatsApp or call<br /><a href={waLink(site.whatsappDigits, waMessage)} rel="noopener">{site.phoneDisplay}</a></span></li>
             {site.email && <li><Icon name="mail" /><span>Email<br /><a href={`mailto:${site.email}`}>{site.email}</a></span></li>}
             <li><Icon name="clock" /><span>{site.openingNote}<br />{office.city}, {office.country}</span></li>
           </ul>
@@ -309,8 +315,10 @@ const speculation = {
       </div>
     </footer>
 
-    <div class="action-bar" role="region" aria-label="Quick contact">
-      <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> WhatsApp</a>
+    {/* Phones and tablets: WhatsApp and Call at the foot of the screen, kept
+        out of the way while the banner's own buttons are in view. */}
+    <div class="action-bar" role="region" aria-label="Quick contact" data-action-bar>
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span>{waShort}{waTail && <span class="action-bar__tail">{waTail}</span>}</span></a>
       <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call</a>
     </div>
 
@@ -352,6 +360,24 @@ const speculation = {
         })).then(() => root.classList.add('sky-clouds'));
         if (document.readyState === 'complete') showClouds();
         else window.addEventListener('load', showClouds, { once: true });
+      }
+
+      // The phone bar steps aside while the banner's own WhatsApp button is on
+      // screen, so the same two actions are never shown twice at once. If the
+      // button is in view as the page opens, the bar starts hidden rather than
+      // sliding away in front of the visitor.
+      const bar = document.querySelector<HTMLElement>('[data-action-bar]');
+      const bannerBtns = Array.from(document.querySelectorAll<HTMLElement>(':is(.sky, .photo-hero) .btn-row'))
+        .find((row) => row.querySelector('a[href*="wa.me"]'));
+      if (bar && bannerBtns && 'IntersectionObserver' in window) {
+        const box = bannerBtns.getBoundingClientRect();
+        if (box.bottom > 0 && box.top < window.innerHeight) {
+          bar.style.transition = 'none';
+          bar.classList.add('is-away');
+          void bar.offsetWidth;
+          bar.style.transition = '';
+        }
+        new IntersectionObserver(([e]) => bar.classList.toggle('is-away', e.isIntersecting)).observe(bannerBtns);
       }
 
       // The header rides over the banner; once the banner scrolls away it comes

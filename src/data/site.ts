@@ -43,6 +43,8 @@ export const site = {
   phoneDigits: '14373660458',
   whatsappDigits: '14373660458',
   openingNote: 'Open 7 days a week',
+  /** The words on every WhatsApp button that starts a conversation (the forms keep their own send buttons). */
+  waLabel: 'Get a quote on WhatsApp',
 
   /** Google rating, shown only when filled. Example: { value: 4.9, count: 37, url: 'https://g.page/...' } */
   googleRating: null as null | { value: number; count: number; url: string },

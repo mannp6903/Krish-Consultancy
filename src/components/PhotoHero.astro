@@ -1,8 +1,8 @@
 ---
 // The banner at the top of every inner page, in the home page's sky: sunset
 // over a sea of cloud (night in dark mode), and rising out of the clouds
-// something that belongs to the page (see Skyline.astro). The title, the rule,
-// the lead and the breadcrumb trail (set on the Base layout) sit above the
+// something that belongs to the page (see Skyline.astro). The breadcrumb trail
+// (set on the Base layout), the title, the rule and the lead sit above the
 // clouds; the header rides over the top. `compact` suits long article and
 // legal titles; `overlap` leaves room for a card that rises over the foot.
 import SkyScene from './SkyScene.astro';
@@ -19,10 +19,6 @@ const crumbs = Astro.locals.crumbs ?? [];
     <Skyline scene={scene} />
   </SkyScene>
   <div class="wrap photo-hero__inner">
-    <h1>{title}</h1>
-    <span class="divider" aria-hidden="true"></span>
-    {lead && <p class="lead">{lead}</p>}
-    <slot />
     {crumbs.length > 0 && (
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
@@ -33,6 +29,10 @@ const crumbs = Astro.locals.crumbs ?? [];
         </ol>
       </nav>
     )}
+    <h1>{title}</h1>
+    <span class="divider" aria-hidden="true"></span>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
   </div>
   <SkyPause />
 </section>
