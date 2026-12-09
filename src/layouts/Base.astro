@@ -135,7 +135,7 @@ const speculation = {
         visitor's choice from the dark mode switch, else the device's setting),
         and, when this page was opened by the feather sweep from another page
         of the site in the last few seconds, start under its navy curtain. */}
-    <script is:inline>(function(){var d=document.documentElement,t,s;d.classList.add('js');try{t=localStorage.getItem('kc-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',t);try{s=JSON.parse(sessionStorage.getItem('kc-swipe')||'null');sessionStorage.removeItem('kc-swipe');if(s&&Date.now()-s.t<8000&&s.to.replace(/\/$/,'')===location.pathname.replace(/\/$/,'')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('kc-arrive')}catch(e){}})()</script>
+    <script is:inline>(function(){var d=document.documentElement,t,s;d.classList.add('js');try{t=localStorage.getItem('kc-theme')}catch(e){}if(t!=='dark')t='light';d.setAttribute('data-theme',t);try{s=JSON.parse(sessionStorage.getItem('kc-swipe')||'null');sessionStorage.removeItem('kc-swipe');if(s&&Date.now()-s.t<8000&&s.to.replace(/\/$/,'')===location.pathname.replace(/\/$/,'')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('kc-arrive')}catch(e){}})()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <title>{pageTitle}</title>
@@ -333,11 +333,10 @@ const speculation = {
       const root = document.documentElement;
       const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-      // Dark mode: the switches show the theme the head script picked; a press
-      // flips it and remembers the choice. Until then the device's setting rules.
+      // Dark mode: every visitor starts in light mode, whatever their device is
+      // set to. The switches show the theme the head script picked; a press
+      // flips it and remembers the choice for later visits.
       const themeSwitches = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
-      const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');
-      const saved = () => { try { return localStorage.getItem('kc-theme'); } catch { return null; } };
       const showTheme = (theme: string) => {
         root.setAttribute('data-theme', theme);
         themeSwitches.forEach((b) => b.setAttribute('aria-checked', String(theme === 'dark')));
@@ -348,7 +347,6 @@ const speculation = {
         showTheme(theme);
         try { localStorage.setItem('kc-theme', theme); } catch { /* private mode: this page only */ }
       }));
-      deviceDark.addEventListener('change', (e) => { if (!saved()) showTheme(e.matches ? 'dark' : 'light'); });
 
       // The clouds' photos load once the page has; when all three are ready
       // the clouds fade in (global.css, "Clouds").
