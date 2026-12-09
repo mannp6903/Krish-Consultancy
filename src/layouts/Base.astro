@@ -1,10 +1,10 @@
 ---
-import '@fontsource-variable/plus-jakarta-sans/wght.css';
-import '@fontsource-variable/inter/wght.css';
+// Archivo, one family for everything: its width axis gives the headlines
+// their narrow, signboard cut and the reading text its normal width.
+import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/ibm-plex-mono/500.css';
-// Both faces are fetched with the page, so text does not reflow when they arrive.
-import jakartaUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
-import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+// The font is fetched with the page, so text does not reflow when it arrives.
+import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import '../styles/global.css';
 import tokens from '../styles/global.css?raw';
 import BrandLogo from '../components/BrandLogo.astro';
@@ -137,8 +137,7 @@ const speculation = {
         of the site in the last few seconds, start under its navy curtain. */}
     <script is:inline>(function(){var d=document.documentElement,t,s;d.classList.add('js');try{t=localStorage.getItem('kc-theme')}catch(e){}if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';d.setAttribute('data-theme',t);try{s=JSON.parse(sessionStorage.getItem('kc-swipe')||'null');sessionStorage.removeItem('kc-swipe');if(s&&Date.now()-s.t<8000&&s.to.replace(/\/$/,'')===location.pathname.replace(/\/$/,'')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('kc-arrive')}catch(e){}})()</script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="preload" href={jakartaUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
@@ -468,40 +467,6 @@ const speculation = {
         window.addEventListener('pageshow', (e) => { if (e.persisted && drawer.open) drawer.close(); });
       }
 
-      // Scroll animations: blocks marked data-reveal (and the common blocks of
-      // the inner pages) fade and rise into place the first time they come into
-      // view; items in a group follow one another. Numbers marked data-count
-      // count up. Without script, or with reduced motion, everything simply shows.
-      const auto = [
-        '.photo-hero__inner > *', '.section-head', '.facts > *', '.checklist > li', '.steps > li', '.services > li',
-        '.tickets > *', '.country-cards > li', '.offices > *', '.guide-list > li', '.gallery > *', '.dest-grid > *',
-        '.notice', '.enquiry', '.pass', '.prose > h2', '.prose > p', '.article > h2', '.sources', '.founder > *', '.faq details',
-      ].join(',');
-      if (!still.matches && 'IntersectionObserver' in window) {
-        document.querySelectorAll<HTMLElement>(auto).forEach((el) => { if (!el.closest('[data-reveal], .sky')) el.setAttribute('data-reveal', ''); });
-        const groups = new Map<Element, number>();
-        const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
-        items.forEach((el) => {
-          // siblings revealed together are staggered by their place in the row
-          const parent = el.parentElement;
-          if (!parent || el.style.getPropertyValue('--d')) return;
-          const n = groups.get(parent) ?? 0;
-          groups.set(parent, n + 1);
-          el.style.setProperty('--d', String(Math.min(n, 6)));
-        });
-        root.classList.add('reveal-on');
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach((e) => {
-            if (!e.isIntersecting) return;
-            const el = e.target as HTMLElement;
-            el.classList.add('is-in');
-            io.unobserve(el);
-            el.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
-            if (el.matches('[data-count]')) countUp(el);
-          });
-        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
-        items.forEach((el) => io.observe(el));
-      }
       // Page change: a click on a link to another page of the site sends the
       // logo's feather across the screen, drawing a navy curtain behind it,
       // and the page opens once it is covered; the next page starts under the
@@ -579,22 +544,6 @@ const speculation = {
         const end = () => root.classList.remove('kc-arrive');
         root.addEventListener('animationend', (e) => { if (e.animationName === 'sw-reveal') end(); });
         window.setTimeout(end, 2500);
-      }
-
-      function countUp(el: HTMLElement) {
-        const end = Number(el.dataset.count);
-        const text = el.textContent || '';
-        if (!Number.isFinite(end) || el.dataset.counted) return;
-        el.dataset.counted = '1';
-        const start = performance.now();
-        const dur = 1400;
-        const tick = (t: number) => {
-          const k = Math.min(1, (t - start) / dur);
-          const v = Math.round(end * (1 - Math.pow(1 - k, 3)));
-          el.textContent = text.replace(/[\d,]+/, v.toLocaleString('en'));
-          if (k < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
       }
     </script>
   </body>

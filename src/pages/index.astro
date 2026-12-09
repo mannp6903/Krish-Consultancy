@@ -1,8 +1,9 @@
 ---
 // The home page, laid out section by section the way the client asked (after
-// Vin Consultancy's site): the A380 hero, who we are, the four services over
-// how it works (on navy), a call to action, holidays on navy, the visa
-// countries, why choose us, the quote form on navy, questions, and the guides.
+// Vin Consultancy's site): the A380 hero, who we are, the four services as an
+// index, how it works (on navy), a call to action, holidays on navy, the visa
+// countries as a departures board, why choose us, the quote form on navy,
+// questions, and the guides as a dated list.
 // Each promise is made once. Every fact on it is Krish Consultancy's own:
 // nothing is counted, rated or quoted that the business has not confirmed.
 import Base from '../layouts/Base.astro';
@@ -91,10 +92,7 @@ const faqSchema = {
   mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 };
 
-// Guides, newest first, each with a photograph of its subject (none repeats a photo above it).
-const guidePhoto: Record<string, PhotoName> = {
-  'oci-card-kenya': 'hawa-mahal', 'oci-new-passport': 'trip-planning', 'visa-document-checklist': 'window-wing', 'us-visa-kenya': 'us-capitol',
-};
+// Guides, newest first.
 const latest = [...guides].sort((a, b) => b.published.localeCompare(a.published)).slice(0, 3);
 const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
@@ -109,83 +107,79 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
   {/* Who we are */}
   <section class="section intro" aria-labelledby="intro-title">
     <div class="wrap intro__grid">
-      <div class:list={['intro__media', { 'intro__media--badge': badge }]} data-reveal="left">
+      <div class:list={['intro__media', { 'intro__media--badge': badge }]}>
         <Photo name={office.photo} sizes="(min-width: 960px) 46vw, 92vw" />
         {badge && (
-          <div class="intro__badge" data-reveal="up" style="--d: 3">
+          <div class="intro__badge">
             <p class="intro__badge-top">{badge.top}</p>
-            <p class="intro__badge-value" data-count={parseInt(badge.value)}>{badge.value}</p>
+            <p class="intro__badge-value">{badge.value}</p>
             <p class="intro__badge-label">{badge.label}</p>
           </div>
         )}
       </div>
-      <div class="intro__copy" data-reveal="right">
+      <div class="intro__copy">
         <h2 id="intro-title">Krish Consultancy, your travel and visa desk in {office.city}</h2>
-        <span class="divider" aria-hidden="true"></span>
         <p class="intro__sub">Flights, visas, OCI cards and holidays, handled by one team.</p>
         <p>Krish Consultancy is a travel and documentation service run by {site.founder} in {office.city}, {office.country}. We book flights from anywhere in the world, prepare visa applications for six countries and get OCI applications ready for the High Commission of India in Nairobi.</p>
-        <a class="btn btn--wa" href={url('about/')}><Icon name="arrow" /> More about us</a>
+        <a class="btn btn--ghost" href={url('about/')}>More about us</a>
       </div>
     </div>
   </section>
 
-  {/* The four services, then how it works on a navy band that runs up behind them */}
-  <div class="feature-band">
-    <section class="wrap" id="services" aria-labelledby="services-title">
-      <div class="section-head section-head--split" data-reveal="up">
-        <div>
-          <h2 id="services-title">Four services, one WhatsApp chat</h2>
-          <span class="divider" aria-hidden="true"></span>
-        </div>
+  {/* The four services, as an index: one row each, its photograph, its name and what it covers */}
+  <section class="section section--flush-top" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="services-title">Four services, one WhatsApp chat</h2>
         <p>Each service has its own page with the steps, the documents and the official links.</p>
       </div>
-      <ul class="svc-cards">
-        {services.map((s, i) => (
-          <li data-reveal="up" data-tone={toneFor(s.href)} style={`--d: ${i}`}>
-            <a class="svc-card" href={url(s.href)}>
-              {/* sizes: the 16:9 photo covers a 3:2 frame (about 1.2 times the card's width); on phones it fills a frame 7.5rem wide and up to 11rem tall */}
-              <span class="svc-card__img"><Photo name={service[s.href].photo} decorative sizes="(min-width: 1080px) 350px, (min-width: 640px) 56vw, 20rem" /></span>
-              <div class="svc-card__body">
-                <h3>{s.title}</h3>
-                <p>{service[s.href].text}</p>
-              </div>
+      <ul class="svc-index">
+        {services.map((s) => (
+          <li data-tone={toneFor(s.href)}>
+            <a class="svc-row" href={url(s.href)}>
+              <span class="svc-row__img"><Photo name={service[s.href].photo} decorative sizes="(min-width: 760px) 200px, 96px" /></span>
+              <span class="svc-row__name">{s.title}</span>
+              <span class="svc-row__text">{service[s.href].text}</span>
+              <span class="svc-row__go"><Icon name="arrow" /></span>
             </a>
           </li>
         ))}
       </ul>
-    </section>
-    <section class="statement" aria-labelledby="statement-title">
-      <div class="wrap statement__inner">
-        <h2 id="statement-title" data-reveal="up">How it works</h2>
-        <ol class="flow">
-          {flow.map((f, i) => (
-            <li data-reveal="up" style={`--d: ${i}`}>
-              <h3>{f.title}</h3>
-              <p>{f.text}</p>
-            </li>
-          ))}
-        </ol>
-        <a class="btn btn--wa" data-reveal="up" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help with my trip.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
+    </div>
+  </section>
+
+  {/* How it works, on navy: a real sequence, so the steps are numbered */}
+  <section class="section statement" aria-labelledby="statement-title">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <h2 id="statement-title">How it works</h2>
+        <p>The same four steps for a flight, a visa, an OCI card or a holiday.</p>
       </div>
-    </section>
-  </div>
+      <ol class="flow">
+        {flow.map((f) => (
+          <li>
+            <h3>{f.title}</h3>
+            <p>{f.text}</p>
+          </li>
+        ))}
+      </ol>
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help with my trip.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
+    </div>
+  </section>
 
   {/* Call to action, then the business's own figures once there are any */}
   <section class="cta-sec" aria-labelledby="cta-title">
     <div class="wrap">
-      <div class="cta" data-reveal="up">
-        <div class="cta__img"><Photo name="hero-plane" decorative sizes="(min-width: 960px) 420px, 92vw" /></div>
-        <div class="cta__body">
-          <h2 id="cta-title">Get a written quote before anything is booked</h2>
-          <a class="btn btn--navy" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like a quote for my trip.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
-        </div>
+      <div class="cta">
+        <h2 id="cta-title">Get a written quote before anything is booked</h2>
+        <a class="btn btn--navy" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like a quote for my trip.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
       </div>
       {counters.length > 0 && (
         <dl class="counters">
-          {counters.map((c, i) => (
-            <div data-reveal="up" style={`--d: ${i}`}>
+          {counters.map((c) => (
+            <div>
               <dt>{c.label}</dt>
-              <dd><span data-count={c.value}>{c.value.toLocaleString('en')}</span>{c.suffix}</dd>
+              <dd>{c.value.toLocaleString('en')}{c.suffix}</dd>
             </div>
           ))}
         </dl>
@@ -196,16 +190,13 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
   {/* Holidays, on navy */}
   <section class="section section--deep" aria-labelledby="holidays-title">
     <div class="wrap">
-      <div class="section-head section-head--split" data-reveal="up">
-        <div>
-          <h2 id="holidays-title">Holidays with flights, hotel and visa in one booking</h2>
-          <span class="divider" aria-hidden="true"></span>
-        </div>
+      <div class="section-head section-head--split">
+        <h2 id="holidays-title">Holidays with flights, hotel and visa in one booking</h2>
         <p>Prices depend on your dates, so we quote the current fare and hotel rate for you before anything is booked.</p>
       </div>
       <ul class="photo-cards">
         {holidays.map((h) => (
-          <li data-reveal="up">
+          <li>
             <a class="photo-card" href={url(h.href)}>
               {/* the destination is the content here: its photo keeps its alt text, for image search */}
               <Photo name={h.photo} sizes="(min-width: 900px) 33vw, 92vw" />
@@ -220,44 +211,42 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
     </div>
   </section>
 
-  {/* The visa countries */}
+  {/* The visa countries, as a departures board: flag, country and the visas we help with */}
   <section class="section" aria-labelledby="countries-title">
     <div class="wrap">
-      <div class="section-head section-head--center" data-reveal="up">
+      <div class="section-head section-head--split">
         <h2 id="countries-title">Visa help for these six countries</h2>
-        <span class="divider" aria-hidden="true"></span>
+        <p>Not sure which visa you need? <a class="tap" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, which visa do I need for my trip?')} rel="noopener">Ask us on WhatsApp</a></p>
       </div>
-      <ul class="country-tiles">
+      <ul class="visa-board">
         {visas.map((v) => (
-          <li data-reveal="zoom">
-            <a class="country-tile" href={url(`visas/${v.slug}/`)}>
-              <Photo name={v.photo} decorative sizes="(min-width: 900px) 33vw, 46vw" />
-              <span class="country-tile__name"><img src={url(`flags/${v.flag}.svg`)} alt="" width="36" height="27" />{v.country}</span>
+          <li>
+            <a class="visa-board__row" href={url(`visas/${v.slug}/`)}>
+              <img class="visa-board__flag" src={url(`flags/${v.flag}.svg`)} alt="" width="36" height="27" />
+              <span class="visa-board__country">{v.country}</span>
+              <span class="visa-board__types">{v.types.map((t) => t.name).join(', ')}</span>
+              <span class="visa-board__go"><Icon name="arrow" /></span>
             </a>
           </li>
         ))}
       </ul>
-      <p class="touch" data-reveal="up">
-        <span>Not sure which visa you need?</span>
-        <a href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, which visa do I need for my trip?')} rel="noopener">{site.waLabel}</a>
-      </p>
+
     </div>
   </section>
 
   {/* Why choose us */}
   <section class="section section--alt why" aria-labelledby="why-title">
     <div class="wrap why__grid">
-      <div class="why__media" data-reveal="left">
+      <div class="why__media">
         <Photo name="maasai-mara" sizes="(min-width: 960px) 40vw, 92vw" />
       </div>
       <div>
-        <div class="section-head" data-reveal="up">
+        <div class="section-head">
           <h2 id="why-title">Why travellers choose us</h2>
-          <span class="divider" aria-hidden="true"></span>
         </div>
         <ul class="why__list">
           {why.map((w) => (
-            <li data-reveal="up">
+            <li>
               <h3>{w.title}</h3>
               <p>{w.text}</p>
             </li>
@@ -270,13 +259,12 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
   {testimonials.length > 0 && (
     <section class="section" aria-labelledby="words-title">
       <div class="wrap">
-        <div class="section-head section-head--center" data-reveal="up">
+        <div class="section-head">
           <h2 id="words-title">What travellers say</h2>
-          <span class="divider" aria-hidden="true"></span>
         </div>
         <ul class="quotes">
           {testimonials.map((t) => (
-            <li data-reveal="up"><blockquote><p>{t.text}</p><footer><strong>{t.name}</strong> · {t.trip}</footer></blockquote></li>
+            <li><blockquote><p>{t.text}</p><footer><strong>{t.name}</strong>, {t.trip}</footer></blockquote></li>
           ))}
         </ul>
       </div>
@@ -286,27 +274,26 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
   {/* The quote form, on navy, beside the ways to reach us */}
   <section class="section contact-band" aria-labelledby="quote-title">
     <div class="wrap contact-band__grid">
-      <div class="contact-band__form" data-reveal="up">
+      <div class="contact-band__form">
         <h2 id="quote-title">Tell us about your trip</h2>
-        <span class="divider" aria-hidden="true"></span>
         <QuotePass intro />
       </div>
       <ul class="contact-band__list">
-        <li data-reveal="right">
+        <li>
           <span class="contact-band__icon"><Icon name="chat" /></span>
           <span><small>WhatsApp or call</small><a href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question.')} rel="noopener">{site.phoneDisplay}</a></span>
         </li>
         {site.email && (
-          <li data-reveal="right">
+          <li>
             <span class="contact-band__icon"><Icon name="mail" /></span>
             <span><small>Email us</small><a href={`mailto:${site.email}`}>{site.email}</a></span>
           </li>
         )}
-        <li data-reveal="right">
+        <li>
           <span class="contact-band__icon"><Icon name="pin" /></span>
           <span><small>Our office</small><a href={url(`offices/${office.slug}/`)}>{office.city}, {office.country}</a></span>
         </li>
-        <li data-reveal="right">
+        <li>
           <span class="contact-band__icon"><Icon name="instagram" /></span>
           <span><small>Follow us</small><a href={`https://www.instagram.com/${site.instagram}/`} rel="noopener">@{site.instagram}</a></span>
         </li>
@@ -317,9 +304,8 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
   {/* Questions */}
   <section class="section faq-sec" aria-labelledby="faq-title">
     <div class="wrap faq-grid">
-      <div class="faq-aside" data-reveal="left">
+      <div class="faq-aside">
         <h2 id="faq-title">Questions before you book</h2>
-        <span class="divider" aria-hidden="true"></span>
         <p>Straight answers on payment, visas and OCI. If yours is not here, ask us.</p>
         <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
       </div>
@@ -327,27 +313,22 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
     </div>
   </section>
 
-  {/* Guides */}
+  {/* Guides, newest first, as a dated list */}
   <section class="section section--alt" aria-labelledby="guides-title">
     <div class="wrap">
-      <div class="section-head section-head--split" data-reveal="up">
-        <div>
-          <h2 id="guides-title">Visa and OCI guides</h2>
-          <span class="divider" aria-hidden="true"></span>
-        </div>
+      <div class="section-head section-head--split">
+        <h2 id="guides-title">Visa and OCI guides</h2>
         <p>Plain-English how-tos, written from the official pages. <a class="tap" href={url('guides/')}>See all guides</a></p>
       </div>
-      <ul class="news">
+      <ul class="dated">
         {latest.map((g) => (
-          <li data-reveal="up">
-            <a class="news-card" href={url(`guides/${g.slug}/`)}>
-              <span class="news-card__img">
-                <Photo name={guidePhoto[g.slug] ?? 'hero-plane'} decorative sizes="(min-width: 900px) 33vw, 92vw" />
+          <li>
+            <a class="dated__row" href={url(`guides/${g.slug}/`)}>
+              <time datetime={g.published}>{long(g.published)}</time>
+              <span class="dated__text">
+                <span class="dated__title">{g.title}</span>
+                <span class="dated__summary">{g.summary}</span>
               </span>
-              <div class="news-card__body">
-                <h3>{g.title}</h3>
-                <time class="news-card__meta" datetime={g.published}>{long(g.published)}</time>
-              </div>
             </a>
           </li>
         ))}
