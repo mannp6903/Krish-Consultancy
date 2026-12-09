@@ -80,6 +80,10 @@
   --mast-h: calc(var(--top-h) + var(--head-h));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* the turn of a button, the glide of the menu's underline: slow to start
+     and slow to settle, like a split-flap board's leaves */
+  --ease-turn: cubic-bezier(0.76, 0, 0.24, 1);
+  --t-turn: 0.52s;
   --shadow: 0 18px 40px -24px rgb(var(--shade) / 0.35);
   --shadow-lift: 0 28px 50px -26px rgb(var(--shade) / 0.5);
 }
@@ -117,6 +121,9 @@
   --shadow: 0 18px 40px -24px rgb(0 0 0 / 0.7);
   --shadow-lift: 0 28px 50px -24px rgb(0 0 0 / 0.85);
 }
+/* Switching theme: the new one spreads from the switch in a circle (the
+   script in Base.astro animates it); the old view simply stays under it. */
+:root.theme-turn::view-transition-old(root), :root.theme-turn::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 /* the quote form is dark now, so its logo takes the version for dark grounds */
 :root[data-theme='dark'] .logo--light .logo__mark { padding: 0; background: none; }
 :root[data-theme='dark'] .logo--light .logo__name { color: #ecd08b; background: linear-gradient(90deg, #cfa959, #e0c27a 20%, #f1d892 38%, #f0d692 55%, #e5c781 72%, #d0ac5e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
@@ -316,35 +323,83 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 @media (max-width: 899px) { .section-head--split > p { margin-top: 1rem; } }
 
 /* ---------- Buttons ----------
-   Square, in sentence case, saying what happens. Hover swaps the colour. */
+   Square, in sentence case, saying what happens. Pointed at (or reached with
+   the keyboard), a button turns over like a split-flap departures board: its
+   second colour rises from the bottom edge while the words and icon roll up
+   and out, and the same words roll in after them in the new colour. Pressed,
+   it sinks a little. Each button names two colours: --btn-bg at rest and
+   --fill (with --fill-ink for its words) once turned. The words that roll in
+   are the label's own text-shadow and the icon's drop-shadow, so screen
+   readers and copy-paste see the words once. On touch screens there is no
+   hover, only the press; with reduced motion the colours simply swap. */
 .btn {
+  --btn-bg: transparent; --fill: var(--btn-fill); --fill-ink: var(--btn-fill-ink);
+  /* how far the words travel: past the button's bottom edge, out of sight */
+  --roll: 2.4em;
+  position: relative; isolation: isolate; overflow: hidden;
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
   min-height: 52px; padding: 0.7rem 1.4rem;
   border-radius: 3px; border: 1.5px solid transparent;
+  background: var(--btn-bg);
   font: 600 1.02rem/1.2 var(--font-ui);
   text-decoration: none; cursor: pointer; white-space: nowrap;
-  background-repeat: no-repeat; background-position: left center; background-size: 0% 100%;
-  transition: background-size 0s, color 0.15s, border-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--t-turn) var(--ease-turn), transform 0.2s var(--ease-out);
 }
 .btn svg { width: 19px; height: 19px; flex: none; }
-.btn:hover { background-size: 100% 100%; text-decoration: none; }
+.btn::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--fill);
+  transform: scaleY(0); transform-origin: 50% 0;
+  transition: transform var(--t-turn) var(--ease-turn);
+}
+.btn__label { display: inline-block; text-shadow: 0 var(--roll) 0 var(--fill-ink); }
+.btn > svg { filter: drop-shadow(0 var(--roll) 0 var(--fill-ink)); }
+.btn > :is(svg, .btn__label) { transition: transform var(--t-turn) var(--ease-turn); }
+/* the turn: the fill grows up from the bottom edge, and on the way back it
+   leaves through the top, so the board always turns the same way */
+.btn:focus-visible::before { transform: scaleY(1); transform-origin: 50% 100%; }
+.btn:focus-visible > :is(svg, .btn__label) { transform: translateY(calc(-1 * var(--roll))); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover::before { transform: scaleY(1); transform-origin: 50% 100%; }
+  .btn:hover > :is(svg, .btn__label) { transform: translateY(calc(-1 * var(--roll))); }
+}
+.btn:hover { text-decoration: none; }
+/* a press sinks the button, whatever the screen */
+.btn:not(:disabled):active { transform: scale(0.97); transition-duration: 0.08s; }
 /* Primary: one filled gold button per screen. */
-.btn--wa, .btn--ink { background-color: var(--wa); background-image: linear-gradient(var(--btn-fill), var(--btn-fill)); color: var(--on-accent); }
-.btn--wa:hover, .btn--ink:hover { color: var(--btn-fill-ink); }
-/* On the gold banner: navy, filling white. */
-.btn--navy { background-color: var(--navy); background-image: linear-gradient(#fff, #fff); color: #fff; }
-.btn--navy:hover { color: var(--navy); }
-/* Secondary: an outline in the text colour, filling with it. */
-.btn--ghost { background-color: transparent; background-image: linear-gradient(var(--ink), var(--ink)); color: var(--ink); border-color: color-mix(in oklab, var(--ink) 45%, transparent); }
-.btn--ghost:hover { color: var(--paper); border-color: var(--ink); }
-/* On photographs and navy: a white outline, filling white. */
-.btn--light { background-color: transparent; background-image: linear-gradient(#fff, #fff); color: #fff; border-color: rgb(255 255 255 / 0.7); }
-.btn--light:hover { color: var(--navy); border-color: #fff; }
+.btn--wa, .btn--ink { --btn-bg: var(--wa); color: var(--on-accent); }
+/* On the gold banner: navy, turning white. */
+.btn--navy { --btn-bg: var(--navy); --fill: #fff; --fill-ink: var(--navy); color: #fff; }
+/* Secondary: an outline in the text colour, turning to it. */
+.btn--ghost { --fill: var(--ink); --fill-ink: var(--paper); color: var(--ink); border-color: color-mix(in oklab, var(--ink) 45%, transparent); }
+/* On photographs and navy: a white outline, turning white. */
+.btn--light { --fill: #fff; --fill-ink: var(--navy); color: #fff; border-color: rgb(255 255 255 / 0.7); }
+/* the filled buttons' edge is their own colour, and turns with them */
+.btn:is(.btn--wa, .btn--ink, .btn--navy) { border-color: var(--btn-bg); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { border-color: var(--fill); }
+}
+.btn:focus-visible { border-color: var(--fill); }
 .btn:disabled, .btn[aria-disabled='true'] { opacity: 0.55; cursor: not-allowed; }
+.btn:disabled::before { display: none; }
+.btn:disabled > :is(svg, .btn__label) { transform: none; }
 .btn--block { width: 100%; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .arrow { transition: transform 150ms var(--ease); }
-.btn:not(:disabled):active { transform: translateY(1px); }
+/* With reduced motion, or in high-contrast modes, nothing rolls: the
+   colours swap at once and the words stay put. */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn::before, .btn > :is(svg, .btn__label) { transition: none; }
+  .btn:not(:disabled):active { transform: none; }
+  .btn > :is(svg, .btn__label) { transform: none !important; }
+  .btn:is(:hover, :focus-visible) { color: var(--fill-ink); }
+}
+@media (forced-colors: active) {
+  .btn::before { display: none; }
+  .btn__label { text-shadow: none; }
+  .btn > svg { filter: none; }
+  .btn > :is(svg, .btn__label) { transform: none !important; }
+}
 
 
 /* ---------- The logo (scripts/make-logo.mjs) ----------
@@ -418,12 +473,17 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 @supports (backdrop-filter: blur(8px)) { .site-header.is-stuck { background: rgb(11 41 64 / 0.9); backdrop-filter: blur(10px); } }
 
 .nav { display: none; }
-.nav > ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.1rem; }
+.nav > ul { position: relative; list-style: none; margin: 0; padding: 0; display: flex; gap: 0.1rem; }
 .nav__link {
   position: relative; display: inline-flex; align-items: center; gap: 0.3rem; min-height: 44px; padding: 0.5rem 0.75rem;
   border: 0; background: none; cursor: pointer; text-decoration: none; color: var(--on-ink);
   font: 600 0.96rem/1 var(--font-ui);
+  transition: color 0.25s;
 }
+/* Without scripts each link draws its own line; with them, one gold line
+   glides from link to link under the pointer (or the keyboard) and settles
+   back under the page you are on (the script at the end of Base.astro sets
+   --gx and --gw, where the line starts and how wide it is, in pixels). */
 .nav__link::after {
   content: ''; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.3rem; height: 2px; background: var(--gold);
   transform: scaleX(0); transform-origin: right; transition: transform 0.3s var(--ease-out);
@@ -432,11 +492,23 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .nav__link:hover::after, .nav__drop.is-open .nav__link::after { transform: scaleX(1); transform-origin: left; }
 .nav__link[aria-current='page'], .nav__link.is-current { color: var(--gold); }
 .nav__link[aria-current='page']::after, .nav__link.is-current::after { transform: none; }
-.nav__caret { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s var(--ease-out); }
+.nav > ul::after {
+  content: ''; position: absolute; left: 0; bottom: 0.3rem; width: 100px; height: 2px; border-radius: 1px;
+  background: var(--gold); pointer-events: none; opacity: 0; transform-origin: 0 50%;
+  transform: translateX(calc(var(--gx, 0) * 1px)) scaleX(calc(var(--gw, 0) / 100));
+  transition: transform 0.45s var(--ease-out), opacity 0.2s;
+}
+.nav.has-glide > ul.is-gliding::after { opacity: 1; }
+.nav.has-glide > ul.is-placing::after { transition: none; }
+.nav.has-glide .nav__link::after { display: none; }
+.nav__caret { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.35s var(--ease-turn); }
 .nav__drop { position: relative; }
 .nav__drop.is-open .nav__caret { transform: rotate(180deg); }
+/* The Services list unfolds downwards from the gold edge, its services
+   arriving one after another; a pale highlight follows the pointer from
+   one to the next (--gy and --gh, set by the script). */
 .nav__sub {
-  position: absolute; top: calc(100% + 0.7rem); left: 50%; z-index: 5; width: 22rem;
+  position: absolute; top: calc(100% + 0.7rem); left: 50%; z-index: 5; width: 23.5rem;
   list-style: none; margin: 0; padding: 0.6rem; display: grid;
   background: var(--white); color: var(--ink); border-top: 3px solid var(--gold); border-radius: 0 0 var(--radius) var(--radius);
   box-shadow: 0 30px 60px -20px rgb(var(--shade) / 0.5);
@@ -447,40 +519,88 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 .nav__sub::before { content: ''; position: absolute; inset: -0.95rem 0 auto; height: 0.95rem; }
 .nav__drop.is-open .nav__sub,
 html:not(.js) .nav__drop:is(:hover, :focus-within) .nav__sub { visibility: visible; opacity: 1; transform: translate(-50%, 0); transition-delay: 0s; }
-.nav__sub a {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0.85rem; align-items: center;
+.nav__sub > li { position: relative; z-index: 1; }
+.nav__sub::after {
+  content: ''; position: absolute; left: 0.6rem; right: 0.6rem; top: 0; z-index: 0; height: calc(var(--gh, 0) * 1px);
+  border-radius: 3px; background: var(--alt); pointer-events: none; opacity: 0;
+  transform: translateY(calc(var(--gy, 0) * 1px));
+  transition: transform 0.35s var(--ease-out), height 0.35s var(--ease-out), opacity 0.2s;
+}
+.nav__sub.is-gliding::after { opacity: 1; }
+.nav__sub.is-placing::after { transition: opacity 0.2s; }
+.nav__sub > li[data-tone] > a {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 18px; gap: 0.85rem; align-items: center;
   padding: 0.65rem 0.7rem; border-radius: 3px; text-decoration: none; color: var(--ink); transition: background-color 0.2s;
 }
-.nav__sub a:hover { background: var(--alt); color: var(--ink); }
-.nav__sub svg { width: 44px; height: 44px; padding: 11px; border-radius: 3px; background: var(--navy); color: var(--accent); transition: background-color 0.2s, color 0.2s; }
-.nav__sub a:hover svg { background: var(--accent); color: var(--navy); }
+.nav__sub > li[data-tone] > a:hover { background: var(--alt); color: var(--ink); }
+.nav__sub.has-glide > li[data-tone] > a:hover { background: transparent; }
+.nav__sub > li[data-tone] > a > svg:first-child { width: 44px; height: 44px; padding: 11px; border-radius: 3px; background: var(--navy); color: var(--accent); transition: background-color 0.3s, color 0.3s; }
+.nav__sub > li[data-tone] > a:is(:hover, :focus-visible) > svg:first-child { background: var(--accent); color: var(--navy); }
+.nav__sub-go { width: 18px; height: 18px; color: var(--accent-ink); opacity: 0; transform: translateX(-8px); transition: opacity 0.25s, transform 0.4s var(--ease-out); }
+.nav__sub > li[data-tone] > a:is(:hover, :focus-visible) .nav__sub-go { opacity: 1; transform: none; }
 .nav__sub strong { display: block; font: 700 0.98rem/1.3 var(--font-ui); }
 .nav__sub small { display: block; color: var(--muted); font-size: 0.84rem; line-height: 1.35; }
 .nav__sub a[aria-current='page'] strong { color: var(--accent-text); }
+/* the list's last line: a way out for anyone who does not know which service they need */
+.nav__sub-foot { margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px solid var(--line); }
+.nav__sub-foot a {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.4rem 0.7rem;
+  font: 600 0.9rem/1.3 var(--font-ui); color: var(--gold-text); text-decoration: none;
+}
+.nav__sub-foot a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; }
+.nav__sub-foot svg { width: 18px; height: 18px; flex: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* the list unfolds from the gold edge (the clip reaches past the sides and
+     foot, so the shadow is not cut off) */
+  .js .nav__sub { clip-path: inset(-1rem -70px 100% -70px); transition: opacity 0.15s, transform 0.45s var(--ease-out), clip-path 0.5s var(--ease-out), visibility 0s linear 0.5s; }
+  .js .nav__drop.is-open .nav__sub { clip-path: inset(-1rem -70px -100px -70px); transition-delay: 0s; }
+  .js .nav__sub > li { opacity: 0; translate: 0 8px; transition: opacity 0.3s, translate 0.45s var(--ease-out); }
+  .js .nav__drop.is-open .nav__sub > li { opacity: 1; translate: 0 0; transition-delay: calc(70ms + var(--i, 0) * 45ms); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav > ul::after, .nav__sub::after, .nav__sub-go { transition: none; }
+}
 
 .header-wa { display: none; }
 /* The header has room for "Get a quote" beside the menu; "on WhatsApp" stays in the
    button's name for screen readers, and the icon says it on screen. */
 .header-wa__tail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* The phone menu button: the three lines alone, named "Menu" for screen readers. */
+/* The phone menu button: three lines, named "Menu" for screen readers. They
+   step in from the right, long, shorter, shortest, and line up when pointed at. */
 .menu-toggle {
   display: inline-grid; flex: none; place-items: center; width: 46px; height: 46px; margin-right: -0.55rem; padding: 0;
   border: 0; border-radius: 50%; background: transparent; color: var(--on-ink); cursor: pointer;
-  transition: background-color 0.2s, color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s var(--ease-out);
 }
 .menu-toggle:hover { color: var(--gold); background: rgb(255 255 255 / 0.08); }
-.menu-toggle svg { width: 26px; height: 26px; }
-/* The dark mode switch: a moon in light mode, a sun in dark mode. */
+.menu-toggle:active { transform: scale(0.92); }
+.menu-toggle__lines { display: grid; gap: 5px; width: 24px; justify-items: end; }
+.menu-toggle__lines i { display: block; width: 100%; height: 2px; border-radius: 1px; background: currentColor; transition: width 0.4s var(--ease-out); }
+.menu-toggle__lines i:nth-child(2) { width: 72%; }
+.menu-toggle__lines i:nth-child(3) { width: 48%; }
+.menu-toggle:hover .menu-toggle__lines i { width: 100%; }
+@media (forced-colors: active) { .menu-toggle__lines i { background: ButtonText; } }
+/* The dark mode switch shows the mode it switches to: a moon in light mode,
+   a sun in dark mode. Pressed, the moon sets behind the button's lower edge
+   as the sun rises over it (and back again). */
 .theme-toggle {
-  display: none; flex: none; place-items: center; width: 44px; height: 44px; padding: 0;
+  display: none; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; overflow: hidden;
   border: 1.5px solid rgb(255 255 255 / 0.35); border-radius: 50%; background: transparent;
   color: var(--on-ink); cursor: pointer; transition: border-color 0.2s, color 0.2s;
 }
 .theme-toggle:hover { border-color: var(--gold); color: var(--gold); }
-.theme-toggle svg { width: 20px; height: 20px; }
-/* The header button shows the mode it switches to; the menu's switch is labelled Dark mode, so it keeps the moon. */
-:is(.theme-toggle, .drawer__theme) .icon-sun, :root[data-theme='dark'] .theme-toggle .icon-moon { display: none; }
-:root[data-theme='dark'] .theme-toggle .icon-sun { display: block; }
+.theme-toggle svg { grid-area: 1 / 1; width: 20px; height: 20px; transform-origin: 50% 190%; transition: transform 0.6s var(--ease-turn), opacity 0.4s; }
+.theme-toggle .icon-sun { transform: rotate(75deg); opacity: 0; }
+:root[data-theme='dark'] .theme-toggle .icon-moon { transform: rotate(-75deg); opacity: 0; }
+:root[data-theme='dark'] .theme-toggle .icon-sun { transform: none; opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-theme='dark']) .theme-toggle:hover .icon-moon { transform: rotate(-14deg); }
+  :root[data-theme='dark'] .theme-toggle:hover .icon-sun { transform: rotate(22deg); }
+}
+@media (prefers-reduced-motion: reduce) { .theme-toggle svg { transition: none; } }
+/* The menu's switch is labelled Dark mode, so it keeps the moon. */
+.drawer__theme .icon-sun { display: none; }
 @media (min-width: 1080px) {
   .nav { display: block; }
   .theme-toggle { display: grid; }
@@ -544,7 +664,9 @@ html.has-drawer { overflow: hidden; }
   font: 600 0.96rem/1 var(--font-ui); color: var(--on-ink);
 }
 .drawer__close:hover { border-color: var(--gold); color: var(--gold); }
-.drawer__close svg { width: 18px; height: 18px; flex: none; }
+.drawer__close svg { width: 18px; height: 18px; flex: none; transition: transform 0.45s var(--ease-turn); }
+.drawer__close:hover svg { transform: rotate(90deg); }
+.drawer__close:active { transform: scale(0.95); }
 /* On the narrowest phones the wide name needs the room: the button keeps only its cross, and its label stays for screen readers. */
 @media (max-width: 440px) { .drawer__close { width: 44px; padding: 0; justify-content: center; } .drawer__close-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 .drawer__list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
@@ -554,8 +676,10 @@ html.has-drawer { overflow: hidden; }
   font: 700 1.3rem/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--on-ink); text-decoration: none;
 }
 .drawer__link::after { content: ''; width: 9px; height: 9px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); transform: rotate(45deg); transition: transform 0.2s var(--ease-out); }
+.drawer__link { -webkit-tap-highlight-color: transparent; transition: color 0.2s, transform 0.2s var(--ease-out); }
 .drawer__link:hover { color: var(--gold); }
 .drawer__link:hover::after { transform: translateX(3px) rotate(45deg); }
+.drawer__link:active { transform: translateX(4px); }
 .drawer__link[aria-current='page'] { color: var(--gold); }
 .drawer__group { display: block; padding: 1rem 0.1rem 0.5rem; font: 600 0.9rem/1 var(--font-ui); color: var(--gold); }
 .drawer__sub { list-style: none; margin: 0 0 0.85rem; padding: 0; display: grid; gap: 0.3rem; }
@@ -563,8 +687,11 @@ html.has-drawer { overflow: hidden; }
   display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0.8rem; align-items: center;
   padding: 0.5rem; border-radius: 3px; background: rgb(255 255 255 / 0.05); color: var(--on-ink); text-decoration: none; transition: background-color 0.2s;
 }
+.drawer__sub a { -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, transform 0.2s var(--ease-out); }
 .drawer__sub a:hover { background: rgb(255 255 255 / 0.1); color: var(--on-ink); }
-.drawer__sub svg { width: 40px; height: 40px; padding: 10px; border-radius: 3px; background: rgb(var(--accent-rgb) / 0.15); color: var(--accent); }
+.drawer__sub a:active { transform: scale(0.98); }
+.drawer__sub svg { width: 40px; height: 40px; padding: 10px; border-radius: 3px; background: rgb(var(--accent-rgb) / 0.15); color: var(--accent); transition: background-color 0.3s, color 0.3s; }
+.drawer__sub a:is(:hover, :active, [aria-current='page']) svg { background: var(--accent); color: var(--navy); }
 .drawer__sub strong { display: block; font: 700 1rem/1.3 var(--font-ui); }
 .drawer__sub small { display: block; font-size: 0.84rem; line-height: 1.35; color: var(--on-ink-muted); }
 .drawer__sub a[aria-current='page'] strong { color: var(--accent); }
@@ -992,13 +1119,12 @@ html.has-drawer { overflow: hidden; }
 .svc-row__text { color: var(--muted); font-size: 0.98rem; line-height: 1.5; align-self: start; }
 .svc-row__go { display: none; }
 .svc-row:hover { color: var(--ink); }
-.svc-row:hover .svc-row__name { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 0.12em; }
 @media (min-width: 760px) {
   .svc-row { grid-template-columns: 200px minmax(0, 0.9fr) minmax(0, 1.1fr) 48px; gap: 2rem; padding: 1.25rem 0; }
   .svc-row__img { grid-row: auto; aspect-ratio: 3 / 2; }
   .svc-row__name, .svc-row__text { align-self: center; }
   .svc-row__text { font-size: 1.02rem; max-width: 46ch; }
-  .svc-row__go { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--accent-ink); transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+  .svc-row__go { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--accent-ink); transition: background-color 0.3s, border-color 0.3s, color 0.3s; }
   .svc-row__go svg { width: 20px; height: 20px; }
   .svc-row:hover .svc-row__go { background: var(--accent); border-color: var(--accent); color: var(--navy); }
 }
@@ -1049,7 +1175,6 @@ html.has-drawer { overflow: hidden; }
 .photo-card__body strong { font: 720 clamp(1.7rem, 1.4rem + 0.9vw, 2.2rem)/1.05 var(--font-display); font-stretch: var(--narrow); color: var(--on-ink); }
 .photo-card__body span { color: var(--on-ink-muted); font-size: 0.98rem; line-height: 1.5; }
 .photo-card:hover { color: var(--on-ink); }
-.photo-card:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 0.12em; }
 
 /* ---------- Visa countries: a departures board ----------
    One ruled row per country: flag, the country in the narrow headline cut,
@@ -1065,15 +1190,40 @@ html.has-drawer { overflow: hidden; }
 .visa-board__types { color: var(--muted); font-size: 0.96rem; line-height: 1.45; }
 .visa-board__go { display: none; }
 .visa-board__row:hover { color: var(--ink); }
-.visa-board__row:hover .visa-board__country { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 0.12em; }
 @media (min-width: 760px) {
   .visa-board__row { grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.2fr) 24px; gap: 1.5rem; padding: 1.15rem 0; }
   .visa-board__flag { grid-row: auto; width: 44px; height: 33px; }
   .visa-board__types { font-size: 1.02rem; }
-  .visa-board__go { display: block; color: var(--accent-ink); transition: transform 0.15s var(--ease); }
+  .visa-board__go { display: block; color: var(--accent-ink); }
   .visa-board__go svg { width: 24px; height: 24px; }
-  .visa-board__row:hover .visa-board__go { transform: translateX(4px); }
 }
+/* ---------- Row links: the line draws in, the arrow passes through ----------
+   On the home page's ruled lists (services, visa countries, guides) and the
+   holiday cards, pointing at a row draws a line in its colour under the
+   name, from left to right, and its arrow slides out to the right as the
+   next one slides in from the left (a copy drawn by drop-shadow). */
+.draw {
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 0% 2px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size 0.5s var(--ease-out);
+}
+:is(.svc-row, .visa-board__row, .dated__row, .photo-card):focus-visible .draw { background-size: 100% 2px; }
+.svc-row__go, .visa-board__go { overflow: hidden; }
+:is(.svc-row__go, .visa-board__go) svg { filter: drop-shadow(-2.5em 0 0 currentColor); transition: transform 0.5s var(--ease-turn); }
+:is(.svc-row, .visa-board__row):focus-visible :is(.svc-row__go, .visa-board__go) svg { transform: translateX(2.5em); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.svc-row, .visa-board__row, .dated__row, .photo-card):hover .draw { background-size: 100% 2px; }
+  :is(.svc-row, .visa-board__row):hover :is(.svc-row__go, .visa-board__go) svg { transform: translateX(2.5em); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw, :is(.svc-row__go, .visa-board__go) svg { transition: none; }
+  :is(.svc-row__go, .visa-board__go) svg { transform: none !important; filter: none; }
+}
+@media (forced-colors: active) {
+  :is(.svc-row, .visa-board__row, .dated__row, .photo-card):is(:hover, :focus-visible) .draw { text-decoration: underline; }
+  :is(.svc-row__go, .visa-board__go) svg { filter: none; transform: none !important; }
+}
+
 /* a link inside a sentence, given a thumb-sized target (44px) without moving the text */
 a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 .section-head p a { color: var(--accent-text); font-weight: 600; text-decoration-color: var(--accent); text-decoration-thickness: 2px; }
@@ -1127,16 +1277,24 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::before, .faq summary::after {
   content: ''; position: absolute; right: 0.4rem; top: 50%; width: 16px; height: 2px; margin-top: -1px; background: var(--accent-ink);
-  transition: transform 0.25s var(--ease-out);
+  transition: transform 0.45s var(--ease-turn);
 }
+.faq details[open] summary::before { transform: rotate(180deg); }
 .faq summary::after { transform: rotate(90deg); }
 .faq summary:hover { color: var(--accent-text); }
 .faq details[open] summary::after { transform: rotate(0deg); }
 .faq details > div { padding: 0 3rem 1.4rem 0; color: var(--muted); }
 .faq details > div p { margin: 0; max-width: 68ch; }
 @media (prefers-reduced-motion: no-preference) {
-  .faq details[open] > div { animation: faq-open 0.3s var(--ease-out); }
+  .faq details[open] > div { animation: faq-open 0.4s var(--ease-out); }
   @keyframes faq-open { from { opacity: 0; translate: 0 -6px; } }
+  /* where the browser can animate to a height of auto, an answer opens and
+     closes smoothly instead of appearing all at once */
+  @supports selector(::details-content) {
+    .faq details { interpolate-size: allow-keywords; }
+    .faq details::details-content { block-size: 0; overflow: clip; transition: block-size 0.45s var(--ease-turn), content-visibility 0.45s allow-discrete; }
+    .faq details[open]::details-content { block-size: auto; }
+  }
 }
 
 /* ---------- Guides on the home page: a dated list ---------- */
@@ -1149,7 +1307,6 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 .dated__title { font: 650 var(--step-h3)/1.25 var(--font-display); font-stretch: var(--semi); }
 .dated__summary { color: var(--muted); }
 .dated__row:hover { color: var(--ink); }
-.dated__row:hover .dated__title { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 0.15em; }
 
 /* ==========================================================================
    Inner pages
@@ -1164,8 +1321,10 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
   width: 100%; min-height: 48px; padding: 0.6rem 0.8rem 0.55rem;
   border: 1.5px solid var(--field-line); border-radius: 3px;
   background: var(--field-bg); color: var(--ink); font: inherit; font-size: 1rem; font-weight: 500;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: 2px solid transparent; outline-offset: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s, outline-color 0.15s, outline-offset 0.3s var(--ease-out);
 }
+.field :is(input, select, textarea):hover { border-color: var(--ink); }
 .field textarea { min-height: 110px; resize: vertical; }
 .field input::placeholder, .field textarea::placeholder { color: var(--placeholder); font-weight: 400; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--ink); outline: 2px solid var(--focus); outline-offset: 1px; }
@@ -1207,9 +1366,20 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
    badge drops under the logo and a long button label may take two lines. */
 @media (max-width: 359px) {
   .pass__head { flex-wrap: wrap; row-gap: 0.6rem; }
-  .pass .btn { white-space: normal; text-align: center; }
+  .pass .btn { white-space: normal; text-align: center; --roll: 5em; }
 }
-.pass__tabs { display: flex; gap: 0.25rem; margin: 0 0 1.1rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.pass__tabs { position: relative; display: flex; gap: 0.25rem; margin: 0 0 1.1rem; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+/* with scripts, one marker in the chosen service's colour slides to the open
+   tab (the script in Base.astro sets --gx and --gw, in pixels) */
+.pass__tabs::after {
+  content: ''; position: absolute; left: 0; bottom: 0; width: 100px; height: 3px; background: var(--accent);
+  pointer-events: none; opacity: 0; transform-origin: 0 50%;
+  transform: translateX(calc(var(--gx, 0) * 1px)) scaleX(calc(var(--gw, 0) / 100));
+  transition: transform 0.5s var(--ease-turn), background-color 0.5s;
+}
+.pass__tabs.is-gliding::after { opacity: 1; }
+.pass__tabs.is-placing::after { transition: none; }
+.pass__tabs.is-gliding [role='tab'][aria-selected='true'] { border-bottom-color: transparent; }
 .pass__tabs::-webkit-scrollbar { display: none; }
 .pass__tabs [role='tab'] {
   flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
@@ -1231,8 +1401,21 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 .pass__trip { display: inline-flex; border: 1.5px solid var(--field-line); border-radius: 3px; padding: 3px; margin: 0 0 0.9rem; min-inline-size: 0; }
 .pass__trip label { position: relative; }
 .pass__trip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; }
-.pass__trip span { display: block; padding: 0.35rem 0.95rem 0.3rem; border-radius: 2px; font-weight: 600; font-size: 0.88rem; transition: background-color 0.2s, color 0.2s; }
+.pass__trip span { display: block; padding: 0.35rem 0.95rem 0.3rem; border-radius: 2px; font-weight: 600; font-size: 0.88rem; text-align: center; transition: background-color 0.2s, color 0.3s; }
 .pass__trip input:checked + span { background: var(--navy); color: var(--on-ink); }
+/* where :has() works, the navy block slides between Return and One way */
+@supports selector(:has(*)) {
+  .pass__trip { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; }
+  .pass__trip::before {
+    content: ''; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px);
+    border-radius: 2px; background: var(--navy); transition: transform 0.45s var(--ease-turn);
+  }
+  .pass__trip:has(label:last-of-type input:checked)::before { transform: translateX(100%); }
+  .pass__trip label { z-index: 1; }
+  .pass__trip input:checked + span { background: transparent; }
+  :root[data-theme='dark'] .pass__trip::before { background: var(--navy-2); }
+}
+@media (prefers-reduced-motion: reduce) { .pass__tabs::after, .pass__trip::before { transition: none; } }
 /* on touch screens the One way / Return switch is a full-size target */
 @media (max-width: 759px), (pointer: coarse) { .pass__trip span { display: flex; align-items: center; min-height: 2.75rem; padding-block: 0.2rem 0.15rem; } }
 .pass__trip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -1491,8 +1674,14 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 .footer__social a:hover { background: var(--gold); border-color: var(--gold); color: var(--navy); }
 .footer__social svg { width: 19px; height: 19px; }
 .footer__links { display: grid; gap: 0.2rem; }
-.footer__links a { display: inline-flex; align-items: center; gap: 0.55rem; min-height: 38px; color: var(--on-ink-muted); text-decoration: none; transition: color 0.2s, transform 0.25s var(--ease-out); }
-.footer__links a:hover { color: var(--on-ink); text-decoration: underline; }
+.footer__links a { display: inline-flex; align-items: center; min-height: 38px; color: var(--on-ink-muted); text-decoration: none; transition: color 0.2s; }
+/* pointed at, a short gold line grows in front of the link, like the
+   marker beside a departure on a board */
+.footer__links a::before { content: ''; width: 0; height: 2px; margin-right: 0; background: var(--gold); transition: width 0.35s var(--ease-out), margin-right 0.35s var(--ease-out); }
+.footer__links a:is(:hover, :focus-visible) { color: var(--on-ink); }
+.footer__links a:is(:hover, :focus-visible)::before { width: 14px; margin-right: 0.55rem; }
+@media (prefers-reduced-motion: reduce) { .footer__links a::before { transition: none; } }
+@media (forced-colors: active) { .footer__links a:hover { text-decoration: underline; } }
 
 @media (max-width: 859px) { .footer__links a { min-height: 44px; } }
 .footer__contact { display: grid; gap: 1.4rem; }

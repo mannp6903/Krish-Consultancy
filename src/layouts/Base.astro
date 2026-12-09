@@ -194,9 +194,10 @@ const speculation = {
                     {item.label}<svg class="nav__caret" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3" /></svg>
                   </button>
                   <ul class="nav__sub" id="nav-services">
-                    {item.children.map((c) => (
-                      <li data-tone={toneFor(c.href)}><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}><Icon name={c.icon} /><span><strong>{c.title}</strong><small>{c.note}</small></span></a></li>
+                    {item.children.map((c, j) => (
+                      <li data-tone={toneFor(c.href)} style={`--i: ${j}`}><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}><Icon name={c.icon} /><span><strong>{c.title}</strong><small>{c.note}</small></span><Icon name="arrow" class="nav__sub-go" /></a></li>
                     ))}
+                    <li class="nav__sub-foot" style={`--i: ${item.children.length}`}><a href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I am not sure which service I need.')} rel="noopener"><Icon name="chat" /> Not sure which? Ask us on WhatsApp</a></li>
                   </ul>
                 </li>
               ) : (
@@ -208,10 +209,10 @@ const speculation = {
             <Icon name="moon" class="icon-moon" /><Icon name="sun" class="icon-sun" />
           </button>
           <a class="btn btn--wa header-wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener">
-            <Icon name="chat" /> <span>{waShort}{waTail && <span class="header-wa__tail">{waTail}</span>}</span>
+            <Icon name="chat" /> <span class="btn__label">{waShort}{waTail && <span class="header-wa__tail">{waTail}</span>}</span>
           </a>
           <button class="menu-toggle" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
-            <Icon name="menu" />
+            <span class="menu-toggle__lines" aria-hidden="true"><i></i><i></i><i></i></span>
           </button>
         </div>
       </div>
@@ -256,8 +257,8 @@ const speculation = {
         </button>
         <div class="drawer__talk">
           <div class="drawer__btns">
-            <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
-            <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call</a>
+            <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
+            <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call</span></a>
           </div>
           <p class="drawer__hours">{site.openingNote}<br />{office.city}, {office.country}, for travellers worldwide</p>
         </div>
@@ -318,8 +319,8 @@ const speculation = {
     {/* Phones and tablets: WhatsApp and Call at the foot of the screen, kept
         out of the way while the banner's own buttons are in view. */}
     <div class="action-bar" role="region" aria-label="Quick contact" data-action-bar>
-      <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span>{waShort}{waTail && <span class="action-bar__tail">{waTail}</span>}</span></a>
-      <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call</a>
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span class="btn__label">{waShort}{waTail && <span class="action-bar__tail">{waTail}</span>}</span></a>
+      <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call</span></a>
     </div>
 
     <script>
@@ -342,10 +343,26 @@ const speculation = {
         themeSwitches.forEach((b) => b.setAttribute('aria-checked', String(theme === 'dark')));
       };
       showTheme(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+      // Where the browser can, the new theme spreads from the switch in a
+      // widening circle, like dusk or daybreak crossing the page.
       themeSwitches.forEach((b) => b.addEventListener('click', () => {
         const theme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        showTheme(theme);
         try { localStorage.setItem('kc-theme', theme); } catch { /* private mode: this page only */ }
+        const doc = document as Document & { startViewTransition?: (cb: () => void) => { ready: Promise<void>; finished: Promise<void> } };
+        if (still.matches || !doc.startViewTransition) { showTheme(theme); return; }
+        const box = b.getBoundingClientRect();
+        const x = box.left + box.width / 2, y = box.top + box.height / 2;
+        const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        root.classList.add('theme-turn');
+        const turn = doc.startViewTransition(() => showTheme(theme));
+        turn.ready.then(() => {
+          root.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+            { duration: 700, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', pseudoElement: '::view-transition-new(root)' },
+          );
+        }, () => undefined);
+        // the class keeps the browser's own crossfade off until the very end
+        turn.finished.finally(() => root.classList.remove('theme-turn'));
       }));
 
       // The clouds' photos load once the page has; when all three are ready
@@ -386,6 +403,92 @@ const speculation = {
         window.addEventListener('scroll', setStuck, { passive: true });
       }
 
+      // A glide: one mark that travels to whichever item is pointed at (or
+      // reached with the keyboard) instead of each item lighting up on its
+      // own. place() puts it under an item, or hides it given none; the first
+      // time it shows it appears in place rather than sliding in from the
+      // edge. The CSS draws it from the custom properties set here.
+      // run once the page has loaded and the next frame is drawn
+      const afterLoad = (fn: () => void) => {
+        const go = () => requestAnimationFrame(() => requestAnimationFrame(fn));
+        if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+      };
+      // 'y' follows rows down a list; 'x' runs along a row, under the item's
+      // text (inside its padding) or, with 'x-full', under the whole item.
+      const makeGlide = (list: HTMLElement, axis: 'x' | 'x-full' | 'y') => {
+        let shown = false;
+        return (item: HTMLElement | null) => {
+          if (!item || !item.offsetWidth) { list.classList.remove('is-gliding'); shown = false; return; }
+          const a = item.getBoundingClientRect(), box = list.getBoundingClientRect();
+          if (!shown) list.classList.add('is-placing');
+          if (axis === 'y') {
+            list.style.setProperty('--gy', String(Math.round(a.top - box.top + list.scrollTop)));
+            list.style.setProperty('--gh', String(Math.round(a.height)));
+          } else {
+            const cs = getComputedStyle(item);
+            const pl = axis === 'x' ? parseFloat(cs.paddingLeft) || 0 : 0;
+            const pr = axis === 'x' ? parseFloat(cs.paddingRight) || 0 : 0;
+            list.style.setProperty('--gx', String(Math.round(a.left - box.left + list.scrollLeft + pl)));
+            list.style.setProperty('--gw', String(Math.round(a.width - pl - pr)));
+          }
+          if (!shown) { void list.offsetWidth; list.classList.remove('is-placing'); }
+          list.classList.add('is-gliding');
+          shown = true;
+        };
+      };
+
+      // The main menu's gold line: it follows the pointer and the keyboard,
+      // waits under Services while its list is open, and goes back under the
+      // page you are on (or away, on a page the menu does not list).
+      const navList = document.querySelector<HTMLElement>('.nav > ul');
+      let navHome = () => {};
+      if (navList) {
+        const links = Array.from(navList.querySelectorAll<HTMLElement>(':scope > li > .nav__link'));
+        const place = makeGlide(navList, 'x');
+        const here = () => document.querySelector<HTMLElement>('.nav__drop.is-open > .nav__link')
+          ?? links.find((l) => l.matches('[aria-current="page"], .is-current')) ?? null;
+        // Nothing is measured until the page has loaded and been drawn, so the
+        // first paint never waits on it; until then each link's own line shows.
+        afterLoad(() => {
+          navHome = () => place(here());
+          navList.parentElement?.classList.add('has-glide');
+          links.forEach((l) => {
+            l.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') place(l); });
+            l.addEventListener('focus', () => place(l));
+          });
+          navList.addEventListener('pointerleave', () => navHome());
+          navList.addEventListener('focusout', (e) => { if (!navList.contains(e.relatedTarget as Node)) navHome(); });
+          const settle = () => { navList.classList.remove('is-gliding'); navHome(); };
+          window.addEventListener('resize', settle, { passive: true });
+          settle();
+        });
+      }
+
+      // The Services list's highlight, which travels from service to service.
+      document.querySelectorAll<HTMLElement>('.nav__sub').forEach((list) => {
+        const place = makeGlide(list, 'y');
+        list.classList.add('has-glide');
+        list.querySelectorAll<HTMLElement>(':scope > li[data-tone] > a').forEach((a) => {
+          a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') place(a); });
+          a.addEventListener('focus', () => place(a));
+          a.addEventListener('blur', () => place(null));
+        });
+        list.querySelector('.nav__sub-foot')?.addEventListener('pointerenter', () => place(null));
+        list.addEventListener('pointerleave', () => place(null));
+      });
+
+      // The quote form's tabs: one marker slides to the open tab, whichever
+      // way it was opened (QuotePass.astro sets aria-selected).
+      document.querySelectorAll<HTMLElement>('.pass__tabs').forEach((list) => {
+        const place = makeGlide(list, 'x-full');
+        const open = () => place(list.querySelector<HTMLElement>('[aria-selected="true"]'));
+        afterLoad(() => {
+          open();
+          new MutationObserver(open).observe(list, { subtree: true, attributeFilter: ['aria-selected'] });
+          window.addEventListener('resize', () => { list.classList.remove('is-gliding'); open(); }, { passive: true });
+        });
+      });
+
       // The Services menu: a button that opens the list (and opens on hover
       // with a mouse). Escape or a click elsewhere closes it.
       document.querySelectorAll<HTMLElement>('[data-drop]').forEach((drop) => {
@@ -394,7 +497,11 @@ const speculation = {
         // hovered: the list is already open, so the click that usually follows
         // keeps it open instead of shutting it again
         let hovered = false;
-        const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); drop.classList.toggle('is-open', open); };
+        const set = (open: boolean) => {
+          btn.setAttribute('aria-expanded', String(open));
+          drop.classList.toggle('is-open', open);
+          if (!drop.matches(':hover')) navHome();
+        };
         btn.addEventListener('click', () => {
           if (hovered) { hovered = false; set(true); return; }
           set(btn.getAttribute('aria-expanded') !== 'true');

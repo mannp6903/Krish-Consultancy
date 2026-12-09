@@ -183,7 +183,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
       <input type="text" id="q-name" name="name" autocomplete="name" placeholder="As on your passport" />
     </div>
     <p class="form-error" id="q-error" role="alert" hidden>Add where you are flying to, as a city or airport code.</p>
-    <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> <span data-cta-label>{active.cta}</span></button>
+    <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> <span class="btn__label" data-cta-label>{active.cta}</span></button>
     <p class="pass__note">Opens WhatsApp with your request written out. Nothing is stored here and no payment is taken.</p>
   </div>
 </form>

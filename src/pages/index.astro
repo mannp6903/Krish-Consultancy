@@ -121,7 +121,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
         <h2 id="intro-title">Krish Consultancy, your travel and visa desk in {office.city}</h2>
         <p class="intro__sub">Flights, visas, OCI cards and holidays, handled by one team.</p>
         <p>Krish Consultancy is a travel and documentation service run by {site.founder} in {office.city}, {office.country}. We book flights from anywhere in the world, prepare visa applications for six countries and get OCI applications ready for the High Commission of India in Nairobi.</p>
-        <a class="btn btn--ghost" href={url('about/')}>More about us</a>
+        <a class="btn btn--ghost" href={url('about/')}><span class="btn__label">More about us</span></a>
       </div>
     </div>
   </section>
@@ -138,7 +138,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
           <li data-tone={toneFor(s.href)}>
             <a class="svc-row" href={url(s.href)}>
               <span class="svc-row__img"><Photo name={service[s.href].photo} decorative sizes="(min-width: 760px) 200px, 96px" /></span>
-              <span class="svc-row__name">{s.title}</span>
+              <span class="svc-row__name"><span class="draw">{s.title}</span></span>
               <span class="svc-row__text">{service[s.href].text}</span>
               <span class="svc-row__go"><Icon name="arrow" /></span>
             </a>
@@ -163,7 +163,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
           </li>
         ))}
       </ol>
-      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help with my trip.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help with my trip.')} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
     </div>
   </section>
 
@@ -172,7 +172,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
     <div class="wrap">
       <div class="cta">
         <h2 id="cta-title">Get a written quote before anything is booked</h2>
-        <a class="btn btn--navy" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like a quote for my trip.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
+        <a class="btn btn--navy" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like a quote for my trip.')} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
       </div>
       {counters.length > 0 && (
         <dl class="counters">
@@ -201,7 +201,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
               {/* the destination is the content here: its photo keeps its alt text, for image search */}
               <Photo name={h.photo} sizes="(min-width: 900px) 33vw, 92vw" />
               <span class="photo-card__body">
-                <strong>{h.title}</strong>
+                <strong><span class="draw">{h.title}</span></strong>
                 <span>{h.note}</span>
               </span>
             </a>
@@ -223,7 +223,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
           <li>
             <a class="visa-board__row" href={url(`visas/${v.slug}/`)}>
               <img class="visa-board__flag" src={url(`flags/${v.flag}.svg`)} alt="" width="36" height="27" />
-              <span class="visa-board__country">{v.country}</span>
+              <span class="visa-board__country"><span class="draw">{v.country}</span></span>
               <span class="visa-board__types">{v.types.map((t) => t.name).join(', ')}</span>
               <span class="visa-board__go"><Icon name="arrow" /></span>
             </a>
@@ -307,7 +307,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
       <div class="faq-aside">
         <h2 id="faq-title">Questions before you book</h2>
         <p>Straight answers on payment, visas and OCI. If yours is not here, ask us.</p>
-        <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
+        <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I have a question before I book.')} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
       </div>
       <Faq items={faqs} />
     </div>
@@ -326,7 +326,7 @@ const long = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-GB'
             <a class="dated__row" href={url(`guides/${g.slug}/`)}>
               <time datetime={g.published}>{long(g.published)}</time>
               <span class="dated__text">
-                <span class="dated__title">{g.title}</span>
+                <span class="dated__title"><span class="draw">{g.title}</span></span>
                 <span class="dated__summary">{g.summary}</span>
               </span>
             </a>

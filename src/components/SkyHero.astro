@@ -25,8 +25,8 @@ import { waLink, telLink } from '../lib/wa';
     </div>
     <p class="lead">Krish Consultancy checks every visa and OCI form line by line, and sends you the full price in writing before anything is booked. Flights, visas and OCI from one team, all on WhatsApp.</p>
     <div class="btn-row">
-      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> {site.waLabel}</a>
-      <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> Call {site.phoneDisplay}</a>
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
+      <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call {site.phoneDisplay}</span></a>
     </div>
   </div>
 
