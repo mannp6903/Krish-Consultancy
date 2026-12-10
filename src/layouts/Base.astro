@@ -3,8 +3,9 @@
 // their narrow, signboard cut and the reading text its normal width.
 import '@fontsource-variable/archivo/wdth.css';
 import '@fontsource/ibm-plex-mono/500.css';
-// The font is fetched with the page, so text does not reflow when it arrives.
-import archivoUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+// The font is fetched with the page, so text does not reflow when it arrives:
+// the trimmed copy that global.css puts in front (scripts/make-archivo.py).
+import archivoUrl from '../assets/fonts/archivo-kc.woff2?url';
 import '../styles/global.css';
 import tokens from '../styles/global.css?raw';
 import BrandLogo from '../components/BrandLogo.astro';
@@ -13,7 +14,7 @@ import Icon from '../components/Icon.astro';
 import { site, offices, nav, services } from '../data/site';
 import { url } from '../lib/url';
 import { toneFor } from '../lib/tone';
-import { waLink, telLink } from '../lib/wa';
+import { waLink, telLink, splitWaLabel } from '../lib/wa';
 
 interface Crumb { label: string; href?: string }
 interface Props {
@@ -28,13 +29,8 @@ interface Props {
 const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false } = Astro.props;
 // The page banner (PhotoHero) prints the breadcrumb trail above the page title.
 Astro.locals.crumbs = crumbs;
-// Where space is short (the header, the phone bar on narrow phones) the WhatsApp
-// button shows the start of site.waLabel; " on WhatsApp" stays in its name for
-// screen readers, and the icon says it on screen.
-const waTailText = ' on WhatsApp';
-const [waShort, waTail] = site.waLabel.endsWith(waTailText)
-  ? [site.waLabel.slice(0, -waTailText.length), waTailText]
-  : [site.waLabel, ''];
+// Where space is short the WhatsApp button shows the start of its label.
+const [waShort, waTail] = splitWaLabel(site.waLabel);
 const suffixed = `${title} | ${site.name}`;
 const pageTitle = fullTitle || suffixed.length > 65 ? title : suffixed;
 // Titles and descriptions are written to fit search results, never cut off.
@@ -328,6 +324,7 @@ const speculation = {
       import cloudsFar from '../assets/clouds/clouds-far.webp?url';
       import cloudsMid from '../assets/clouds/clouds-mid.webp?url';
       import cloudsNear from '../assets/clouds/clouds-near.webp?url';
+      import { reveal } from '../scripts/reveal';
       const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
       const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]');
       const header = document.querySelector<HTMLElement>('[data-header]');
@@ -377,29 +374,39 @@ const speculation = {
         else window.addEventListener('load', showClouds, { once: true });
       }
 
-      // The phone bar steps aside while the banner's own WhatsApp button is on
-      // screen, so the same two actions are never shown twice at once. If the
-      // button is in view as the page opens, the bar starts hidden rather than
-      // sliding away in front of the visitor.
+      // The phone bar steps aside only while the banner's own WhatsApp and
+      // Call buttons are wholly on screen, so both are always in reach: when
+      // the banner's buttons are cut off by the foot of a short phone, or have
+      // slid up under the header, the bar stays. On pages with such a banner
+      // the CSS holds the bar out of sight until the first report says where
+      // the buttons are (so it never slides away in front of the visitor), and
+      // that report waits for the buttons' own rise into place. Nothing here
+      // reads the layout while the page is first being drawn.
       const bar = document.querySelector<HTMLElement>('[data-action-bar]');
       const bannerBtns = Array.from(document.querySelectorAll<HTMLElement>(':is(.sky, .photo-hero) .btn-row'))
         .find((row) => row.querySelector('a[href*="wa.me"]'));
       if (bar && bannerBtns && 'IntersectionObserver' in window) {
-        const box = bannerBtns.getBoundingClientRect();
-        if (box.bottom > 0 && box.top < window.innerHeight) {
-          bar.style.transition = 'none';
-          bar.classList.add('is-away');
-          void bar.offsetWidth;
-          bar.style.transition = '';
-        }
-        new IntersectionObserver(([e]) => bar.classList.toggle('is-away', e.isIntersecting)).observe(bannerBtns);
-      }
+        const watch = () => new IntersectionObserver(([e]) => {
+          bar.classList.toggle('is-away', e.intersectionRatio > 0.99);
+          bar.classList.add('is-placed');
+        }, { threshold: [0, 1], rootMargin: `-${header?.offsetHeight ?? 0}px 0px 0px 0px` }).observe(bannerBtns);
+        requestAnimationFrame(() => setTimeout(() => {
+          Promise.all(bannerBtns.getAnimations().map((a) => a.finished)).then(watch, watch);
+        }));
+      } else bar?.classList.add('is-placed');
+
+      // The page comes in as it is scrolled; set up once the first frame is
+      // on screen, so it never stands between the visitor and the first paint.
+      requestAnimationFrame(() => setTimeout(reveal));
 
       // The header rides over the banner; once the banner scrolls away it comes
       // back down as a solid bar, and goes again on the way back to the top.
+      // Reading the scroll position makes the browser lay the page out, so the
+      // first look waits until the first frame is drawn (a page reopened part
+      // way down then gets its solid bar a moment after it appears).
       if (header) {
         const setStuck = () => header.classList.toggle('is-stuck', window.scrollY > 180);
-        setStuck();
+        requestAnimationFrame(() => setTimeout(setStuck));
         window.addEventListener('scroll', setStuck, { passive: true });
       }
 

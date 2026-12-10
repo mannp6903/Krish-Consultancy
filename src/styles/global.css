@@ -4,13 +4,29 @@
    client's reference (Vin Consultancy's site): an information bar and header
    over a full-width banner, light bands alternating with navy ones, square
    gold buttons and a dark footer. The home page opens on an animated sky with
-   a real A380; that is the page's one big moment, and everything after it is
-   kept quiet: no rules or labels decorating the headings, no blocks sliding in
-   as the page scrolls, no cards jumping on hover.
+   a real A380; that is the page's one big moment, and everything after it
+   comes in quietly as the page is scrolled (see Motion): no rules or labels
+   decorating the headings, no cards jumping on hover.
    Type: Archivo, one family. Headlines use its narrow widths, the way airport
    signs and timetables are set; reading text and buttons use its normal
    width, in sentence case. IBM Plex Mono only for airport codes.
    ========================================================================== */
+
+/* Archivo, trimmed to the weights (400 to 720), widths (76% to 100%) and
+   characters this site uses (scripts/make-archivo.py): 33 KB instead of 88,
+   and preloaded by Base. Declared after @fontsource's faces and with the
+   same ranges as them (browsers choose by those first), so for these
+   characters it is the one fetched; any other character still shows in
+   Archivo, from @fontsource's full file, fetched only if a page ever needs
+   it. A weight or width outside the file's own would show as the nearest
+   one: widen AXES in the script first. The unicode-range matches the
+   script's list. */
+@font-face {
+  font-family: 'Archivo Variable';
+  src: url('../assets/fonts/archivo-kc.woff2') format('woff2');
+  font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap;
+  unicode-range: U+0020-007E, U+00A0, U+00A3, U+00A9, U+00B0, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+20AC, U+20B9;
+}
 
 :root {
   /* --navy, --navy-2 and --deep are surfaces (header, bands, footer) and stay
@@ -740,9 +756,12 @@ html.has-drawer { overflow: hidden; }
 @media (max-width: 479px) {
   .action-bar__tail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-/* while the banner's own WhatsApp and Call buttons are on screen, the bar steps aside */
+/* while the banner's own WhatsApp and Call buttons are wholly on screen, the bar steps aside */
 .action-bar { transition: transform 0.3s var(--ease-out), visibility 0s; }
 .action-bar.is-away { transform: translateY(110%); visibility: hidden; transition: transform 0.3s var(--ease-out), visibility 0s 0.3s; }
+/* on a page whose banner has its own buttons, the bar waits out of sight until
+   the script has seen where they sit (Base adds .is-placed) */
+.js body:has(:is(.sky, .photo-hero) .btn-row .btn--wa) .action-bar:not(.is-placed) { transform: translateY(110%); visibility: hidden; transition: none; }
 @media (prefers-reduced-motion: reduce) { .action-bar, .action-bar.is-away { transition: none; } }
 @media (max-width: 1079px) { :root { --bar-h: 72px; } }
 @media (min-width: 1080px) { .action-bar { display: none; } }
@@ -887,8 +906,9 @@ html.has-drawer { overflow: hidden; }
 :root[data-theme='dark'] .sky__glow::before { inset: -110%; background: radial-gradient(circle, rgb(220 230 255 / 0.2), rgb(220 230 255 / 0) 70%); }
 /* On tablets the hero's buttons reach across the sun's place: set it lower, into the clouds. */
 @media (min-width: 760px) and (max-width: 1199px) { :root:not([data-theme='dark']) .sky .sky__glow { left: 78%; top: 77%; } }
-/* the outline button keeps a little navy behind it, so it reads over the sunset */
-.sky .btn--light { background-color: rgb(7 26 44 / 0.3); }
+/* the outline button keeps navy glass behind it, dark enough for its white
+   words to read over the brightest part of the sunset */
+.sky .btn--light { background-color: rgb(7 26 44 / 0.62); }
 /* The clouds: each bank is a strip of real cloud tops (Clouds.astro,
    scripts/clouds/make-clouds.py). The strip's alpha masks the bank, which is
    painted in its colours (sunlit at the top, shaded at the foot: each
@@ -1025,7 +1045,14 @@ html.has-drawer { overflow: hidden; }
   .sky__flight { position: relative; right: auto; top: auto; width: 100vw; margin: 0.8rem 0 0.2rem calc(-1 * var(--gutter)); }
   .sky h1 { margin-bottom: 0.4rem; }
   .sky__glow { left: 64%; top: 70%; }
-  .sky .btn-row .btn { flex: 1 1 100%; }
+  /* WhatsApp and Call share one row, so both are on screen as the page
+     opens; if large text leaves no room, Call takes a row of its own */
+  .sky .btn-row .btn { flex: 3 1 auto; padding-inline: 1.1rem; }
+  .sky .btn-row .btn--light { flex-grow: 1; }
+}
+/* under 600px: "Get a quote" and "Call"; screen readers still hear the rest */
+@media (max-width: 599px) {
+  .sky__more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1698,14 +1725,52 @@ a.tap { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
 
 /* ==========================================================================
    Motion
-   The hero's opening is the only motion that plays by itself. Nothing
-   slides in as the page scrolls; what moves answers something the visitor
-   did (the header coming back, a question opening, the page changing).
+   The hero's opening plays by itself; after that, motion follows the
+   visitor: the page comes in as it is scrolled (below), and the rest answers
+   something they did (the header coming back, a question opening, the page
+   changing).
    ========================================================================== */
 @keyframes rv-up { from { opacity: 0; translate: 0 32px; } }
 @media (prefers-reduced-motion: no-preference) {
   .site-header.is-stuck { animation: stick-in 0.4s var(--ease-out); }
   @keyframes stick-in { from { translate: 0 -100%; } }
+}
+
+/* ---------- Scroll reveals ----------
+   src/scripts/reveal.ts marks what is still below the screen once the page
+   has painted (data-rv) and adds .is-in as each comes on screen, with
+   --rv-d to stagger blocks that arrive together. Blocks rise into place;
+   standalone photos open from the bottom like a curtain while settling from
+   close up; the photo behind a card settles as the card rises; flags pop.
+   Only opacity, translate, scale and clip-path move, so nothing shifts the
+   layout. Unmarked (no JavaScript, reduced motion, print), all shows. */
+:root {
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.intro__media .photo, .why__media .photo { --rv-r: var(--radius); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-rv='up']:not(.is-in) { opacity: 0; translate: 0 2.5rem; }
+  [data-rv='photo']:not(.is-in) { clip-path: inset(100% 0 0 0); }
+  [data-rv='up'].is-in { animation: rv-rise 1s var(--ease-reveal) var(--rv-d, 0s) backwards; }
+  [data-rv='photo'].is-in { animation: rv-curtain 1.4s var(--ease-reveal) var(--rv-d, 0s) backwards; }
+  [data-rv].is-in :is(.svc-row__img, .photo-card, .ccard, .dest, .ticket__art, .office__photo) > .photo,
+  .dest[data-rv].is-in > .photo { animation: rv-settle 1.8s var(--ease-reveal) var(--rv-d, 0s) backwards; }
+  [data-rv].is-in :is(.visa-board__flag, .ccard__flag) { animation: rv-pop 0.7s var(--ease-pop) calc(var(--rv-d, 0s) + 0.3s) backwards; }
+  /* reached by a jump down the page: already in place */
+  [data-rv].rv-now, [data-rv].rv-now * { animation: none !important; }
+}
+@keyframes rv-rise { from { opacity: 0; translate: 0 2.5rem; } }
+/* the sides and foot are trimmed by as much as the zoom adds, so the photo
+   never spills past its own frame on the way in */
+@keyframes rv-curtain {
+  from { clip-path: inset(100% 6.5% 6.5% 6.5% round var(--rv-r, 0px)); scale: 1.15; }
+  to { clip-path: inset(0 0 0 0 round var(--rv-r, 0px)); scale: 1; }
+}
+@keyframes rv-settle { from { scale: 1.2; } }
+@keyframes rv-pop { from { opacity: 0; scale: 0.3; } }
+@media print {
+  [data-rv] { opacity: 1 !important; translate: none !important; clip-path: none !important; animation: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

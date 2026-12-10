@@ -11,7 +11,11 @@ import SkyScene from './SkyScene.astro';
 import SkyPause from './SkyPause.astro';
 import Icon from './Icon.astro';
 import { site } from '../data/site';
-import { waLink, telLink } from '../lib/wa';
+import { waLink, telLink, splitWaLabel } from '../lib/wa';
+
+// On phones both buttons share one row, so each shows its first word or two:
+// "Get a quote" and "Call". The rest stays in their names for screen readers.
+const [waShort, waTail] = splitWaLabel(site.waLabel);
 ---
 <section class="sky" aria-labelledby="hero-title" data-sky data-sky-climb>
   <SkyScene />
@@ -25,8 +29,8 @@ import { waLink, telLink } from '../lib/wa';
     </div>
     <p class="lead">Krish Consultancy checks every visa and OCI form line by line, and sends you the full price in writing before anything is booked. Flights, visas and OCI from one team, all on WhatsApp.</p>
     <div class="btn-row">
-      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
-      <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call {site.phoneDisplay}</span></a>
+      <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> <span class="btn__label">{waShort}{waTail && <span class="sky__more">{waTail}</span>}</span></a>
+      <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call<span class="sky__more">{' ' + site.phoneDisplay}</span></span></a>
     </div>
   </div>
 
