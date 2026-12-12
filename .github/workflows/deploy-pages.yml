@@ -1,9 +1,12 @@
-# Optional free hosting on GitHub Pages.
-# To use it: repo Settings > Pages > Source: "GitHub Actions", then run this workflow
-# from the Actions tab. Remove BASE_PATH once a custom domain is connected.
+# Builds the site and publishes it on GitHub Pages on every push to main.
+# Needs repo Settings > Pages > Source: "GitHub Actions".
+# To publish again without a new commit: Actions tab > Deploy to GitHub Pages > Run workflow.
+# When a custom domain is connected: set SITE_URL to it and remove both BASE_PATH lines.
 name: Deploy to GitHub Pages
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,9 +14,11 @@ permissions:
   pages: write
   id-token: write
 
+# One deploy at a time. A newer push waits for the deploy in progress to finish
+# rather than cutting it off; pushes queued behind it collapse into the latest.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:

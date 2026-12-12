@@ -125,18 +125,16 @@ Requires Node 22.
 
 The build is plain static files in `dist/`, so it works on any static host for free: Cloudflare Pages, Netlify, Vercel, or GitHub Pages.
 
-**Live now on GitHub Pages: https://mannp6903.github.io/Krish-Consultancy/** (no custom domain yet). GitHub serves whatever is on the `gh-pages` branch, which holds only the built files. To publish a change:
+**Live now on GitHub Pages: https://mannp6903.github.io/Krish-Consultancy/** (no custom domain yet). Every push to `main` publishes the site: `.github/workflows/deploy-pages.yml` builds it, runs `npm run check`, and deploys it, all in about a minute. If the link check finds a broken link, nothing is published and the site stays as it was. This needs repo Settings > Pages > Source set to **GitHub Actions**. If it is set to a branch instead, GitHub runs Jekyll on the source code, and that build fails. To publish again without a new commit: Actions tab > Deploy to GitHub Pages > Run workflow. The `gh-pages` branch holds the builds published by hand before 12 December 2026 and is no longer used.
+
+To build and check the GitHub Pages version locally:
 
 ```bash
 SITE_URL=https://mannp6903.github.io BASE_PATH=/Krish-Consultancy/ npm run build
 BASE_PATH=/Krish-Consultancy/ npm run check
-git worktree add ../krish-pages gh-pages     # first time only
-find ../krish-pages -mindepth 1 -maxdepth 1 ! -name .git ! -name .nojekyll -exec rm -rf {} +
-cp -a dist/. ../krish-pages/
-cd ../krish-pages && git add -A && git commit -m "Publish" && git push
 ```
 
-GitHub redeploys within a minute or two. When a domain is bought: set it in repo Settings > Pages > Custom domain, then build with `SITE_URL=https://<domain>` and no `BASE_PATH`.
+When a domain is bought: set it in repo Settings > Pages > Custom domain, then in the workflow set `SITE_URL` to `https://<domain>` and remove both `BASE_PATH` lines.
 
 ## Quality checks
 
