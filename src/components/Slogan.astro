@@ -1,0 +1,32 @@
+---
+// The client's slogan, set as in their artwork: "Your Dreams Are" in white,
+// "Cleared For Takeoff" in the logo's gold and in italic, with a small gold
+// plane climbing away from "For" on a white contrail. It is the home page's
+// headline and the sign-off at the top of every page's footer.
+// With `takeoff`, the plane takes off once as the page opens (the hero); in
+// the footer it takes off as the footer scrolls into view (src/scripts/
+// reveal.ts). With reduced motion it is simply there.
+// The words are read as one sentence; the plane is decoration.
+import { site } from '../data/site';
+
+interface Props {
+  as?: 'h1' | 'h2' | 'p';
+  id?: string;
+  class?: string;
+  takeoff?: boolean;
+}
+const { as: Tag = 'p', id, class: className, takeoff = false } = Astro.props;
+
+// three lines, as in the artwork: "Your Dreams Are" | "Cleared For" | "Takeoff"
+const words = site.tagline.split(' ');
+const white = words.slice(0, 3).join(' ');
+const [cleared, forWord, ...rest] = words.slice(3);
+---
+<Tag class:list={['slogan', className, { 'slogan--takeoff': takeoff }]} id={id}>
+  <span class="slogan__white">{white}</span>{' '}
+  <span class="slogan__gold">
+    {/* "For" and the plane never part at the end of a line */}
+    <span class="slogan__for">{cleared} <span class="slogan__nb">{forWord}<span class="slogan__flight" aria-hidden="true"><span class="slogan__trail"></span><svg class="slogan__plane" viewBox="0 0 32 32" focusable="false"><path d="M30 16c0-1.1-1.4-1.7-3-1.7h-7.5L12.5 3.5H9.8l4.2 10.8H7.6L5 10.8H3.2L4.6 16l-1.4 5.2H5l2.6-3.5H14L9.8 28.5h2.7l7-10.8H27c1.6 0 3-.6 3-1.7Z" /></svg></span></span></span>{' '}
+    <span class="slogan__last">{rest.join(' ')}</span>
+  </span>
+</Tag>

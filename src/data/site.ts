@@ -33,13 +33,15 @@ export type Licence = { label: string; number: string; url?: string };
 
 export const site = {
   name: 'Krish Consultancy',
-  tagline: 'Your dreams are cleared for takeoff',
+  /** The client's slogan, in the capitals of their artwork (Slogan.astro sets it). */
+  tagline: 'Your Dreams Are Cleared For Takeoff',
   description:
     'Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy in Nairobi, Kenya, for travellers anywhere in the world.',
   founder: 'Dhruv Patel',
   instagram: 'krishconsultancy1423',
   email: '', // TODO: e.g. hello@krishconsultancy.com
-  phoneDisplay: '+1 437 366 0458',
+  /** No-break spaces, so the number never splits across two lines. */
+  phoneDisplay: '+1\u00A0437\u00A0366\u00A00458',
   phoneDigits: '14373660458',
   whatsappDigits: '14373660458',
   openingNote: 'Open 7 days a week',

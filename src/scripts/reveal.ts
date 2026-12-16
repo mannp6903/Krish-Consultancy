@@ -19,8 +19,8 @@ const targets: [string, Kind][] = [
   // cards and list items, in turn
   [':is(.svc-index, .flow, .photo-cards, .visa-board, .why__list, .dated, .country-cards, .services, .steps, .guide-list, .checklist, .contact-band__list, .tickets, .dest-grid, .offices) > *', 'up'],
   ['.faq > details, .notice, .founder__portrait, .split__aside > *, .prose > :is(h2, .btn)', 'up'],
-  // the footer's columns
-  ['.footer__grid > *', 'up'],
+  // the footer: the sign-off (its plane takes off as it rises), then the columns
+  ['.footer__signoff > *, .footer__grid > *', 'up'],
 ];
 
 export function reveal(): void {

@@ -6,15 +6,19 @@ import '@fontsource/ibm-plex-mono/500.css';
 // The font is fetched with the page, so text does not reflow when it arrives:
 // the trimmed copy that global.css puts in front (scripts/make-archivo.py).
 import archivoUrl from '../assets/fonts/archivo-kc.woff2?url';
+// On the home page the slogan is the headline: its italic comes early too.
+import archivoItalicUrl from '../assets/fonts/archivo-kc-italic.woff2?url';
 import '../styles/global.css';
 import tokens from '../styles/global.css?raw';
 import BrandLogo from '../components/BrandLogo.astro';
 import LogoDefs from '../components/LogoDefs.astro';
 import Icon from '../components/Icon.astro';
+import Slogan from '../components/Slogan.astro';
 import { site, offices, nav, services } from '../data/site';
 import { url } from '../lib/url';
 import { toneFor } from '../lib/tone';
 import { waLink, telLink, splitWaLabel } from '../lib/wa';
+import { themeScript, passScript, cspHash } from '../lib/inline-scripts';
 
 interface Crumb { label: string; href?: string }
 interface Props {
@@ -31,6 +35,7 @@ const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Cons
 Astro.locals.crumbs = crumbs;
 // Where space is short the WhatsApp button shows the start of its label.
 const [waShort, waTail] = splitWaLabel(site.waLabel);
+const isHome = Astro.url.pathname === url('');
 const suffixed = `${title} | ${site.name}`;
 const pageTitle = fullTitle || suffixed.length > 65 ? title : suffixed;
 // Titles and descriptions are written to fit search results, never cut off.
@@ -122,18 +127,23 @@ const speculation = {
     eagerness: 'moderate',
   }],
 };
+const speculationJson = JSON.stringify(speculation);
+// Every inline script the site writes is listed by its fingerprint in the
+// page's Content Security Policy; Astro lists its own bundled ones itself.
+for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insertScriptHash(cspHash(code));
 ---
 <!doctype html>
 <html lang="en" data-tone={tone}>
   <head>
     <meta charset="utf-8" />
-    {/* Before anything is drawn: mark that scripts run, pick the theme (the
-        visitor's choice from the dark mode switch, else the device's setting),
-        and, when this page was opened by the feather sweep from another page
-        of the site in the last few seconds, start under its navy curtain. */}
-    <script is:inline>(function(){var d=document.documentElement,t,s;d.classList.add('js');try{t=localStorage.getItem('kc-theme')}catch(e){}if(t!=='dark')t='light';d.setAttribute('data-theme',t);try{s=JSON.parse(sessionStorage.getItem('kc-swipe')||'null');sessionStorage.removeItem('kc-swipe');if(s&&Date.now()-s.t<8000&&s.to.replace(/\/$/,'')===location.pathname.replace(/\/$/,'')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('kc-arrive')}catch(e){}})()</script>
+    {/* Before anything is drawn: mark that scripts run and pick the theme
+        (src/lib/inline-scripts.ts). */}
+    <script is:inline set:html={themeScript} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* other sites see only the domain a visitor came from, never the page */}
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="preload" href={archivoUrl} as="font" type="font/woff2" crossorigin />
+    {isHome && <link rel="preload" href={archivoItalicUrl} as="font" type="font/woff2" crossorigin />}
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
     <link rel="canonical" href={canonical} />
@@ -150,11 +160,12 @@ const speculation = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${site.name}: ${site.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
     {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     {/* Where the browser supports it, a page is fetched while the pointer rests
         on a link to it (or as it is pressed), so it opens as the feather lands. */}
-    <script type="speculationrules" is:inline set:html={JSON.stringify(speculation)} />
+    <script type="speculationrules" is:inline set:html={speculationJson} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -162,7 +173,7 @@ const speculation = {
 
     {/* The masthead sits over the page banner: an information bar, then the
         header. Scrolled down, the header comes back as a solid navy bar. */}
-    <header class="masthead">
+    <header class="masthead" id="top">
       <div class="topbar">
         <div class="wrap topbar__inner">
           <ul class="topbar__info">
@@ -216,7 +227,7 @@ const speculation = {
 
     {/* The contact rail: call, WhatsApp and Instagram, always to hand on wide screens. */}
     <aside aria-label="Quick contact"><ul class="rail">
-      <li><a href={telLink(site.phoneDigits)} aria-label={`Call ${site.phoneDisplay}`}><Icon name="phone" /><span>Call {site.phoneDisplay}</span></a></li>
+      <li><a href={telLink(site.phoneDigits)} aria-label={`Call ${site.phoneDisplay}`}><Icon name="phone" /><span>{`Call\u00A0${site.phoneDisplay}`}</span></a></li>
       <li><a href={waLink(site.whatsappDigits, waMessage)} rel="noopener" aria-label="WhatsApp"><Icon name="chat" /><span>WhatsApp</span></a></li>
       <li><a href={instagram} rel="noopener" aria-label={`Instagram @${site.instagram}`}><Icon name="instagram" /><span>@{site.instagram}</span></a></li>
     </ul></aside>
@@ -230,7 +241,7 @@ const speculation = {
           <a class="brand" href={url('')}><BrandLogo height={52} eager /></a>
           <button class="drawer__close" type="button" data-drawer-close><Icon name="close" /> <span class="drawer__close-text">Close</span></button>
         </div>
-        <nav aria-label="Main">
+        <nav aria-label="Pages">
           <ul class="drawer__list">
             {nav.map((item, i) => 'children' in item ? (
               <li style={`--i: ${i}`}>
@@ -266,6 +277,17 @@ const speculation = {
     </main>
 
     <footer class="site-footer">
+      {/* The sign-off: the slogan, and the two ways to start. */}
+      <div class="wrap footer__signoff">
+        <Slogan class="footer__slogan" />
+        <div class="footer__start">
+          <p>Tell us where you are headed. We reply on WhatsApp, and send the full price in writing before anything is booked.</p>
+          <div class="btn-row">
+            <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
+            <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">{`Call\u00A0${site.phoneDisplay}`}</span></a>
+          </div>
+        </div>
+      </div>
       <div class="wrap footer__grid">
         <div class="footer__brand">
           <a class="brand" href={url('')}><BrandLogo height={120} layout="stacked" flags /></a>
@@ -276,22 +298,22 @@ const speculation = {
             <li><a href={telLink(site.phoneDigits)} aria-label={`Call ${site.phoneDisplay}`}><Icon name="phone" /></a></li>
           </ul>
         </div>
-        <div>
+        <nav class="footer__col" aria-label="Services">
           <h2>Services</h2>
           <ul class="footer__links">
             {services.map((s) => <li><a href={url(s.href)}>{s.title}</a></li>)}
           </ul>
-        </div>
-        <div>
-          <h2>Quick links</h2>
+        </nav>
+        <nav class="footer__col" aria-label="Company">
+          <h2>Company</h2>
           <ul class="footer__links">
             <li><a href={url('about/')}>About us</a></li>
             {offices.map((o) => <li><a href={url(`offices/${o.slug}/`)}>{o.city} office</a></li>)}
             <li><a href={url('guides/')}>Guides</a></li>
             <li><a href={url('contact/')}>Contact</a></li>
           </ul>
-        </div>
-        <div>
+        </nav>
+        <div class="footer__talk">
           <h2>Talk to us</h2>
           <ul class="footer__contact">
             <li><Icon name="chat" /><span>WhatsApp or call<br /><a href={waLink(site.whatsappDigits, waMessage)} rel="noopener">{site.phoneDisplay}</a></span></li>
@@ -301,23 +323,26 @@ const speculation = {
         </div>
       </div>
       <div class="footer__legal">
-        <div class="wrap">
-          {site.licences.length > 0 && (
-            <p>{site.licences.map((l, i) => <>{i > 0 && ', '}{l.label} {l.number}</>)}</p>
-          )}
-          <p>Krish Consultancy is a private travel and documentation service, independent of any government. Visa and OCI decisions are made only by the relevant government.</p>
-          <p>© {year} {site.name}. <a href={url('privacy/')}>Privacy</a> · <a href={url('terms/')}>Terms and refunds</a></p>
-          <p>Website by <a href={site.builtBy.url} rel="noopener">{site.builtBy.name}</a>, who is not part of Krish Consultancy and not responsible for its services.</p>
+        <div class="wrap footer__legal-inner">
+          <div class="footer__fine">
+            {site.licences.length > 0 && (
+              <p>{site.licences.map((l, i) => <>{i > 0 && ', '}{l.label} {l.number}</>)}</p>
+            )}
+            <p>Krish Consultancy is a private travel and documentation service, independent of any government. Visa and OCI decisions are made only by the relevant government.</p>
+            <p>© {year} {site.name}. <a href={url('privacy/')}>Privacy</a> · <a href={url('terms/')}>Terms and refunds</a></p>
+            <p>Website by <a href={site.builtBy.url} rel="noopener">{site.builtBy.name}</a>, who is not part of Krish Consultancy and not responsible for its services.</p>
+          </div>
+          <a class="footer__top" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7" /></svg> Back to top</a>
         </div>
       </div>
     </footer>
 
     {/* Phones and tablets: WhatsApp and Call at the foot of the screen, kept
         out of the way while the banner's own buttons are in view. */}
-    <div class="action-bar" role="region" aria-label="Quick contact" data-action-bar>
+    <section class="action-bar" aria-label="WhatsApp or call" data-action-bar>
       <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span class="btn__label">{waShort}{waTail && <span class="action-bar__tail">{waTail}</span>}</span></a>
       <a class="btn btn--ghost" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call</span></a>
-    </div>
+    </section>
 
     <script>
       import featherUrl from '../assets/feather.svg?url';
@@ -374,25 +399,37 @@ const speculation = {
         else window.addEventListener('load', showClouds, { once: true });
       }
 
-      // The phone bar steps aside only while the banner's own WhatsApp and
-      // Call buttons are wholly on screen, so both are always in reach: when
-      // the banner's buttons are cut off by the foot of a short phone, or have
-      // slid up under the header, the bar stays. On pages with such a banner
-      // the CSS holds the bar out of sight until the first report says where
-      // the buttons are (so it never slides away in front of the visitor), and
-      // that report waits for the buttons' own rise into place. Nothing here
-      // reads the layout while the page is first being drawn.
+      // The phone bar steps aside whenever any part of the banner's own
+      // WhatsApp and Call buttons shows between the header and the bar's top
+      // edge, so the two pairs of buttons are never on screen together (with
+      // large text on a short phone the bar used to stay up over the
+      // banner's buttons). Once the banner's buttons have gone under the
+      // header, or while they are still below the bar's edge, the bar is
+      // back. On pages with such a banner the CSS holds the bar out of sight
+      // until the first report says where the buttons are (so it never slides
+      // away in front of the visitor), and that report waits for the buttons'
+      // own rise into place. Nothing here reads the layout while the page is
+      // first being drawn.
       const bar = document.querySelector<HTMLElement>('[data-action-bar]');
       const bannerBtns = Array.from(document.querySelectorAll<HTMLElement>(':is(.sky, .photo-hero) .btn-row'))
         .find((row) => row.querySelector('a[href*="wa.me"]'));
       if (bar && bannerBtns && 'IntersectionObserver' in window) {
-        const watch = () => new IntersectionObserver(([e]) => {
-          bar.classList.toggle('is-away', e.intersectionRatio > 0.99);
-          bar.classList.add('is-placed');
-        }, { threshold: [0, 1], rootMargin: `-${header?.offsetHeight ?? 0}px 0px 0px 0px` }).observe(bannerBtns);
+        let io: IntersectionObserver | undefined;
+        const watch = () => {
+          io?.disconnect();
+          io = new IntersectionObserver(([e]) => {
+            bar.classList.toggle('is-away', e.isIntersecting);
+            bar.classList.add('is-placed');
+          }, { rootMargin: `-${header?.offsetHeight ?? 0}px 0px -${bar.offsetHeight}px 0px` });
+          io.observe(bannerBtns);
+        };
         requestAnimationFrame(() => setTimeout(() => {
           Promise.all(bannerBtns.getAnimations().map((a) => a.finished)).then(watch, watch);
         }));
+        // the bar's height and the header's change with the text size and
+        // the screen's shape: measure again when the screen turns
+        let turned = 0;
+        window.addEventListener('resize', () => { clearTimeout(turned); turned = window.setTimeout(watch, 250); }, { passive: true });
       } else bar?.classList.add('is-placed');
 
       // The page comes in as it is scrolled; set up once the first frame is

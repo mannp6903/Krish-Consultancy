@@ -27,6 +27,7 @@ const tabs = [
 ] as const satisfies readonly { tone: Tone }[];
 const flags = Object.fromEntries(visas.map((v) => [v.country, url(`flags/${v.flag}.svg`)]));
 const active = tabs.find((t) => t.id === tab) ?? tabs[0];
+import { passScript } from '../lib/inline-scripts';
 ---
 <form class="pass" data-tone={active.tone} data-quote-pass data-intro={intro ? 'true' : undefined} data-routing={JSON.stringify(routing)} data-flags={JSON.stringify(flags)} novalidate aria-label="Quote request">
   <div class="pass__head">
@@ -60,7 +61,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
       <div class="pass__route">
         <div class="code-field">
           <label for="q-from">From</label>
-          <input type="text" id="q-from" name="from" list="airport-list" value="NBO" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <input type="text" id="q-from" name="from" list="airport-list" value="NBO" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" />
         </div>
         <div class="flightpath" aria-hidden="true">
           <svg viewBox="0 0 240 56" preserveAspectRatio="xMidYMid meet" data-flightpath>
@@ -77,7 +78,7 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
         </div>
         <div class="code-field code-field--to">
           <label for="q-to">To</label>
-          <input type="text" id="q-to" name="to" list="airport-list" placeholder="LHR" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="q-error q-hint" />
+          <input type="text" id="q-to" name="to" list="airport-list" placeholder="LHR" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="q-error q-hint" />
         </div>
       </div>
       <p class="visually-hidden" id="q-hint">Type a city or a three-letter airport code.</p>
@@ -180,21 +181,16 @@ const active = tabs.find((t) => t.id === tab) ?? tabs[0];
   <div class="pass__stub">
     <div class="field">
       <label for="q-name">Your name</label>
-      <input type="text" id="q-name" name="name" autocomplete="name" placeholder="As on your passport" />
+      <input type="text" id="q-name" name="name" maxlength="80" autocomplete="name" placeholder="As on your passport" />
     </div>
     <p class="form-error" id="q-error" role="alert" hidden>Add where you are flying to, as a city or airport code.</p>
     <button class="btn btn--wa btn--block" type="submit"><Icon name="chat" /> <span class="btn__label" data-cta-label>{active.cta}</span></button>
     <p class="pass__note">Opens WhatsApp with your request written out. Nothing is stored here and no payment is taken.</p>
   </div>
 </form>
-<script is:inline>
-  // Runs as soon as the form is parsed, before the plane can move: the plane
-  // waits at the start of its path until it is asked to fly.
-  (function (form) {
-    var svg = form && form.querySelector('[data-flightpath]');
-    if (svg) svg.pauseAnimations();
-  })(document.currentScript.previousElementSibling);
-</script>
+{/* Runs as soon as the form is parsed: the plane waits at the start of its
+    path until it is asked to fly (src/lib/inline-scripts.ts). */}
+<script is:inline set:html={passScript} />
 
 <script>
   const kenya = ['NBO', 'MBA', 'KIS', 'EBB', 'DAR', 'ZNZ', 'ADD', 'JNB'];

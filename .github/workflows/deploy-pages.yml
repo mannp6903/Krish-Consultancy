@@ -24,7 +24,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # The build only reads the code: the token is not kept in the checkout.
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22

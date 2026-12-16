@@ -44,6 +44,8 @@ These describe how the business works, so they need his word before launch:
   - **GitHub Pages:** repo Settings > Pages > Source: "GitHub Actions", then run the "Deploy to GitHub Pages" workflow from the Actions tab
   - **Cloudflare Pages** or **Netlify:** connect the repo, build command `npm run build`, output folder `dist`
 - [ ] Point the domain's DNS at the host and turn on HTTPS
+- [ ] On GitHub Pages, tick **Enforce HTTPS** (Settings > Pages) once the domain shows there. On Cloudflare Pages or Netlify nothing more is needed: they read `public/_headers`, which adds the security headers GitHub Pages cannot send (no framing by other sites, HSTS, no camera or location access)
+- [ ] Turn on **Dependabot alerts and security updates** (repo Settings > Code security), so GitHub warns when one of the site's build tools has a known hole
 
 ## 6. The week after launch
 

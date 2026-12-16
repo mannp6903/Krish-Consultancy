@@ -175,7 +175,10 @@ const logoWithFlags = {
 
 // ---------- Share image (1200 x 630) ----------
 // The photo on the right, faded into navy; the wide logo with its flags and
-// the home page's headline over a guilloché rosette.
+// the home page's headline, the client's slogan, over a guilloché rosette:
+// "Your Dreams Are" in ivory, "Cleared For Takeoff" in the logo's gold, and
+// from "For" the small gold plane climbing away on its white contrail, drawn
+// as the CSS draws it (global.css, "The slogan").
 function rosette(cx, cy, R) {
   const TAU = Math.PI * 2, out = [];
   const path = (f) => {
@@ -200,11 +203,22 @@ function rosette(cx, cy, R) {
 
 const W = 1200, H = 630;
 const og = type.og;
+// the plane of Slogan.astro (32 by 32), and where the CSS puts it and its
+// contrail, in ems from the foot of the box that follows "For"
+const PLANE = 'M30 16c0-1.1-1.4-1.7-3-1.7h-7.5L12.5 3.5H9.8l4.2 10.8H7.6L5 10.8H3.2L4.6 16l-1.4 5.2H5l2.6-3.5H14L9.8 28.5h2.7l7-10.8H27c1.6 0 3-.6 3-1.7Z';
+const em = og.em, trailY = -(0.16 + 0.055 / 2) * em;
+const flight = `<g transform="translate(${og.flight.x} ${r2(og.flight.line * og.lead + og.cap)})">
+<rect x="0" y="${r2(trailY - 0.0275 * em)}" width="${r2(em)}" height="${r2(0.055 * em)}" rx="${r2(0.0275 * em)}" fill="url(#trail)" transform="rotate(-28 0 ${r2(trailY)})"/>
+<path d="${PLANE}" fill="#ecc979" transform="translate(${r2(0.89 * em)} ${r2(-0.65 * em)}) rotate(-28) scale(${r2((0.52 * em) / 32)}) translate(-16 -16)"/>
+</g>`;
 const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0.4" stop-color="${palette.navy}"/><stop offset="0.72" stop-color="${palette.navy}" stop-opacity="0.35"/><stop offset="1" stop-color="${palette.navy}" stop-opacity="0"/></linearGradient></defs>
+<defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0.4" stop-color="${palette.navy}"/><stop offset="0.72" stop-color="${palette.navy}" stop-opacity="0.35"/><stop offset="1" stop-color="${palette.navy}" stop-opacity="0"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0.27"><stop offset="0" stop-color="#d2ab5c"/><stop offset="0.38" stop-color="#f3dc98"/><stop offset="0.62" stop-color="${palette.gold}"/><stop offset="1" stop-color="#c99d4f"/></linearGradient>
+<linearGradient id="trail" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="0.7" stop-color="#fff" stop-opacity="0.95"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
 <rect width="${W}" height="${H}" fill="url(#fade)"/>
 ${rosette(250, 470, 420)}
-<g transform="translate(76 300)" fill="${palette.ivory}">${og.lines.map((ln, i) => `<g transform="translate(0 ${r2(i * og.lead)})">${ln.map((run) => `<path transform="translate(${run.x} 0)" d="${run.d}"${run.gold ? ` fill="${palette.gold}"` : ''}/>`).join('')}</g>`).join('')}</g>
+<g transform="translate(76 282)" fill="${palette.ivory}">${og.lines.map((ln, i) => `<g transform="translate(0 ${r2(i * og.lead)})">${ln.map((run) => `<path transform="translate(${run.x} 0)" d="${run.d}"${run.gold ? ' fill="url(#gold)"' : ''}/>`).join('')}</g>`).join('')}
+${flight}</g>
 </svg>`;
 const photo = await sharp(root('public/images/hero-plane-1200.webp')).resize(780, H, { fit: 'cover', position: 'right' }).toBuffer();
 const ogLogo = await (await wideLogo(118, { withFlags: true })).toBuffer();

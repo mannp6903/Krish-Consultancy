@@ -1,0 +1,17 @@
+# Security headers for hosts that read this file (Cloudflare Pages, Netlify).
+# GitHub Pages, where the site lives now, ignores it: there the pages carry
+# their Content Security Policy in a <meta> tag (astro.config.mjs) instead.
+# frame-ancestors keeps other sites from showing these pages in a frame
+# (it works only as a header); the rest are the usual safe defaults.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000
+
+# Built files have their fingerprint in their name, so they never change.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

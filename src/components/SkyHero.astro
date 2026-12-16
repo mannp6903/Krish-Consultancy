@@ -1,15 +1,16 @@
 ---
-// The home page hero: a real Emirates A380, in its own livery, flying over a
-// sea of clouds at sunset (at night in dark mode). The clouds drift past at
+// The home page hero: the client's slogan, and a real Emirates A380, in its
+// own livery, flying over a sea of clouds at sunset (at night in dark mode). The clouds drift past at
 // three speeds, the plane rides the air, its lights blink and a glint of sun
 // crosses the flag on its tail; as the page scrolls, the plane climbs away to
 // the upper right. A button pauses all of it, and with reduced motion the
 // scene stands still. The sky is decorative; the plane photo has alt text,
-// and the headline and buttons carry the message.
+// and the headline, the line under it and the buttons carry the message.
 import A380 from './A380.astro';
 import SkyScene from './SkyScene.astro';
 import SkyPause from './SkyPause.astro';
 import Icon from './Icon.astro';
+import Slogan from './Slogan.astro';
 import { site } from '../data/site';
 import { waLink, telLink, splitWaLabel } from '../lib/wa';
 
@@ -21,13 +22,13 @@ const [waShort, waTail] = splitWaLabel(site.waLabel);
   <SkyScene />
 
   <div class="wrap sky__copy">
-    <h1 id="hero-title">Flights, visas and OCI help from Nairobi to the world</h1>
+    <Slogan as="h1" id="hero-title" takeoff />
     {/* The plane sits in the copy so that on phones it flies right under the
         headline; from 760px it is placed over the sky to the right. */}
     <div class="sky__flight">
       <div class="sky__plane"><A380 /></div>
     </div>
-    <p class="lead">Krish Consultancy checks every visa and OCI form line by line, and sends you the full price in writing before anything is booked. Flights, visas and OCI from one team, all on WhatsApp.</p>
+    <p class="lead"><strong>Flights, visas and OCI help from Nairobi to the world.</strong> We check every form line by line and send you the full price in writing before anything is booked.</p>
     <div class="btn-row">
       <a class="btn btn--wa" href={waLink(site.whatsappDigits, 'Hi Krish Consultancy, I would like help planning a trip.')} rel="noopener"><Icon name="chat" /> <span class="btn__label">{waShort}{waTail && <span class="sky__more">{waTail}</span>}</span></a>
       <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call<span class="sky__more">{' ' + site.phoneDisplay}</span></span></a>
