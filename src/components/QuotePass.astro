@@ -86,8 +86,8 @@ import { passScript } from '../lib/inline-scripts';
         {airports.map(([code, city]) => <option value={code}>{city}</option>)}
       </datalist>
       <div class="pass__grid">
-        <div class="field"><label for="q-depart">Depart</label><input id="q-depart" name="depart" type="date" /></div>
-        <div class="field" data-return-field><label for="q-return">Return</label><input id="q-return" name="return" type="date" /></div>
+        <div class="field"><label for="q-depart">Depart</label><input id="q-depart" name="depart" type="date" aria-describedby="q-error" /></div>
+        <div class="field" data-return-field><label for="q-return">Return</label><input id="q-return" name="return" type="date" aria-describedby="q-error" /></div>
         <div class="field">
           <label for="q-travellers">Travellers</label>
           <select id="q-travellers" name="travellers">
@@ -262,6 +262,27 @@ import { passScript } from '../lib/inline-scripts';
       r.addEventListener('change', () => { if (returnField) returnField.hidden = r.value === 'One way' && r.checked; }),
     );
 
+    // No dates in the past, and no return before the departure.
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const now = new Date();
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    const depart = form.querySelector<HTMLInputElement>('#q-depart');
+    const back = form.querySelector<HTMLInputElement>('#q-return');
+    if (depart) depart.min = today;
+    if (back) back.min = today;
+    form.querySelectorAll<HTMLInputElement>('input[type="month"]').forEach((m) => { m.min = today.slice(0, 7); });
+    depart?.addEventListener('change', () => {
+      if (!back) return;
+      back.min = depart.value > today ? depart.value : today;
+      if (back.value && back.value < back.min) back.value = '';
+    });
+    // once a field the message points to is changed, the message goes
+    [to, depart, back].forEach((f) => f?.addEventListener('input', () => {
+      if (!f.hasAttribute('aria-invalid')) return;
+      f.removeAttribute('aria-invalid');
+      if (error) error.hidden = true;
+    }));
+
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -271,15 +292,19 @@ import { passScript } from '../lib/inline-scripts';
       let number = routing.default;
 
       if (current === 'flight') {
-        if (!get('to')) {
-          if (error) error.hidden = false;
-          to?.setAttribute('aria-invalid', 'true');
-          to?.focus();
-          return;
-        }
-        to?.removeAttribute('aria-invalid');
-        const from = get('from').toUpperCase() || 'NBO';
         const trip = get('trip');
+        const fail = (field: HTMLInputElement | null, text: string) => {
+          if (error) { error.textContent = text; error.hidden = false; }
+          field?.setAttribute('aria-invalid', 'true');
+          field?.focus();
+        };
+        [to, depart, back].forEach((f) => f?.removeAttribute('aria-invalid'));
+        if (!get('to')) return fail(to, 'Add where you are flying to, as a city or airport code.');
+        if (get('depart') && get('depart') < today) return fail(depart, 'Choose a departure date from today on.');
+        if (trip === 'Return' && get('return') && get('return') < (get('depart') || today))
+          return fail(back, 'Choose a return date after the departure date.');
+        if (error) error.hidden = true;
+        const from = get('from').toUpperCase() || 'NBO';
         lines = [
           'Hi Krish Consultancy, please quote this flight:',
           `Trip: ${trip}`, `From: ${from}`, `To: ${get('to').toUpperCase()}`,
@@ -292,7 +317,7 @@ import { passScript } from '../lib/inline-scripts';
         lines = [
           get('v-country') === 'Another country'
             ? 'Hi Krish Consultancy, I need help with a visa for another country.'
-            : `Hi Krish Consultancy, I need help with a visa for ${get('v-country')}.`,
+            : `Hi Krish Consultancy, I need help with a visa for ${get('v-country').replace(/^United\b/, 'the United')}.`,
           `Passport: ${get('v-passport')}`, `Reason: ${get('v-type')}`,
           !!get('v-month') && `Travel month: ${niceMonth(get('v-month'))}`,
           `Applicants: ${get('v-people')}`,
@@ -300,13 +325,18 @@ import { passScript } from '../lib/inline-scripts';
         number = routing.nairobi;
       } else if (current === 'oci') {
         lines = [
-          `Hi Krish Consultancy, I need help with OCI: ${get('o-service')}.`,
-          `Applicants: ${get('o-people')}`, `I live in: ${get('o-where')}`,
+          get('o-service') === 'Not sure yet'
+            ? 'Hi Krish Consultancy, I need help with OCI and I am not sure which service I need.'
+            : `Hi Krish Consultancy, I need help with OCI: ${get('o-service')}.`,
+          `Applicants: ${get('o-people')}`,
+          get('o-where') === 'Somewhere else' ? 'I live outside Kenya and India.' : `I live in ${get('o-where')}.`,
         ];
         number = routing.nairobi;
       } else {
         lines = [
-          `Hi Krish Consultancy, I would like a quote for: ${get('h-package')}.`,
+          get('h-package') === 'Plan a trip for me'
+            ? 'Hi Krish Consultancy, please plan a holiday for me.'
+            : `Hi Krish Consultancy, I would like a quote for: ${get('h-package')}.`,
           !!get('h-month') && `Travel month: ${niceMonth(get('h-month'))}`,
           `Travellers: ${get('h-people')}`, `Flying from: ${get('h-from')}`,
         ];

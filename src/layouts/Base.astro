@@ -28,9 +28,11 @@ interface Props {
   schema?: Record<string, unknown>[];
   waMessage?: string;
   fullTitle?: boolean;
+  /** Keep the page out of search results (the 404 page): no canonical address either. */
+  noindex?: boolean;
 }
 
-const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false } = Astro.props;
+const { title, description, crumbs = [], schema = [], waMessage = 'Hi Krish Consultancy, I have a question.', fullTitle = false, noindex = false } = Astro.props;
 // The page banner (PhotoHero) prints the breadcrumb trail above the page title.
 Astro.locals.crumbs = crumbs;
 // Where space is short the WhatsApp button shows the start of its label.
@@ -146,7 +148,7 @@ for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insert
     {isHome && <link rel="preload" href={archivoItalicUrl} as="font" type="font/woff2" crossorigin />}
     <title>{pageTitle}</title>
     <meta name="description" content={metaDescription} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href={url('favicon.ico')} sizes="any" />
     <link rel="icon" href={url('favicon-32.png')} type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
@@ -156,7 +158,7 @@ for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insert
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={metaDescription} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -272,7 +274,7 @@ for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insert
       </div>
     </dialog>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
 

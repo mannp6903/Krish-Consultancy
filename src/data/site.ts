@@ -83,7 +83,7 @@ export const offices: Office[] = [
     whatsappDigits: site.whatsappDigits,
     mapUrl: '',
     intro:
-      'Our Nairobi desk books flights out of Jomo Kenyatta International, prepares OCI applications for the High Commission of India in Gigiri, and handles visas for Australia, the USA, Canada, the UK, Kenya and India.',
+      'Our Nairobi desk books flights out of Jomo Kenyatta International, prepares OCI applications for the High Commission of India in Gigiri, and handles visas for Canada, the USA, the UK, Australia, Kenya and India.',
   },
 ];
 

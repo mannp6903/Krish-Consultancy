@@ -1,4 +1,9 @@
-# Builds the site and publishes it on GitHub Pages on every push to main.
+# Builds the site and publishes it on GitHub Pages on every push to main, and
+# again early on the 1st of every month, so that what depends on the date is
+# brought up to date without a new commit: the year in the footer, the OCI
+# late-fee notice (it is dropped after 31 December 2026) and the expiry date in
+# security.txt. (GitHub pauses monthly runs in a repository with no commits for
+# 60 days; it sends an email, and one click on the Actions tab turns them back on.)
 # Needs repo Settings > Pages > Source: "GitHub Actions".
 # To publish again without a new commit: Actions tab > Deploy to GitHub Pages > Run workflow.
 # When a custom domain is connected: set SITE_URL to it and remove both BASE_PATH lines.
@@ -7,6 +12,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 3 1 * *' # 03:17 UTC (06:17 in Nairobi) on the 1st of every month
   workflow_dispatch:
 
 permissions:

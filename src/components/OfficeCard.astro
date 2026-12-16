@@ -20,7 +20,7 @@ const Heading = level;
     <li><Icon name="phone" /><a href={telLink(o.phoneDigits)}>{o.phoneDisplay}</a></li>
   </ul>
   <div class="btn-row">
-    <a class="btn btn--wa" href={waLink(o.whatsappDigits, `Hi Krish Consultancy ${o.city}, I have a question.`)} rel="noopener"><Icon name="chat" /> <span class="btn__label">WhatsApp {o.city}</span></a>
+    <a class="btn btn--wa" href={waLink(o.whatsappDigits, `Hi Krish Consultancy, I have a question for the ${o.city} office.`)} rel="noopener"><Icon name="chat" /> <span class="btn__label">WhatsApp {o.city}</span></a>
     {o.mapUrl && <a class="btn btn--ghost" href={o.mapUrl} rel="noopener"><Icon name="pin" /> <span class="btn__label">Directions</span></a>}
     {!detailed && <a class="btn btn--ghost" href={url(`offices/${o.slug}/`)}><span class="btn__label">About this office</span></a>}
   </div>

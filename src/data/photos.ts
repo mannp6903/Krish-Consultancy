@@ -250,7 +250,7 @@ export const photos = {
     "source": "https://images.unsplash.com/photo-1499591934245-40b55745b905"
   },
   "nairobi-park": {
-    "alt": "A giraffe on the grassland of Nairobi National Park, with the city's skyline behind it",
+    "alt": "A giraffe on the grassland of Nairobi National Park, with the city’s skyline behind it",
     "width": 1464,
     "height": 823,
     "widths": [

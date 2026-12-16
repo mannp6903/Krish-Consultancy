@@ -51,7 +51,9 @@ const service = serviceSchema(Astro.site, `oci/${s.slug}/`, {
         </ol>
 
         <h2>Documents to have ready</h2>
-        <p class="muted">Bring originals and a set of self-attested photocopies to any appointment. The High Commission can ask for more.</p>
+        <p class="muted">{s.visit === 'no'
+          ? 'Everything is uploaded with the online application, so have a clear scan or photo of each document. The High Commission can ask for more.'
+          : 'Bring originals and a set of self-attested photocopies to any appointment. The High Commission can ask for more.'}</p>
         <Checklist items={s.documents} />
         {s.slug === 'new-application' && (
           <Notice>New OCI applications are accepted only from the applicant in person, with an appointment. Third-party submissions are not allowed.</Notice>

@@ -351,3 +351,7 @@ export const visas: Visa[] = [
 /** Every official page for a country, the live tools first, without repeats. */
 export const sourcesFor = (v: Visa): Link[] =>
   [...v.tools, ...v.official].filter((l, i, all) => all.findIndex((m) => m.url === l.url) === i);
+
+/** The country as it reads inside a sentence: 'a visa for the United States', 'a visa for Canada'. */
+export const inSentence = (country: string): string =>
+  /^United\b/.test(country) ? `the ${country}` : country;

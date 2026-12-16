@@ -49,7 +49,7 @@ const service = serviceSchema(Astro.site, 'flights/', {
     <div class="wrap">
       <div class="section-head">
         <h2 id="routes-title">Popular routes</h2>
-        <p>Tap a route to ask for today's fare. Different city? Use the quote form or send us a message.</p>
+        <p>Tap a route to ask for today’s fare. Different city? Use the quote form or send us a message.</p>
       </div>
       <ul class="services">
         {routes.map(([a, b, ca, cb]) => (
@@ -57,7 +57,7 @@ const service = serviceSchema(Astro.site, 'flights/', {
             <a href={waLink(site.whatsappDigits, `Hi Krish Consultancy, please quote a flight from ${ca} (${a}) to ${cb} (${b}).`)} rel="noopener">
               <span class="services__icon"><Icon name="plane" /></span>
               <h3>{ca} to {cb}</h3>
-              <p>{a} to {b}. Ask for today's fare on WhatsApp.</p>
+              <p>{a} to {b}. Ask for today’s fare on WhatsApp.</p>
             </a>
           </li>
         ))}

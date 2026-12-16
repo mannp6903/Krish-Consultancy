@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import EnquiryForm from '../../components/EnquiryForm.astro';
 import Checklist from '../../components/Checklist.astro';
 import Notice from '../../components/Notice.astro';
-import { visas, sourcesFor, type Visa } from '../../data/visas';
+import { visas, sourcesFor, inSentence, type Visa } from '../../data/visas';
 import Faq from '../../components/Faq.astro';
 import { url } from '../../lib/url';
 import { sceneFor } from '../../lib/scenes';
@@ -33,7 +33,7 @@ const ext = (href: string) => ({ href, rel: 'noopener' });
   title={`${v.country} visa help from Nairobi and worldwide`}
   description={v.seoDescription}
   crumbs={[{ label: 'Visas', href: 'visas/' }, { label: v.country }]}
-  waMessage={`Hi Krish Consultancy, I need help with a visa for ${v.country}.`}
+  waMessage={`Hi Krish Consultancy, I need help with a visa for ${inSentence(v.country)}.`}
   schema={[service, faqSchema]}
 >
   <PhotoHero scene={sceneFor(v.photo)} title={`${v.country} visa help`} lead={v.summary}>
@@ -96,7 +96,7 @@ const ext = (href: string) => ({ href, rel: 'noopener' });
           ))}
         </ul>
 
-        <h2>Questions about {v.country} visas</h2>
+        <h2>Questions about visas for {inSentence(v.country)}</h2>
         <Faq items={v.faqs} openFirst={false} />
 
         <h2 class="after-faq">How we help</h2>
@@ -113,7 +113,7 @@ const ext = (href: string) => ({ href, rel: 'noopener' });
         </div>
       </div>
       <div class="split__aside">
-        <EnquiryForm id="visa-country" service="Visa" topic={`${v.country} visa`} heading={`Ask about a visa for ${v.country}`} placeholder="What kind of trip is it, and when do you want to travel?" />
+        <EnquiryForm id="visa-country" service="Visa" topic={`${v.country} visa`} heading={`Ask about a visa for ${inSentence(v.country)}`} placeholder="What kind of trip is it, and when do you want to travel?" />
       </div>
     </div>
   </section>
