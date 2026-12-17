@@ -6,7 +6,7 @@ export function serviceSchema(
   path: string,
   s: { name: string; serviceType: string; description: string; areaServed?: string[] },
 ) {
-  const root = site ?? new URL('https://krishconsultancy.com');
+  const root = site ?? new URL('https://krishconsultancy.org');
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',

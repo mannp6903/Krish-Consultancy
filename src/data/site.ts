@@ -39,7 +39,7 @@ export const site = {
     'Flight bookings, visa help, OCI services and holiday packages from Krish Consultancy in Nairobi, Kenya, for travellers anywhere in the world.',
   founder: 'Dhruv Patel',
   instagram: 'krishconsultancy1423',
-  email: '', // TODO: e.g. hello@krishconsultancy.com
+  email: '', // TODO: e.g. hello@krishconsultancy.org
   /** No-break spaces, so the number never splits across two lines. */
   phoneDisplay: '+1\u00A0437\u00A0366\u00A00458',
   phoneDigits: '14373660458',

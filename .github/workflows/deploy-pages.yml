@@ -6,7 +6,7 @@
 # 60 days; it sends an email, and one click on the Actions tab turns them back on.)
 # Needs repo Settings > Pages > Source: "GitHub Actions".
 # To publish again without a new commit: Actions tab > Deploy to GitHub Pages > Run workflow.
-# When a custom domain is connected: set SITE_URL to it and remove both BASE_PATH lines.
+# Published at the custom domain https://krishconsultancy.org (set in repo Settings > Pages > Custom domain).
 name: Deploy to GitHub Pages
 
 on:
@@ -42,11 +42,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          SITE_URL: https://${{ github.repository_owner }}.github.io
-          BASE_PATH: /${{ github.event.repository.name }}/
+          SITE_URL: https://krishconsultancy.org
       - run: npm run check
-        env:
-          BASE_PATH: /${{ github.event.repository.name }}/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
