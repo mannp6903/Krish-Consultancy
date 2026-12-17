@@ -6,7 +6,7 @@ Tick each box as it is done.
 
 ## 1. Business details (`src/data/site.ts`)
 
-- [ ] **Business email**, e.g. hello@krishconsultancy.com (shown in the footer, contact page and schema)
+- [ ] **Business email**, e.g. hello@krishconsultancy.org (shown in the footer, contact page and schema)
 - [ ] **Nairobi office:** street address, postcode, local +254 phone and WhatsApp numbers
 - [ ] **Opening hours** for the office, if "Open 7 days a week" should show times
 - [ ] **Google Maps link** for the office (once the Google Business Profile exists, see section 6)
@@ -39,7 +39,7 @@ These describe how the business works, so they need his word before launch:
 
 ## 5. Domain and hosting
 
-- [ ] Confirm the domain (the site assumes **krishconsultancy.com**). If it is different, change `site` in `astro.config.mjs` or set the `SITE_URL` environment variable.
+- [ ] Confirm the domain (the site uses **krishconsultancy.org**). If it is different, change `site` in `astro.config.mjs` or set the `SITE_URL` environment variable.
 - [ ] Pick a free host. All of these work with the files in `dist/`:
   - **GitHub Pages:** repo Settings > Pages > Source: "GitHub Actions", then run the "Deploy to GitHub Pages" workflow from the Actions tab
   - **Cloudflare Pages** or **Netlify:** connect the repo, build command `npm run build`, output folder `dist`
@@ -49,7 +49,7 @@ These describe how the business works, so they need his word before launch:
 
 ## 6. The week after launch
 
-- [ ] **Google Search Console:** verify the domain and submit `https://krishconsultancy.com/sitemap-index.xml`
+- [ ] **Google Search Console:** verify the domain and submit `https://krishconsultancy.org/sitemap-index.xml`
 - [ ] **Bing Webmaster Tools:** import from Search Console (this also feeds ChatGPT and Copilot search)
 - [ ] **Google Business Profile** for the Nairobi office, using exactly the same name, address and phone as the website, with the service area set to worldwide; then paste the Maps link into `src/data/site.ts`
 - [ ] Add the website link to the **Instagram bio** (@krishconsultancy1423)

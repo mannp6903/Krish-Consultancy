@@ -51,7 +51,7 @@ if (description.length < 70 || description.length > 165) {
 const metaDescription = description;
 // The browser bar colour is the brand navy, read from the --navy token so no colour lives outside :root.
 const themeColor = tokens.match(/--navy:\s*([^;]+);/)?.[1].trim();
-const siteUrl = Astro.site ?? new URL('https://krishconsultancy.com');
+const siteUrl = Astro.site ?? new URL('https://krishconsultancy.org');
 const canonical = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = new URL(url('og.jpg'), siteUrl).href;
 const path = Astro.url.pathname;
