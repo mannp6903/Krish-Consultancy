@@ -1,0 +1,18 @@
+# Dependabot (security audit, 18 December 2026; the same settings as mannpatel.me):
+# once a week it opens a pull request when one of the site's build tools (npm) or
+# one of the GitHub Actions in the deploy workflow has a new version. Each pull
+# request runs nothing by itself; merging it into main publishes the site, after
+# the build, the link check and the security check have passed.
+# Security alerts are a separate switch: repo Settings > Advanced Security >
+# Dependabot alerts (SECURITY.md, "Still to do by hand").
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

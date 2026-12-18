@@ -9,6 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "node scripts/check-links.mjs",
+    "check:security": "node scripts/check-security.mjs",
     "logo": "node scripts/make-logo.mjs"
   },
   "overrides": {
