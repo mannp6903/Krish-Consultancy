@@ -1,6 +1,6 @@
 {
   "width": 2400,
-  "height": 980,
+  "height": 881,
   "widths": [
     480,
     800,
@@ -10,16 +10,16 @@
   ],
   "lights": {
     "starboard": [
-      8.78,
-      89.32
+      6.34,
+      92.73
     ],
     "port": [
-      43.99,
-      19.96
+      46.69,
+      23.73
     ],
     "beacon": [
-      56.93,
-      31.58
+      57.34,
+      38.37
     ]
   },
   "made": "A 3D model of an Airbus A380-800 in plain white, rendered by scripts/a380/make-a380.py"

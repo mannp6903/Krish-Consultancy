@@ -21,9 +21,15 @@ wingtip fences) and built from lofted surfaces: the fuselage is a stack of
 oval rings, the wings and tail are airfoil sections swept and stacked, the
 engines are turned profiles. Two rows of cabin windows, the doors and the
 cockpit glass are painted onto the fuselage from a texture computed here.
-It flies with its wheels up, climbing, lit by a low sun ahead and to the
-right and by a sky that runs from navy overhead to gold on the horizon, so
-it sits in the hero's sunset rather than on it.
+It flies with its wheels up, climbing, seen from a little above as from a
+camera plane alongside. The sun is low, behind it and to the right, so the
+crown catches the light, the near side is in soft shade and the wing throws
+its shadow on the fuselage; the sky it reflects runs from navy overhead to
+gold on the horizon, over a sea of cloud that lights the belly from below.
+The paint is a little uneven from panel to panel, the skin shows its
+joints, the wings are Airbus's light grey with a worn metal leading edge,
+so it reads as a real aircraft and sits in the hero's sunset rather than on
+it.
 """
 import json
 import math
@@ -244,6 +250,7 @@ def surface_lines(kind, n, spans, W=2048, H=4096):
     XC, S = np.meshgrid(xc, sv)
     UP = np.broadcast_to(upper, XC.shape)
     out = np.zeros_like(XC)
+    le = np.zeros_like(XC)
     px = 1.0 / W * m / (n - 1) * 0.9          # a texel, in chord fractions (roughly)
     ps = (s1 - s0) / H
 
@@ -267,13 +274,19 @@ def surface_lines(kind, n, spans, W=2048, H=4096):
         out = np.maximum(out, chord_line(0.76, 4.6, 37.6, 'down'))
         out = np.maximum(out, 0.45 * chord_line(0.16, 4.0, 39.0, 'up'))
         out = np.maximum(out, 0.45 * chord_line(0.55, 4.0, 39.0, 'up'))
+        # the skin's joints over the spars and ribs, fainter
+        out = np.maximum(out, 0.3 * chord_line(0.32, 4.0, 39.0, 'up'))
+        out = np.maximum(out, 0.25 * span_breaks(np.arange(5.0, 39.0, 2.2), 0.12, 0.60, 'up'))
+        out = np.maximum(out, 0.3 * chord_line(0.45, 4.0, 39.0, 'down'))
+        # the leading edge, worn to bare metal by the air
+        le = np.clip((0.022 - XC) / (px * 2.0) + 0.5, 0, 1)
     elif kind == 'htail':
         out = np.maximum(out, chord_line(0.70, 2.4, 15.0, None))
         out = np.maximum(out, span_breaks([2.4, 8.6, 15.0], 0.70, 1.0, None))
     elif kind == 'fin':
         out = np.maximum(out, chord_line(0.68, 8.6, 20.6, None))
         out = np.maximum(out, span_breaks([8.6, 14.6, 20.6], 0.68, 1.0, None))
-    img = np.stack([out, out, out, np.ones_like(out)], -1).astype(np.float32)
+    img = np.stack([out, le, np.zeros_like(out), np.ones_like(out)], -1).astype(np.float32)
     im = bpy.data.images.new(f'lines_{kind}', W, H, alpha=True, float_buffer=False)
     im.colorspace_settings.name = 'Non-Color'
     im.pixels.foreach_set(img.ravel())
@@ -281,7 +294,7 @@ def surface_lines(kind, n, spans, W=2048, H=4096):
     return im
 
 
-def lined(name, color, rough, coat, img, line='#8f959d'):
+def lined(name, color, rough, coat, img, line='#8f959d', metal_edge=None):
     m = principled(name, srgb(color), rough, coat=coat)
     nt = m.node_tree
     b = nt.nodes['Principled BSDF']
@@ -290,12 +303,79 @@ def lined(name, color, rough, coat, img, line='#8f959d'):
     tex.interpolation = 'Cubic'
     uvn = nt.nodes.new('ShaderNodeUVMap')
     nt.links.new(uvn.outputs['UV'], tex.inputs['Vector'])
+    sep = nt.nodes.new('ShaderNodeSeparateColor')
+    nt.links.new(tex.outputs['Color'], sep.inputs['Color'])
     f, a, bb, o = mix_rgb(nt)
-    a.default_value = srgb(color)
+    nt.links.new(varied(nt, srgb(color)), a)
     bb.default_value = srgb(line)
-    nt.links.new(tex.outputs['Color'], f)
-    nt.links.new(o, b.inputs['Base Color'])
+    nt.links.new(sep.outputs['Red'], f)
+    rough_out = varied_rough(nt, rough)
+    if metal_edge:
+        ef, ea, eb, eo = mix_rgb(nt)
+        nt.links.new(o, ea)
+        eb.default_value = srgb(metal_edge)
+        nt.links.new(sep.outputs['Green'], ef)
+        nt.links.new(eo, b.inputs['Base Color'])
+        mm = nt.nodes.new('ShaderNodeMath')
+        mm.operation = 'MULTIPLY'
+        mm.inputs[1].default_value = 0.5
+        nt.links.new(sep.outputs['Green'], mm.inputs[0])
+        nt.links.new(mm.outputs[0], b.inputs['Metallic'])
+        mr = nt.nodes.new('ShaderNodeMapRange')
+        nt.links.new(sep.outputs['Green'], mr.inputs['Value'])
+        nt.links.new(rough_out, mr.inputs['To Min'])
+        mr.inputs['To Max'].default_value = 0.34
+        nt.links.new(mr.outputs['Result'], b.inputs['Roughness'])
+    else:
+        nt.links.new(o, b.inputs['Base Color'])
+        nt.links.new(rough_out, b.inputs['Roughness'])
     return m
+
+
+def noise_fac(nt, scale, detail=4.0):
+    """A soft cloudy pattern over the part, in metres (object space)."""
+    key = f'_noise{scale}'
+    if key in nt.nodes:
+        return nt.nodes[key].outputs['Fac']
+    tc = nt.nodes.new('ShaderNodeTexCoord')
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.name = key
+    nz.inputs['Scale'].default_value = scale
+    nz.inputs['Detail'].default_value = detail
+    nz.inputs['Roughness'].default_value = 0.55
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    return nz.outputs['Fac']
+
+
+def varied(nt, color, amount=0.035, scale=0.09):
+    """The colour, a little lighter and darker from panel to panel, as real
+    paint is after a few years in the sun."""
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    nt.links.new(noise_fac(nt, scale), mr.inputs['Value'])
+    mr.inputs['From Min'].default_value = 0.3
+    mr.inputs['From Max'].default_value = 0.7
+    mr.inputs['To Min'].default_value = 1 - amount
+    mr.inputs['To Max'].default_value = 1 + amount * 0.4
+    cc = nt.nodes.new('ShaderNodeCombineColor')
+    for k in ('Red', 'Green', 'Blue'):
+        nt.links.new(mr.outputs['Result'], cc.inputs[k])
+    f, a, b, o = mix_rgb(nt)
+    f.node.blend_type = 'MULTIPLY'
+    f.default_value = 1.0
+    a.default_value = color
+    nt.links.new(cc.outputs['Color'], b)
+    return o
+
+
+def varied_rough(nt, rough, amount=0.07, scale=0.23):
+    """The gloss, uneven: polished in places, duller in others."""
+    mr = nt.nodes.new('ShaderNodeMapRange')
+    nt.links.new(noise_fac(nt, scale, 6.0), mr.inputs['Value'])
+    mr.inputs['From Min'].default_value = 0.3
+    mr.inputs['From Max'].default_value = 0.7
+    mr.inputs['To Min'].default_value = max(0.02, rough - amount)
+    mr.inputs['To Max'].default_value = rough + amount
+    return mr.outputs['Result']
 
 
 def lifting_surface(name, spans, sec, place, mat, n=56, camber=0.0, mirror=True, cap_root=False):
@@ -505,9 +585,11 @@ Z_MAIN, Z_UP = 3.45, 6.18
 
 
 def fuselage_texture(W=8192, H=4096):
-    """R: glass (windows), G: lines (doors and panel joints), B: unused."""
+    """R: glass (windows), G: lines (doors and panel joints), B: the cockpit's
+    glass (dark at night, when the cabin windows glow)."""
     glass = np.zeros((H, W), np.float32)
     lines = np.zeros((H, W), np.float32)
+    cockpit = np.zeros((H, W), np.float32)
     rows = 256
     for r0 in range(0, H, rows):
         v = (np.arange(r0, min(H, r0 + rows)) + 0.5) / H
@@ -555,12 +637,20 @@ def fuselage_texture(W=8192, H=4096):
                 inside *= np.clip((np.abs(y) - 0.07) / aa + 0.5, 0, 1)   # the centre post
             cock = np.maximum(cock, inside * (y != 0))
         g = np.maximum(g, cock)
-        # panel joints round the fuselage, very faint
+        # the skin's joints: the sections round the fuselage, the panels
+        # between them, and the lap joints along it above and below each row
+        # of windows; faint, as on a real airliner
         for jx in (6.6, 13.2, 19.4, 27.1, 33.8, 40.2, 48.3, 54.2, 60.6, 66.1):
-            ln = np.maximum(ln, 0.35 * np.clip(1 - np.abs(x - jx) / 0.018, 0, 1))
+            ln = np.maximum(ln, 0.5 * np.clip(1 - np.abs(x - jx) / 0.018, 0, 1))
+        for jx in np.arange(4.4, 68.0, 2.2):
+            ln = np.maximum(ln, 0.2 * np.clip(1 - np.abs(x - jx) / 0.015, 0, 1))
+        for zj in (Z_MAIN - 0.66, Z_MAIN + 0.62, Z_UP - 0.64, Z_UP + 0.66):
+            lap = np.clip(1 - np.abs(z - zj) / 0.02, 0, 1) * (x > 4.6) * (x < 66.0)
+            ln = np.maximum(ln, np.where(side, 0.3 * lap, 0))
         glass[r0:r0 + rows] = g
         lines[r0:r0 + rows] = ln
-    img = np.stack([glass, lines, np.zeros_like(glass), np.ones_like(glass)], -1)
+        cockpit[r0:r0 + rows] = cock
+    img = np.stack([glass, lines, cockpit, np.ones_like(glass)], -1)
     im = bpy.data.images.new('fuselage_marks', W, H, alpha=True, float_buffer=False)
     im.colorspace_settings.name = 'Non-Color'
     im.pixels.foreach_set(img.ravel())
@@ -606,7 +696,7 @@ def paint_with_marks(img):
     nt.links.new(tex.outputs['Color'], sep.inputs['Color'])
     # base colour: paint, darkened along the lines, dark glass in the windows
     lf, la, lb, lo = mix_rgb(nt)
-    la.default_value = srgb('#f4f4f2')
+    nt.links.new(varied(nt, srgb('#f4f4f2')), la)
     lb.default_value = srgb('#a9adb3')
     nt.links.new(sep.outputs['Green'], lf)
     gf, ga, gb, go = mix_rgb(nt)
@@ -615,17 +705,23 @@ def paint_with_marks(img):
     nt.links.new(sep.outputs['Red'], gf)
     nt.links.new(go, b.inputs['Base Color'])
     rough = nt.nodes.new('ShaderNodeMapRange')
-    rough.inputs['To Min'].default_value = 0.24
+    nt.links.new(varied_rough(nt, 0.24), rough.inputs['To Min'])
     rough.inputs['To Max'].default_value = 0.06
     nt.links.new(sep.outputs['Red'], rough.inputs['Value'])
     nt.links.new(rough.outputs['Result'], b.inputs['Roughness'])
     if NIGHT:
-        # at night the cabin is lit: the windows glow warm
+        # at night the cabin is lit: the windows glow warm (the cockpit's
+        # glass stays dark)
         b.inputs['Emission Color'].default_value = srgb('#ffc77a')
+        cab = nt.nodes.new('ShaderNodeMath')
+        cab.operation = 'SUBTRACT'
+        cab.use_clamp = True
+        nt.links.new(sep.outputs['Red'], cab.inputs[0])
+        nt.links.new(sep.outputs['Blue'], cab.inputs[1])
         em = nt.nodes.new('ShaderNodeMath')
         em.operation = 'MULTIPLY'
         em.inputs[1].default_value = 3.0
-        nt.links.new(sep.outputs['Red'], em.inputs[0])
+        nt.links.new(cab.outputs[0], em.inputs[0])
         nt.links.new(em.outputs[0], b.inputs['Emission Strength'])
     return m
 
@@ -661,14 +757,14 @@ def materials(img):
         'paint': paint_with_marks(img),
         'white': principled('cowl', srgb('#f2f2f0'), 0.24, coat=0.7),
         'wing': principled('wing', srgb('#c9ced5'), 0.36, coat=0.25),
-        'lip': principled('lip', srgb('#d9dbde'), 0.16, metal=1.0),
+        'lip': principled('lip', srgb('#d4d6d9'), 0.28, metal=1.0),
         'duct': principled('duct', srgb('#3a3e45'), 0.55),
         'core': principled('core', srgb('#a9acb1'), 0.3, metal=1.0),
         'plug': principled('plug', srgb('#4b4d52'), 0.4, metal=1.0),
         'fan': fan_material(),
         'spinner': principled('spinner', srgb('#c9ccd1'), 0.22, metal=0.7),
         'fence': principled('fence', srgb('#f2f2f0'), 0.24, coat=0.7),
-        'fairing': principled('fairing', srgb('#eeeeec'), 0.28, coat=0.6),
+        'fairing': principled('fairing', srgb('#e2e3e4'), 0.3, coat=0.5),
     }
 
 
@@ -685,7 +781,7 @@ def build():
     parts.append(ellipsoid('belly', (36.2, 0, 1.05), (16.2, 3.62, 1.5), M['fairing'], n=(96, 48), ex=2.6))
     # wings
     spans = np.concatenate([np.linspace(1.6, 6, 10), np.linspace(6.2, TIP, 90)])
-    wing_mat = lined('wing_lined', '#c9ced5', 0.36, 0.25, surface_lines('wing', 56, spans))
+    wing_mat = lined('wing_lined', '#b4bac2', 0.26, 0.5, surface_lines('wing', 56, spans), metal_edge='#c4c8cd')
     parts += lifting_surface('wing', spans, wing_sec, lambda x, s, h: (x, s, z_w(s) + h), wing_mat, camber=0.012)
     # wingtip fences
     for side in (1, -1):
@@ -718,7 +814,7 @@ def build():
         return x_le, c, 0.10, 0.0
     hz = lambda s: 4.95 + (s - 1.2) * 0.07
     hspans = np.linspace(1.0, 15.2, 50)
-    htail_mat = lined('htail_lined', '#c9ced5', 0.36, 0.25, surface_lines('htail', 56, hspans, 1024, 1024))
+    htail_mat = lined('htail_lined', '#b4bac2', 0.26, 0.5, surface_lines('htail', 56, hspans, 1024, 1024))
     parts += lifting_surface('htail', hspans, hsec, lambda x, s, h: (x, s, hz(s) + h), htail_mat)
     # fin
     def fsec(s):
@@ -738,7 +834,7 @@ def build():
     for s in (9.2, 20.6, 31.4):
         for side in (1, -1):
             x_te = x_te_w(s)
-            ellipsoid(f'ftf{side}{s}', (x_te - 1.0, side * s, wing_lower_z(s) - 0.12), (2.9, 0.26, 0.44), M['white'], pitch=3)
+            ellipsoid(f'ftf{side}{s}', (x_te - 0.6, side * s, wing_lower_z(s) - 0.16), (3.7, 0.3, 0.52), M['white'], pitch=3)
     for ob in bpy.context.scene.objects:
         if ob.type != 'MESH':
             continue
@@ -754,7 +850,11 @@ def build():
 # ----------------------------------------------------------------------------
 # Scene: the rig, the sky, the sun and the camera
 # ----------------------------------------------------------------------------
-def world_sky(night=False, V=None):
+def world_sky(night=False, V=None, sun=(1.0, 0.0, 0.0)):
+    """The sky the plane sits in, seen only in its reflections and in the light
+    it gives: navy overhead, gold on the horizon, and below it the sea of
+    cloud, lit by the low sun, which lights the belly from underneath as
+    real clouds do. Around the sun the sky and the clouds glow warm."""
     V = V or {}
     w = bpy.data.worlds.new('sky')
     bpy.context.scene.world = w
@@ -762,8 +862,12 @@ def world_sky(night=False, V=None):
     nt = w.node_tree
     bg = nt.nodes['Background']
     tc = nt.nodes.new('ShaderNodeTexCoord')
+    nrm = nt.nodes.new('ShaderNodeVectorMath')
+    nrm.operation = 'NORMALIZE'
+    nt.links.new(tc.outputs['Generated'], nrm.inputs[0])
+    D = nrm.outputs['Vector']
     sep = nt.nodes.new('ShaderNodeSeparateXYZ')
-    nt.links.new(tc.outputs['Generated'], sep.inputs['Vector'])
+    nt.links.new(D, sep.inputs['Vector'])
     mr = nt.nodes.new('ShaderNodeMapRange')
     mr.inputs['From Min'].default_value = -1
     mr.inputs['From Max'].default_value = 1
@@ -772,18 +876,79 @@ def world_sky(night=False, V=None):
     nt.links.new(mr.outputs['Result'], ramp.inputs['Fac'])
     if night:
         stops = V.get('stops') or [(0.0, '#2a3a52'), (0.42, '#3d5170'), (0.5, '#4a6283'), (0.56, '#2a4060'), (0.75, '#122a44'), (1.0, '#081a2e')]
+        cloud = V.get('cloud') or [(0.3, '#1a2840'), (0.7, '#5b7091')]
+        glow_c, glow_k = '#a9bde0', 0.35
     else:
-        # z = -1 (the cloud sea below, lit from above) to z = 1 (overhead)
-        # the cloud sea below, gold on the horizon, navy overhead
-        stops = V.get('stops') or [(0.0, '#7f8088'), (0.40, '#b4aca4'), (0.5, '#f4d8a8'), (0.53, '#ddb98e'), (0.58, '#99979f'),
+        # z = -1 (straight down, into the cloud) to z = 1 (overhead)
+        stops = V.get('stops') or [(0.0, '#a9a3a4'), (0.40, '#d5c3b2'), (0.5, '#f4d8a8'), (0.53, '#ddb98e'), (0.58, '#99979f'),
                                    (0.66, '#5d6c88'), (0.78, '#2b4a70'), (1.0, '#17385b')]
+        cloud = V.get('cloud') or [(0.3, '#9c97a3'), (0.7, '#f6e2c8')]
+        glow_c, glow_k = '#ffc98a', V.get('glow', 1.4)
     cr = ramp.color_ramp
     cr.elements[0].position, cr.elements[0].color = stops[0][0], srgb(stops[0][1])
     cr.elements[1].position, cr.elements[1].color = stops[-1][0], srgb(stops[-1][1])
     for p, c in stops[1:-1]:
         e = cr.elements.new(p)
         e.color = srgb(c)
-    nt.links.new(ramp.outputs['Color'], bg.inputs['Color'])
+    # the cloud tops: the direction carried down onto a floor, with a pattern
+    neg = nt.nodes.new('ShaderNodeMath')
+    neg.operation = 'MULTIPLY'
+    neg.inputs[1].default_value = -1.0
+    nt.links.new(sep.outputs['Z'], neg.inputs[0])
+    mx = nt.nodes.new('ShaderNodeMath')
+    mx.operation = 'MAXIMUM'
+    mx.inputs[1].default_value = 0.03
+    nt.links.new(neg.outputs[0], mx.inputs[0])
+    inv = nt.nodes.new('ShaderNodeMath')
+    inv.operation = 'DIVIDE'
+    inv.inputs[0].default_value = 1.0
+    nt.links.new(mx.outputs[0], inv.inputs[1])
+    flo = nt.nodes.new('ShaderNodeVectorMath')
+    flo.operation = 'SCALE'
+    nt.links.new(D, flo.inputs[0])
+    nt.links.new(inv.outputs[0], flo.inputs['Scale'])
+    nz = nt.nodes.new('ShaderNodeTexNoise')
+    nz.inputs['Scale'].default_value = 1.1
+    nz.inputs['Detail'].default_value = 7.0
+    nz.inputs['Roughness'].default_value = 0.6
+    nt.links.new(flo.outputs['Vector'], nz.inputs['Vector'])
+    cramp = nt.nodes.new('ShaderNodeValToRGB')
+    cc = cramp.color_ramp
+    cc.elements[0].position, cc.elements[0].color = cloud[0][0], srgb(cloud[0][1])
+    cc.elements[1].position, cc.elements[1].color = cloud[1][0], srgb(cloud[1][1])
+    nt.links.new(nz.outputs['Fac'], cramp.inputs['Fac'])
+    below = nt.nodes.new('ShaderNodeMapRange')
+    below.inputs['From Min'].default_value = -0.015
+    below.inputs['From Max'].default_value = -0.2
+    below.inputs['To Max'].default_value = 0.85
+    nt.links.new(sep.outputs['Z'], below.inputs['Value'])
+    f, a, b, o = mix_rgb(nt)
+    nt.links.new(below.outputs['Result'], f)
+    nt.links.new(ramp.outputs['Color'], a)
+    nt.links.new(cramp.outputs['Color'], b)
+    # the glow round the sun (or the moon)
+    dot = nt.nodes.new('ShaderNodeVectorMath')
+    dot.operation = 'DOT_PRODUCT'
+    nt.links.new(D, dot.inputs[0])
+    dot.inputs[1].default_value = sun
+    gm = nt.nodes.new('ShaderNodeMapRange')
+    gm.inputs['From Min'].default_value = 0.55
+    gm.inputs['From Max'].default_value = 1.0
+    nt.links.new(dot.outputs['Value'], gm.inputs['Value'])
+    pw = nt.nodes.new('ShaderNodeMath')
+    pw.operation = 'POWER'
+    pw.inputs[1].default_value = 2.2
+    nt.links.new(gm.outputs['Result'], pw.inputs[0])
+    gk = nt.nodes.new('ShaderNodeMath')
+    gk.operation = 'MULTIPLY'
+    gk.inputs[1].default_value = glow_k
+    nt.links.new(pw.outputs[0], gk.inputs[0])
+    f2, a2, b2, o2 = mix_rgb(nt)
+    f2.node.blend_type = 'ADD'
+    nt.links.new(gk.outputs[0], f2)
+    nt.links.new(o, a2)
+    b2.default_value = srgb(glow_c)
+    nt.links.new(o2, bg.inputs['Color'])
     bg.inputs['Strength'].default_value = V.get('env', 0.55 if night else 1.0)
 
 
@@ -807,8 +972,12 @@ def setup(night=False):
     # heading: to the right and a little towards the camera, climbing,
     # banked a touch
     V = {
-        'hero': dict(alpha=18, pitch=7, bank=-12, elev=5, dist=205, lens=85, sun_az=-38, sun_el=14, sun_e=6.5, env=0.75, exp=0.4)
-        if not NIGHT else dict(alpha=18, pitch=7, bank=-12, elev=5, dist=205, lens=85, sun_az=-35, sun_el=45, sun_e=2.0, env=0.75, exp=0.15),
+        # seen from a little above, as from a camera ship flying alongside;
+        # by day the low sun is behind the plane and to the right, so its
+        # crown catches the light and its near side is in soft shade, lit
+        # from below by the clouds; by night the moon is high on the right
+        'hero': dict(alpha=20, pitch=6, bank=-4, elev=12, dist=205, lens=85, sun_az=0, sun_el=32, sun_e=8, env=0.5, exp=0.55)
+        if not NIGHT else dict(alpha=20, pitch=6, bank=-4, elev=12, dist=205, lens=85, sun_az=-10, sun_el=40, sun_e=2.2, env=0.7, exp=0.3),
         'side': dict(alpha=6, pitch=6, bank=-3, elev=-6, dist=210, lens=85, sun_az=-25, sun_el=10),
         'front': dict(alpha=40, pitch=7, bank=-8, elev=-10, dist=200, lens=85, sun_az=-15, sun_el=9),
     }[VIEW]
@@ -843,7 +1012,7 @@ def setup(night=False):
     # direction the light travels: from +x (right), from -y side by az
     src = Vector((math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)))
     so.rotation_euler = (-src).to_track_quat('-Z', 'Y').to_euler()
-    world_sky(night, V)
+    world_sky(night, V, tuple(src))
     VIEW_CFG.update(V)
     return rig, cam
 
@@ -910,7 +1079,9 @@ def main():
     cam.data.shift_y += (y0 + y1 - 1) / 2
     bpy.context.view_layer.update()
     x0, x1, y0, y1 = project_bbox(cam)
-    scn.render.resolution_y = int(round(W * (y1 - y0) + W * 0.06 * (x1 - x0)))
+    # a narrow margin above and below, so on a phone the plane takes no more
+    # height than it needs
+    scn.render.resolution_y = int(round(W * (y1 - y0) + W * 0.025 * (x1 - x0)))
     bpy.context.view_layer.update()
     NAME = next((a.split('=')[1] for a in sys.argv if a.startswith('--name=')), 'a380-night' if NIGHT else 'a380')
     scn.render.filepath = str(OUT / (NAME + '.png'))

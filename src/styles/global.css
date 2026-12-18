@@ -865,7 +865,7 @@ html.has-drawer { overflow: hidden; }
   .photo-hero--overlap .photo-hero__inner { padding-bottom: 11rem; }
   .photo-hero--none .photo-hero__inner { padding-bottom: 5rem; }
   .skyline { right: 0; top: auto; bottom: 14px; height: 40vw; width: min(170vw, max(100vw, var(--ar) * 40vw)); }
-  .skyline--plane { bottom: 1.6rem; height: auto; width: 66vw; right: -3vw; }
+  .skyline--plane { bottom: clamp(1.6rem, 23vw - 3rem, 2.6rem); height: auto; width: 66vw; right: 3vw; }
   .photo-hero--overlap .skyline--plane { bottom: 4.6rem; }
   .photo-hero .sky__glow { left: 68%; top: 80%; }
 }
@@ -1130,15 +1130,25 @@ html.has-drawer { overflow: hidden; }
   .sky__flight { position: relative; right: auto; top: auto; width: min(88vw, 720px); margin: 0.6rem calc(-0.5 * var(--gutter)) 0.4rem auto; }
 }
 @media (max-width: 759px) {
-  .sky { justify-content: flex-start; min-height: max(780px, 100vh); min-height: max(780px, 100svh); }
+  /* The sky is as tall as what is in it: the headline, the plane, the lead
+     and the buttons, then a low band of cloud straight under the buttons,
+     with no empty stretch of sky between them, and the next section starts
+     just under the clouds (it peeks in at the foot of a tall phone). */
+  .sky { justify-content: flex-start; min-height: 0; }
   .sky__scene::before { background: linear-gradient(180deg, rgb(7 26 44 / 0.45), rgb(7 26 44 / 0) 60%); }
-  .sky__copy { padding-top: calc(var(--mast-h) + clamp(1.5rem, 0.5rem + 3vh, 2.5rem)); padding-bottom: clamp(6rem, 30vw, 9rem); }
+  .sky__copy { padding-top: calc(var(--mast-h) + clamp(1.5rem, 0.5rem + 3vh, 2.5rem)); padding-bottom: clamp(7rem, 32vw, 8.5rem); }
+  .sky .sky__clouds--far { --h: 112px; }
+  .sky .sky__clouds--mid { --h: 100px; }
+  .sky .sky__clouds--near { --h: 118px; }
+  .sky + .intro { padding-top: clamp(2.25rem, 9vw, 3rem); }
   /* under the headline, nearly from one edge of the screen to the other */
-  .sky__flight { position: relative; right: auto; top: auto; width: 96vw; margin: 0.8rem 0 0.2rem calc(2vw - var(--gutter)); }
+  .sky__flight { position: relative; right: auto; top: auto; width: 96vw; margin: 0.7rem 0 0.3rem calc(2vw - var(--gutter)); }
   .sky h1 { margin-bottom: 0.4rem; }
-  .sky .sky__glow { left: 80%; top: 83%; }
-  /* the moon too, low in the sky under the buttons, clear of the headline */
-  :root[data-theme='dark'] .sky .sky__glow { left: 74%; top: 79%; }
+  .sky .lead { margin-bottom: 1.4rem; }
+  /* the sun sinks into the clouds under the Call button, clear of it */
+  .sky .sky__glow { left: 80%; top: 88%; }
+  /* the moon too, rising out of the clouds under the buttons */
+  :root[data-theme='dark'] .sky .sky__glow { left: 72%; top: 84%; }
   /* WhatsApp and Call always share one row, so the pair stays short and
      both are on screen as the page opens. With large text the words wrap
      inside the buttons rather than the buttons onto a second row (which
