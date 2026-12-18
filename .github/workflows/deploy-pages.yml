@@ -44,6 +44,11 @@ jobs:
         env:
           SITE_URL: https://krishconsultancy.org
       - run: npm run check
+      # The security check (scripts/check-security.mjs): every page's Content
+      # Security Policy, the fingerprints of its inline scripts, the no-framing
+      # guard, and no source maps, notes or settings in what is published.
+      # If it finds a problem nothing is published and the site stays as it was.
+      - run: npm run check:security
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

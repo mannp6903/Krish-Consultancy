@@ -19,6 +19,7 @@ import { url } from '../lib/url';
 import { toneFor } from '../lib/tone';
 import { waLink, telLink, splitWaLabel } from '../lib/wa';
 import { themeScript, passScript, cspHash } from '../lib/inline-scripts';
+import { jsonLd } from '../lib/schema';
 
 interface Crumb { label: string; href?: string }
 interface Props {
@@ -164,7 +165,7 @@ for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insert
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${site.name}: ${site.tagline}`} />
     <meta name="twitter:card" content="summary_large_image" />
-    {allSchema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    {allSchema.map((s) => <script type="application/ld+json" set:html={jsonLd(s)} />)}
     {/* Where the browser supports it, a page is fetched while the pointer rests
         on a link to it (or as it is pressed), so it opens as the feather lands. */}
     <script type="speculationrules" is:inline set:html={speculationJson} />

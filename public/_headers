@@ -1,16 +1,21 @@
 # Security headers for hosts that read this file (Cloudflare Pages, Netlify).
 # GitHub Pages, where the site lives now, ignores it: there the pages carry
-# their Content Security Policy in a <meta> tag (astro.config.mjs) instead.
+# their Content Security Policy in a <meta> tag (astro.config.mjs) and refuse
+# to be framed from the head script (src/lib/inline-scripts.ts) instead.
 # frame-ancestors keeps other sites from showing these pages in a frame
-# (it works only as a header); the rest are the usual safe defaults.
+# (it works only as a header); the rest are the usual safe defaults, the same
+# as mannpatel.me's (security audit, 18 December 2026). HSTS covers every
+# subdomain too, so any subdomain added later must answer over HTTPS; it is
+# not "preload", which is hard to undo. browsing-topics=() opts the visitors
+# out of Chrome's Topics API (the successor of FLoC).
 /*
   Content-Security-Policy: frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()
   Cross-Origin-Opener-Policy: same-origin
-  Strict-Transport-Security: max-age=31536000
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
 
 # Built files have their fingerprint in their name, so they never change.
 /_astro/*
