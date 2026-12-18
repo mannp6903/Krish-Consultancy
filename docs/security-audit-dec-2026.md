@@ -2,8 +2,7 @@
 
 The same audit as mannpatel.me's (6 December 2026), done for krishconsultancy.org. Scope: the whole repository, all
 87 commits on all 11 branches, the built output (`dist/`, what visitors can download), the dependency tree, the
-deploy workflow and the repository's GitHub security settings. The live site could not be reached from the audit
-sandbox, so its response headers are checked after the next deploy (SECURITY.md → "Still to do by hand").
+deploy workflow, the repository's GitHub security settings and the live site over HTTPS ("Live site" below).
 
 The attack surface is small: static pages on GitHub Pages, and two forms that only open WhatsApp. There are no
 logins, admin pages, user roles, passwords, database, payments, cookies or outside scripts, so the authentication,
@@ -47,8 +46,23 @@ headers on Cloudflare is done here inside the pages, where that is possible.
   the token. The `gh-pages` branch is no longer published.
 - **Sub-folder build** (`BASE_PATH=/Krish-Consultancy/`): link check and security check pass too.
 
+## Live site (18 December 2026, before this audit's changes were published)
+
+- https://krishconsultancy.org answers 200 from GitHub Pages. The old address, mannp6903.github.io/Krish-Consultancy/,
+  and https://www.krishconsultancy.org both redirect (301) to https://krishconsultancy.org/.
+- As expected on GitHub Pages: no `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options` or
+  `Permissions-Policy` headers (the host cannot send them; finding 1 and SECURITY.md cover what is done instead).
+  GitHub Pages also sends `Access-Control-Allow-Origin: *` on every response, which cannot be changed there; it
+  exposes nothing, because every page is public and the site has no cookies, logins or private data.
+- `/.well-known/security.txt` is served (200, `text/plain`) and expires on 17 December 2027.
+- `/.git/config`, `/package.json` and `/README.md` return 404: only the built site is published.
+- The live pages still have the policy at the end of `<head>` and no framing guard: findings 1 to 5 go live when
+  this work is merged into `main`.
+- Plain `http://` could not be tested from the audit sandbox (its proxy carries HTTPS only), so "Enforce HTTPS"
+  stays on the owner's list.
+
 ## Left for the owner (settings this repository can't change)
 
-See SECURITY.md → "Still to do by hand": Dependabot alerts and security updates, Enforce HTTPS and the `www`
-record, the email DNS records that stop anyone sending mail as the domain, an optional CAA record, and optionally
+See SECURITY.md → "Still to do by hand": Dependabot alerts and security updates, Enforce HTTPS, the email DNS
+records that stop anyone sending mail as the domain, an optional CAA record, and optionally
 Cloudflare Pages for real headers.

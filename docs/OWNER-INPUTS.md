@@ -45,7 +45,7 @@ These describe how the business works, so they need his word before launch:
   - **Cloudflare Pages** or **Netlify:** connect the repo, build command `npm run build`, output folder `dist`
 - [ ] Point the domain's DNS at the host and turn on HTTPS
 - [ ] On GitHub Pages, tick **Enforce HTTPS** (Settings > Pages) once the domain shows there. On Cloudflare Pages or Netlify nothing more is needed: they read `public/_headers`, which adds the security headers GitHub Pages cannot send (no framing by other sites, HSTS, no camera or location access)
-- [ ] Add a **`www` CNAME record** pointing to `mannp6903.github.io`, so www.krishconsultancy.org is sent to the real address over HTTPS
+- [x] **www.krishconsultancy.org** redirects to https://krishconsultancy.org/ over HTTPS (checked 18 December 2026)
 - [ ] Turn on **Dependabot alerts and Dependabot security updates** (repo Settings > Advanced Security), so GitHub warns when one of the site's build tools has a known hole (security updates were off on 18 December 2026; weekly version updates are already set up in `.github/dependabot.yml`)
 - [ ] **Stop anyone sending email as @krishconsultancy.org** (visa agencies are a common target of scam emails). While the domain sends no email, add these DNS records: TXT at the root `v=spf1 -all`, TXT at `_dmarc` `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s`, and `MX 0 .`. When a business email is set up, replace them with the provider's records (SECURITY.md has the details)
 - [ ] After the next deploy, open the site with the browser console open (no Content Security Policy errors), send one test message from each form, and scan the site at securityheaders.com and ssllabs.com/ssltest. The full list is in **SECURITY.md**

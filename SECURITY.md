@@ -38,9 +38,9 @@ To report a problem: the Contact page, as `/.well-known/security.txt` says.
 ## Still to do by hand
 - **GitHub → Settings → Advanced Security: turn on Dependabot alerts and Dependabot security updates.** Security
   updates are off (checked 18 Dec 2026); the alerts setting could not be read from here.
-- **GitHub → Settings → Pages: check that "Enforce HTTPS" is ticked** for krishconsultancy.org. Add a `www` CNAME
-  record pointing to `mannp6903.github.io` at the domain's DNS, so that www.krishconsultancy.org is redirected to the
-  real address over HTTPS rather than failing or being taken over.
+- **GitHub → Settings → Pages: check that "Enforce HTTPS" is ticked** for krishconsultancy.org, so `http://`
+  addresses are sent to `https://` (it could not be tested from the audit sandbox). Already working on 18 Dec 2026:
+  https://www.krishconsultancy.org and the old github.io address both redirect to https://krishconsultancy.org/.
 - **Email DNS, so nobody can send email as @krishconsultancy.org** (visa agencies are often impersonated in scams).
   While the domain sends no email, add: TXT at the root `v=spf1 -all`; TXT at `_dmarc`
   `v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s`; and the "null MX" `MX 0 .`. Once hello@krishconsultancy.org is
@@ -52,7 +52,7 @@ To report a problem: the Contact page, as `/.well-known/security.txt` says.
   Moving to Cloudflare Pages (build `npm run build`, output `dist`) sends all of `public/_headers` as it is, as
   mannpatel.me gets on Cloudflare. Not urgent: with no logins, forms or outside scripts, what those headers add here
   is small.
-- After the next deploy: open the site with the browser console open and check there are no Content Security
+- After this work is merged into `main` and deployed: open the site with the browser console open and check there are no Content Security
   Policy errors; send one test message from each form. Scan at securityheaders.com (on GitHub Pages it will list
   the headers the host cannot send; that is expected) and at ssllabs.com/ssltest.
 - Keep the repository public unless the GitHub account is on a paid plan: GitHub Pages needs a public repository on
