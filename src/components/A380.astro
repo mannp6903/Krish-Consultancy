@@ -1,12 +1,17 @@
 ---
-// The hero's A380: a real photograph of an Emirates Airbus A380 (A6-EUB on
-// approach to London Heathrow, by Francesco Albertazzi on Unsplash, free
-// under the Unsplash License), cut out of its sky with its livery as it is.
-// scripts/a380/make-a380.py makes the images, and src/data/a380.json says
-// where the plane's lights and fin are, so the page can blink the lights
-// where they really are and run a glint of sunlight across the flag on the
-// fin. In the home page hero the photo has alt text (for screen readers and
-// image search); in the inner-page banners it is decorative. It loads at the
+// The hero's A380: an Airbus A380-800 in plain white, with no airline's
+// livery, titles or logo, as the client asked (18 December 2026). It is a 3D
+// model rendered in Blender (scripts/a380/make-a380.py), climbing with its
+// wheels up and lit by the hero's own sky: a low sun ahead and to the right
+// at sunset, the moon high on the right at night, when the cabin windows
+// glow. src/data/a380.json gives the picture's size and where the plane's
+// lights are on it, so the page can blink them where they really are: the
+// green light on the near wingtip, the red on the far one, the red beacon
+// on top of the fuselage and the white strobes on both wingtips.
+// The night picture is only fetched in dark mode: it loads lazily and is not
+// rendered in light mode, so the browser never asks for it there.
+// In the home page hero the plane has alt text (for screen readers and image
+// search); in the inner-page banners it is decorative. It loads at the
 // browser's normal priority: the headline, not the plane, is the page's
 // largest paint, and on a phone the headline's font should not wait for it.
 import a380 from '../data/a380.json';
@@ -14,24 +19,22 @@ import { url } from '../lib/url';
 interface Props { class?: string; sizes?: string; decorative?: boolean }
 const {
   class: className,
-  sizes = '(min-width: 2047px) 860px, (min-width: 1024px) 43vw, (min-width: 760px) 92vw, 100vw',
+  sizes = '(min-width: 2047px) 940px, (min-width: 1024px) 49vw, (min-width: 760px) 92vw, 100vw',
   decorative = false,
 } = Astro.props;
-const alt = decorative ? '' : 'An Emirates Airbus A380 double-decker airliner in flight';
-const srcset = a380.widths.map((w) => `${url(`images/a380-${w}.webp`)} ${w}w`).join(', ');
+const alt = decorative ? '' : 'An Airbus A380 double-decker airliner climbing above the clouds';
+const set = (night: boolean) => a380.widths.map((w) => `${url(`images/a380${night ? '-night' : ''}-${w}.webp`)} ${w}w`).join(', ');
 const at = ([x, y]: number[]) => `left:${x}%;top:${y}%`;
-const fin = `clip-path:polygon(${a380.fin.map(([x, y]) => `${x}% ${y}%`).join(',')})`;
-const { tipFar, tipNear, beacon, nose } = a380.lights;
+const { starboard, port, beacon } = a380.lights;
 ---
 <div class:list={['a380', className]} style={`aspect-ratio:${a380.width}/${a380.height}`}>
-  <img class="a380__photo" src={url('images/a380-1200.webp')} srcset={srcset} sizes={sizes}
+  <img class="a380__photo a380__photo--day" src={url('images/a380-1200.webp')} srcset={set(false)} sizes={sizes}
     width={a380.width} height={a380.height} alt={alt} />
-  <span class="a380__lamp" aria-hidden="true" style={fin}></span>
-  <span class="a380__glint" aria-hidden="true" style={fin}><span></span></span>
-  <span aria-hidden="true" class="a380__light a380__light--green" style={at(tipFar)}></span>
-  <span aria-hidden="true" class="a380__light a380__light--red" style={at(tipNear)}></span>
-  <span aria-hidden="true" class="a380__light a380__light--taxi" style={at(nose)}></span>
+  <img class="a380__photo a380__photo--night" src={url('images/a380-night-1200.webp')} srcset={set(true)} sizes={sizes}
+    width={a380.width} height={a380.height} alt={alt} loading="lazy" decoding="async" />
+  <span aria-hidden="true" class="a380__light a380__light--green" style={at(starboard)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--red" style={at(port)}></span>
   <span aria-hidden="true" class="a380__light a380__light--beacon" style={at(beacon)}></span>
-  <span aria-hidden="true" class="a380__light a380__light--strobe" style={at(tipFar)}></span>
-  <span aria-hidden="true" class="a380__light a380__light--strobe a380__light--strobe2" style={at(tipNear)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--strobe" style={at(starboard)}></span>
+  <span aria-hidden="true" class="a380__light a380__light--strobe a380__light--strobe2" style={at(port)}></span>
 </div>

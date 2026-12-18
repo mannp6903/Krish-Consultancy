@@ -848,7 +848,6 @@ html.has-drawer { overflow: hidden; }
 :root[data-theme='dark'] .skyline__beacon { opacity: 0.95; }
 /* the flights page and the 404 page: the A380, further off and climbing */
 .skyline--plane { top: auto; bottom: 22%; right: 4vw; width: min(32vw, 560px); }
-.skyline__plane { rotate: -4deg; }
 /* On tablets the words reach further across: the sun sets further right and
    the shade reaches further. */
 @media (min-width: 760px) and (max-width: 1199px) {
@@ -892,7 +891,7 @@ html.has-drawer { overflow: hidden; }
 .crumbs [aria-current] { color: var(--on-ink-muted); }
 
 /* ==========================================================================
-   The home page hero: a real Emirates A380 over a sea of clouds
+   The home page hero: a plain white A380 climbing over a sea of clouds
    Sunset in light mode, night in dark mode. The clouds drift at three
    speeds, the plane rides the air and its lights blink; scrolling makes it
    climb away (SkyHero sets --p). The pause button stops all of it, and with
@@ -930,13 +929,20 @@ html.has-drawer { overflow: hidden; }
 }
 /* the halo is a wide gradient, not a blurred shadow, so it fades out with no edge */
 .sky__glow::before { content: ''; position: absolute; inset: -150%; border-radius: 50%; background: radial-gradient(circle, rgb(var(--sun-rgb) / 0.42), rgb(var(--sun-rgb) / 0.14) 38%, rgb(var(--sun-rgb) / 0) 70%); pointer-events: none; }
+/* On the home page the sun is setting on the right, ahead of the plane: the
+   side its light falls on (the plane is lit from there, scripts/a380/), half
+   sunk in the far bank of cloud, with a wide warm haze along the horizon. */
+.sky .sky__glow { left: 83%; top: 70%; width: clamp(64px, 5.6vw, 104px); translate: -50% -50%; }
+.sky .sky__glow::before { inset: -320% -520%; background: radial-gradient(closest-side, rgb(var(--sun-rgb) / 0.4), rgb(var(--sun-rgb) / 0.16) 34%, rgb(var(--sun-rgb) / 0.05) 62%, rgb(var(--sun-rgb) / 0) 100%); }
 :root[data-theme='dark'] .sky__glow {
-  left: 80%; top: 15%; width: clamp(44px, 4vw, 68px);
+  left: 80%; top: 15%; width: clamp(44px, 4vw, 68px); translate: none;
   background: radial-gradient(circle at 38% 38%, #fbf8ee, #dcd7c6 62%, #c9c3b0);
 }
 :root[data-theme='dark'] .sky__glow::before { inset: -110%; background: radial-gradient(circle, rgb(220 230 255 / 0.2), rgb(220 230 255 / 0) 70%); }
+/* the moon, high on the right: the side the night plane is lit from */
+:root[data-theme='dark'] .sky .sky__glow { left: 90%; top: calc(var(--mast-h) + 2.5%); }
 /* On tablets the hero's buttons reach across the sun's place: set it lower, into the clouds. */
-@media (min-width: 760px) and (max-width: 1199px) { :root:not([data-theme='dark']) .sky .sky__glow { left: 78%; top: 77%; } }
+@media (min-width: 760px) and (max-width: 1199px) { :root:not([data-theme='dark']) .sky .sky__glow { left: 84%; top: 79%; } }
 /* the outline button keeps navy glass behind it, dark enough for its white
    words to read over the brightest part of the sunset */
 .sky .btn--light { background-color: rgb(7 26 44 / 0.62); }
@@ -1014,34 +1020,28 @@ html.has-drawer { overflow: hidden; }
 .sky__wisps span + span { top: 56%; width: 24vw; opacity: 0.4; }
 
 /* The plane: .sky__flight follows the scroll, .sky__plane makes the entrance,
-   and the photograph itself rides the air. It is in the copy (so on phones it
+   and the picture itself rides the air. It is in the copy (so on phones it
    flies under the headline) but placed against the whole hero, behind the
-   words and in front of the clouds. */
+   words and in front of the clouds. From 1024px it fills the sky to the
+   right of the words: as wide as half the screen, which keeps the fin and the
+   near wingtip clear of the headline and the lead at every width (measured
+   from 1024 to 2560px), and level with the headline. Its nose keeps clear
+   of the right-hand edge of the screen. */
 .sky__flight {
-  position: absolute; z-index: -1; right: 2%; top: calc(var(--mast-h) + 7%);
-  /* narrow enough that the fin, with the logo, is always clear of the headline */
-  width: min(43vw - 20px, 860px);
+  position: absolute; z-index: -1; right: max(4vw, (100vw - var(--wrap)) / 2 - 14vw); top: calc(var(--mast-h) + 5%);
+  width: min(47vw, 900px);
   transform-origin: 70% 50%;
   transform: translate3d(calc(var(--p, 0) * 20vw), calc(var(--p, 0) * -28vh), 0) rotate(calc(var(--p, 0) * -7deg)) scale(calc(1 - var(--p, 0) * 0.2));
 }
-/* The photograph, and on it the plane's own lights and a glint of sun that
-   crosses the flag on the fin. The lights sit where the real ones are
-   (src/data/a380.json); each is a soft dot of light that fades in and out.
-   The photo was taken under an overcast sky: a little warmth and light
-   bring it into the sunset. Its proportions are set from the data. */
+/* The rendered plane, and on it its own lights. The lights sit where the
+   real ones are (src/data/a380.json); each is a soft dot of light that fades
+   in and out. Its proportions are set from the data. The sunset picture
+   shows in light mode and the moonlit one, with the cabin lit, in dark
+   mode; the one not shown is never fetched (A380.astro). */
 .a380 { position: relative; }
-.a380__photo { display: block; width: 100%; height: 100%; filter: brightness(1.08) contrast(1.04) saturate(1.06) sepia(0.14); }
-:root[data-theme='dark'] .a380__photo { filter: brightness(0.6) saturate(0.78) contrast(1.06); }
-.a380__glint, .a380__lamp { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-/* At night the tail is lit from below, as airliners light their logos: a
-   colour-dodge layer brightens the fin, most at its root. */
-.a380__lamp { display: none; mix-blend-mode: color-dodge; background: radial-gradient(ellipse 22% 70% at 19% 56%, rgb(120 104 78), rgb(0 0 0) 80%); }
-:root[data-theme='dark'] .a380__lamp { display: block; }
-.a380__glint span {
-  position: absolute; top: 0; bottom: 42%; left: 4%; width: 8%; opacity: 0;
-  background: linear-gradient(100deg, transparent 25%, rgb(255 236 190 / 0.55) 50%, transparent 75%);
-  mix-blend-mode: screen;
-}
+.a380__photo { display: block; width: 100%; height: 100%; }
+.a380__photo--night, :root[data-theme='dark'] .a380__photo--day { display: none; }
+:root[data-theme='dark'] .a380__photo--night { display: block; }
 .a380__light {
   position: absolute; width: 2.2%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, var(--c) 0 16%, rgb(var(--g) / 0.55) 30%, rgb(var(--g) / 0) 70%);
@@ -1049,9 +1049,7 @@ html.has-drawer { overflow: hidden; }
 .a380__light--red { --c: #ff6b5e; --g: 255 70 60; width: 1.4%; opacity: 0.8; }
 .a380__light--green { --c: #8dffb8; --g: 60 230 140; width: 1.4%; opacity: 0.8; }
 .a380__light--beacon { --c: #ff5a4a; --g: 255 60 40; width: 2.6%; opacity: 0.25; }
-.a380__light--taxi { --c: #fffaf0; --g: 255 236 200; width: 2.4%; opacity: 0.55; }
 .a380__light--strobe { --c: #fff; --g: 235 245 255; width: 4%; opacity: 0; }
-:root[data-theme='dark'] .a380__light--taxi { width: 4.5%; opacity: 0.9; }
 :root[data-theme='dark'] :is(.a380__light--red, .a380__light--green) { width: 2%; opacity: 1; }
 
 .sky__copy { padding-block: calc(var(--mast-h) + clamp(2rem, 1rem + 4vh, 4.5rem)) clamp(7rem, 4rem + 10vw, 12rem); }
@@ -1127,20 +1125,20 @@ html.has-drawer { overflow: hidden; }
 .sky__pause[aria-pressed='true'] .sky__play-icon { display: block; }
 
 /* On tablets there is no room beside the headline: the plane flies under it,
-   reaching to the right-hand edge of the screen. */
+   to the right, its nose short of the edge of the screen. */
 @media (min-width: 760px) and (max-width: 1023px) {
-  .sky__flight { position: relative; right: auto; top: auto; width: min(92vw, 760px); margin: 0.6rem calc(-1 * var(--gutter)) 0.4rem auto; }
+  .sky__flight { position: relative; right: auto; top: auto; width: min(88vw, 720px); margin: 0.6rem calc(-0.5 * var(--gutter)) 0.4rem auto; }
 }
 @media (max-width: 759px) {
   .sky { justify-content: flex-start; min-height: max(780px, 100vh); min-height: max(780px, 100svh); }
   .sky__scene::before { background: linear-gradient(180deg, rgb(7 26 44 / 0.45), rgb(7 26 44 / 0) 60%); }
   .sky__copy { padding-top: calc(var(--mast-h) + clamp(1.5rem, 0.5rem + 3vh, 2.5rem)); padding-bottom: clamp(6rem, 30vw, 9rem); }
-  /* under the headline, from one edge of the screen to the other */
-  .sky__flight { position: relative; right: auto; top: auto; width: 100vw; margin: 0.8rem 0 0.2rem calc(-1 * var(--gutter)); }
+  /* under the headline, nearly from one edge of the screen to the other */
+  .sky__flight { position: relative; right: auto; top: auto; width: 96vw; margin: 0.8rem 0 0.2rem calc(2vw - var(--gutter)); }
   .sky h1 { margin-bottom: 0.4rem; }
-  .sky__glow { left: 64%; top: 70%; }
+  .sky .sky__glow { left: 80%; top: 83%; }
   /* the moon too, low in the sky under the buttons, clear of the headline */
-  :root[data-theme='dark'] .sky .sky__glow { left: 74%; top: 76%; }
+  :root[data-theme='dark'] .sky .sky__glow { left: 74%; top: 79%; }
   /* WhatsApp and Call always share one row, so the pair stays short and
      both are on screen as the page opens. With large text the words wrap
      inside the buttons rather than the buttons onto a second row (which
@@ -1172,21 +1170,18 @@ html.has-drawer { overflow: hidden; }
   /* it rides the air: rising and falling, banking a touch */
   .sky__plane .a380 { animation: plane-float 7s ease-in-out 2.8s infinite; }
   @keyframes plane-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-9px) rotate(-0.7deg); } }
-  /* a glint of sun crosses the flag on the fin, now and then */
-  .a380__glint span { animation: glint 7s ease-in-out 2.4s infinite; }
-  @keyframes glint { 0% { transform: translateX(0); opacity: 0; } 4% { opacity: 1; } 22% { transform: translateX(260%); opacity: 1; } 26%, 100% { transform: translateX(300%); opacity: 0; } }
-  /* the red beacon under the belly pulses; the white strobes flash twice */
+  /* the red beacon on top of the fuselage pulses; the white strobes flash twice */
   .a380__light--beacon { animation: beacon 1.4s ease-in-out infinite; }
   @keyframes beacon { 0%, 100% { opacity: 0.2; } 12% { opacity: 1; } 40% { opacity: 0.2; } }
   .a380__light--strobe { animation: strobe 1.8s linear infinite; }
   .a380__light--strobe2 { animation-delay: 0.3s; }
   @keyframes strobe { 0%, 4% { opacity: 1; } 6%, 10% { opacity: 0; } 12%, 15% { opacity: 0.9; } 17%, 100% { opacity: 0; } }
 
-  /* The headline is the page's largest paint (LCP, a Core Web Vital and a
-     ranking signal): it is drawn at once, with no fade. The lead and the
-     buttons follow the plane in, the page's one orchestrated moment. */
-  .sky__copy > :not(.sky__flight, h1) { animation: rv-up 1s var(--ease-out) backwards; }
-  .sky__copy > .lead { animation-delay: 0.5s; }
+  /* The headline and the lead are drawn at once, with no fade: the largest
+     of them is the page's largest paint (LCP, a Core Web Vital and a ranking
+     signal; the slogan is split into lines, so on phones it is the lead).
+     The buttons follow the plane in, the page's one orchestrated moment. */
+  .sky__copy > :not(.sky__flight, h1, .lead) { animation: rv-up 1s var(--ease-out) backwards; }
   .sky__copy > .btn-row { animation-delay: 0.65s; }
   .sky__pause { animation: rv-up 0.8s var(--ease-out) 1.4s backwards; }
 

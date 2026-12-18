@@ -1,6 +1,6 @@
 {
-  "width": 4737,
-  "height": 1393,
+  "width": 2400,
+  "height": 980,
   "widths": [
     480,
     800,
@@ -9,45 +9,18 @@
     2000
   ],
   "lights": {
-    "tipFar": [
-      24.53,
-      8.4
+    "starboard": [
+      8.78,
+      89.32
     ],
-    "tipNear": [
-      47.63,
-      87.87
+    "port": [
+      43.99,
+      19.96
     ],
     "beacon": [
-      77.18,
-      70.78
-    ],
-    "nose": [
-      93.67,
-      65.47
+      56.93,
+      31.58
     ]
   },
-  "fin": [
-    [
-      5.97,
-      2.15
-    ],
-    [
-      12.18,
-      0.43
-    ],
-    [
-      27.53,
-      47.38
-    ],
-    [
-      20.18,
-      52.62
-    ],
-    [
-      13.28,
-      55.42
-    ]
-  ],
-  "source": "https://unsplash.com/photos/a-large-jetliner-flying-through-a-cloudy-sky-Cmfg3_KmT4k",
-  "credit": "Francesco Albertazzi on Unsplash (Unsplash License): Emirates Airbus A380 A6-EUB on approach to London Heathrow, cut out of its sky"
+  "made": "A 3D model of an Airbus A380-800 in plain white, rendered by scripts/a380/make-a380.py"
 }
