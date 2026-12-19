@@ -244,7 +244,7 @@
 }
 :root[data-theme='dark']:not([data-tone='brand']) { --accent-tint: rgb(var(--accent-rgb) / 0.12); }
 :root[data-theme='dark'] [data-tone]:not([data-tone='brand']) { --accent-tint: rgb(var(--accent-rgb) / 0.12); }
-/* the header, the menu panel, the side rail, the footer and the phone's
+/* the header, the phone menu, the side rail, the footer and the phone's
    contact bar are the brand's frame: their buttons stay gold */
 .masthead, .drawer, .rail, .site-footer, .action-bar { --wa: var(--gold); }
 
@@ -498,15 +498,15 @@ a:hover { color: var(--ink-2); text-decoration-thickness: 2px; }
 /* On phones the logo shares the bar with the dark mode switch and the menu
    button: it is as large as leaves room for both, from 30px tall on a 320px
    screen to 42px from about 390px. */
-.site-header .logo { --logo-h: clamp(30px, 16.4vw - 23px, 42px); }
-@media (min-width: 900px) { .site-header .logo { --logo-h: 52px; } }
+.site-header .logo, .drawer__head .logo { --logo-h: clamp(30px, 16.4vw - 23px, 42px); }
+@media (min-width: 900px) { .site-header .logo, .drawer__head .logo { --logo-h: 52px; } }
 .site-header.is-stuck {
   position: fixed; inset: 0 0 auto; background: rgb(11 41 64 / 0.97); border-bottom-color: rgb(226 182 92 / 0.35);
   box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.55);
 }
-.site-header.is-stuck .site-header__inner { min-height: 70px; }
-.site-header.is-stuck .logo { --logo-h: clamp(30px, 16.4vw - 23px, 36px); }
-@media (min-width: 900px) { .site-header.is-stuck .logo { --logo-h: 44px; } }
+.site-header.is-stuck .site-header__inner, .drawer.is-stuck .site-header__inner { min-height: 70px; }
+.site-header.is-stuck .logo, .drawer.is-stuck .logo { --logo-h: clamp(30px, 16.4vw - 23px, 36px); }
+@media (min-width: 900px) { .site-header.is-stuck .logo, .drawer.is-stuck .logo { --logo-h: 44px; } }
 @supports (backdrop-filter: blur(8px)) { .site-header.is-stuck { background: rgb(11 41 64 / 0.9); backdrop-filter: blur(10px); } }
 
 .nav { display: none; }
@@ -638,10 +638,8 @@ html:not(.js) .nav__drop:is(:hover, :focus-within) .nav__sub { visibility: visib
   :root[data-theme='dark'] .theme-toggle:hover .icon-sun { transform: rotate(22deg); }
 }
 @media (prefers-reduced-motion: reduce) { .theme-toggle svg { transition: none; } }
-/* The menu's switch is labelled Dark mode, so it keeps the moon. */
-.drawer__theme .icon-sun { display: none; }
 /* Phones and tablets: the switch sits in the header beside the menu button,
-   one tap away on every page (the menu keeps its own switch too). */
+   one tap away on every page (the menu's head has it in the same place). */
 @media (max-width: 1079px) {
   .theme-toggle { display: grid; width: 42px; height: 42px; }
   .site-header__inner { gap: 0.35rem; }
@@ -679,96 +677,90 @@ html:not(.js) .nav__drop:is(:hover, :focus-within) .nav__sub { visibility: visib
   .rail a:is(:hover, :focus-visible) span { opacity: 1; }
 }
 
-/* ---------- The phone menu: a navy panel from the right ---------- */
-html.has-drawer { overflow: hidden; }
-/* Opened with show(), not showModal(): a modal dialog makes the rest of the
+/* ---------- The phone menu: a departures board ----------
+   The header stays where it is and its menu button turns into a cross; a
+   navy board rolls down from under it. On it, the four services in the big
+   narrow type of the headlines, the way a departures board lists its
+   destinations; under them the other pages in a quiet row; at its foot
+   WhatsApp and Call, as in the phone's own bar. No icons, notes or dividers.
+   The one moment: as the board comes down, each service drops into place
+   like a split-flap leaf, the same turn as the buttons'. The current page is
+   gold and underlined, as in the wide header's menu.
+   Opened with show(), not showModal(): a modal dialog makes the rest of the
    page inert, which restyles the whole page and stalled phones for a tenth of
-   a second. The script keeps focus inside instead, and the panel covers the
+   a second. The script keeps focus inside instead, and the board covers the
    page, so it sits above everything here rather than in the top layer. */
+html.has-drawer { overflow: hidden; }
 .drawer {
+  --menu-top: 0px;
   position: fixed; inset: 0; z-index: 200; width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; padding: 0; border: 0; background: transparent; color: var(--on-ink); overflow: hidden;
 }
 .drawer::backdrop { background: transparent; }
-/* a plain shade, no blur: blurring the moving page behind cost every frame */
-.drawer__scrim { position: absolute; inset: 0; background: rgb(var(--shade) / 0.72); touch-action: none; }
-.drawer__panel {
-  position: absolute; inset: 0 0 0 auto; width: min(25rem, calc(100% - 2.5rem));
-  display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain;
-  padding: max(0.9rem, env(safe-area-inset-top)) 1.4rem calc(1.4rem + env(safe-area-inset-bottom));
-  background: radial-gradient(120% 50% at 100% 0%, rgb(226 182 92 / 0.1), transparent 60%), var(--navy);
-  border-left: 3px solid var(--gold); box-shadow: -24px 0 60px -10px rgb(0 0 0 / 0.55);
+/* the information bar's place on tablets (the script measures where the header starts) */
+.drawer__above { position: absolute; inset: 0 0 auto; height: var(--menu-top); }
+.drawer__sheet { position: absolute; inset: var(--menu-top) 0 0; display: flex; flex-direction: column; overflow: hidden; }
+/* the head: the header itself, on solid navy */
+.drawer__head { position: relative; z-index: 1; flex: none; background: var(--navy); border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+.drawer.is-stuck .drawer__head { border-bottom-color: rgb(226 182 92 / 0.35); }
+/* the cross, from the menu button's top and bottom lines */
+.drawer__cross { position: relative; display: block; width: 24px; height: 16px; }
+.drawer__cross i { position: absolute; left: 0; top: 7px; width: 100%; height: 2px; border-radius: 1px; background: currentColor; }
+.drawer__cross i:first-child { transform: translate(0, 0) rotate(45deg) scaleX(1); }
+.drawer__cross i:last-child { transform: translate(0, 0) rotate(-45deg) scaleX(1); }
+@media (forced-colors: active) { .drawer__cross i { background: ButtonText; } }
+.drawer__board { display: flex; flex-direction: column; flex: 1; min-height: 0; background: var(--navy); }
+.drawer__nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-block: clamp(1rem, 4vh, 2.5rem) 1.25rem; }
+.drawer__services, .drawer__pages { list-style: none; margin: 0; padding: 0; }
+.drawer__services a {
+  display: flex; align-items: center; min-height: 3.4rem;
+  font: 720 clamp(2.5rem, 1.9rem + 3vw, 3.6rem)/1.05 var(--font-display); font-stretch: var(--narrow); letter-spacing: -0.012em;
 }
-.drawer__head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding-bottom: 0.9rem; border-bottom: 1px solid rgb(255 255 255 / 0.12); }
-.drawer__head .brand { min-width: 0; margin-right: 0; }
-.drawer__head .logo { --logo-h: 36px; }
-@media (max-width: 400px) { .drawer__head .logo { --logo-h: 32px; } .drawer__close { padding-inline: 0.6rem; } }
-@media (max-width: 360px) { .drawer__head .logo { --logo-h: 28px; } }
-.drawer__close {
-  display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; padding: 0 0.9rem 0 0.7rem;
-  border: 1.5px solid rgb(255 255 255 / 0.35); border-radius: 3px; background: transparent; cursor: pointer;
-  font: 600 0.96rem/1 var(--font-ui); color: var(--on-ink);
+.drawer__pages { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin-top: clamp(0.75rem, 3vh, 1.75rem); }
+.drawer__pages a { display: inline-flex; align-items: center; min-height: 44px; font: 600 1.06rem/1.2 var(--font-ui); }
+/* the four pages stay on one line down to a 320px screen */
+@media (max-width: 359px) { .drawer__pages { column-gap: 0.9rem; } }
+.drawer__services a, .drawer__pages a { color: var(--on-ink); text-decoration: none; -webkit-tap-highlight-color: transparent; transition: color 0.2s; }
+.drawer__pages a { color: var(--on-ink-muted); }
+.drawer :is(.drawer__services, .drawer__pages) a:is(:hover, :active) { color: var(--gold); }
+.drawer :is(.drawer__services, .drawer__pages) a[aria-current='page'] {
+  color: var(--gold); text-decoration: underline; text-decoration-thickness: max(2px, 0.06em); text-underline-offset: 0.16em;
 }
-.drawer__close:hover { border-color: var(--gold); color: var(--gold); }
-.drawer__close svg { width: 18px; height: 18px; flex: none; transition: transform 0.45s var(--ease-turn); }
-.drawer__close:hover svg { transform: rotate(90deg); }
-.drawer__close:active { transform: scale(0.95); }
-/* On the narrowest phones the wide name needs the room: the button keeps only its cross, and its label stays for screen readers. */
-@media (max-width: 440px) { .drawer__close { width: 44px; padding: 0; justify-content: center; } .drawer__close-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-.drawer__list { list-style: none; margin: 0.5rem 0 0; padding: 0; }
-.drawer__list > li { border-bottom: 1px solid rgb(255 255 255 / 0.1); }
-.drawer__link {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 58px; padding: 0.4rem 0.1rem;
-  font: 700 1.3rem/1.2 var(--font-display); letter-spacing: -0.01em; color: var(--on-ink); text-decoration: none;
+.drawer__foot {
+  flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem;
+  padding-block: 0.6rem calc(0.6rem + env(safe-area-inset-bottom)); border-top: 1px solid rgb(255 255 255 / 0.12);
 }
-.drawer__link::after { content: ''; width: 9px; height: 9px; border-top: 2px solid var(--gold); border-right: 2px solid var(--gold); transform: rotate(45deg); transition: transform 0.2s var(--ease-out); }
-.drawer__link { -webkit-tap-highlight-color: transparent; transition: color 0.2s, transform 0.2s var(--ease-out); }
-.drawer__link:hover { color: var(--gold); }
-.drawer__link:hover::after { transform: translateX(3px) rotate(45deg); }
-.drawer__link:active { transform: translateX(4px); }
-.drawer__link[aria-current='page'] { color: var(--gold); }
-.drawer__group { display: block; padding: 1rem 0.1rem 0.5rem; font: 600 0.9rem/1 var(--font-ui); color: var(--gold); }
-.drawer__sub { list-style: none; margin: 0 0 0.85rem; padding: 0; display: grid; gap: 0.3rem; }
-.drawer__sub a {
-  display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 0.8rem; align-items: center;
-  padding: 0.5rem; border-radius: 3px; background: rgb(255 255 255 / 0.05); color: var(--on-ink); text-decoration: none; transition: background-color 0.2s;
+.drawer__foot .btn { min-height: 46px; padding-inline: 1.1rem; }
+@media (min-width: 560px) { .drawer__foot { grid-template-columns: 1fr 1fr; } }
+/* a phone on its side: the services in two columns, so the board still fits */
+@media (max-height: 480px) and (min-width: 560px) {
+  .drawer__services { display: grid; grid-template-columns: repeat(2, max-content); column-gap: 3rem; }
+  .drawer__services a { min-height: 3rem; font-size: 2.3rem; }
 }
-.drawer__sub a { -webkit-tap-highlight-color: transparent; transition: background-color 0.2s, transform 0.2s var(--ease-out); }
-.drawer__sub a:hover { background: rgb(255 255 255 / 0.1); color: var(--on-ink); }
-.drawer__sub a:active { transform: scale(0.98); }
-.drawer__sub svg { width: 40px; height: 40px; padding: 10px; border-radius: 3px; background: rgb(var(--accent-rgb) / 0.15); color: var(--accent); transition: background-color 0.3s, color 0.3s; }
-.drawer__sub a:is(:hover, :active, [aria-current='page']) svg { background: var(--accent); color: var(--navy); }
-.drawer__sub strong { display: block; font: 700 1rem/1.3 var(--font-ui); }
-.drawer__sub small { display: block; font-size: 0.84rem; line-height: 1.35; color: var(--on-ink-muted); }
-.drawer__sub a[aria-current='page'] strong { color: var(--accent); }
-.drawer__theme {
-  display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 52px; margin-top: 0.25rem; padding: 0.35rem 0.1rem;
-  border: 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); background: transparent;
-  font: inherit; font-weight: 600; color: var(--on-ink); text-align: left; cursor: pointer;
-}
-.drawer__theme svg { width: 20px; height: 20px; flex: none; color: var(--gold); }
-.drawer__theme-label { flex: 1; }
-.drawer__switch { position: relative; flex: none; width: 46px; height: 28px; border-radius: 999px; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55); transition: background-color 0.2s, box-shadow 0.2s; }
-.drawer__switch::after {
-  content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-  background: rgb(255 255 255 / 0.75); transition: transform 0.2s var(--ease-out), background-color 0.2s;
-}
-.drawer__theme[aria-checked='true'] .drawer__switch { background: var(--gold); box-shadow: none; }
-.drawer__theme[aria-checked='true'] .drawer__switch::after { transform: translateX(18px); background: var(--navy); }
-@media (forced-colors: active) { .drawer__switch { border: 1px solid CanvasText; } .drawer__switch::after { background: CanvasText; } }
-.drawer__talk { margin-top: auto; padding-top: 1.5rem; }
-.drawer__btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-.drawer__btns .btn { padding-inline: 0.75rem; }
-.drawer__hours { margin: 0.8rem 0 0; font-size: 0.84rem; color: var(--on-ink-muted); }
 @media (prefers-reduced-motion: no-preference) {
-  .drawer__scrim { opacity: 0; transition: opacity 0.3s linear; }
-  .drawer__panel { transform: translateX(105%); transition: transform 0.45s var(--ease-out); }
-  .drawer__list > li, .drawer__theme, .drawer__talk { opacity: 0; transform: translateX(24px); transition: opacity 0.35s linear, transform 0.5s var(--ease-out); transition-delay: calc(0.18s + var(--i, 6) * 55ms); }
-  .drawer.is-open .drawer__scrim { opacity: 1; }
-  .drawer.is-open .drawer__panel { transform: none; }
-  .drawer.is-open :is(.drawer__list > li, .drawer__theme, .drawer__talk) { opacity: 1; transform: none; }
-  .drawer.is-closing .drawer__panel { transition: transform 0.28s cubic-bezier(0.5, 0, 0.75, 0); }
-  .drawer.is-closing :is(.drawer__list > li, .drawer__theme, .drawer__talk) { opacity: 1; transform: none; transition: none; }
+  .drawer__board { transform: translateY(calc(-100% - 1px)); transition: transform 0.5s var(--ease-out); }
+  .drawer__cross i { transition: transform 0.42s var(--ease-turn) 0.04s; }
+  .drawer__cross i:first-child { transform: translate(0, -7px) rotate(0deg) scaleX(1); }
+  .drawer__cross i:last-child { transform: translate(6.24px, 7px) rotate(0deg) scaleX(0.48); }
+  /* a leaf hinged at its top edge: it falls forward into place */
+  .drawer__services li { perspective: 34rem; }
+  .drawer__services a {
+    transform: rotateX(-86deg); transform-origin: 50% 0; opacity: 0;
+    transition-property: transform, opacity, color;
+    transition-duration: 0.62s, 0.18s, 0.2s;
+    transition-timing-function: cubic-bezier(0.3, 1.32, 0.5, 1), linear, ease;
+    transition-delay: calc(0.2s + var(--i, 0) * 65ms), calc(0.2s + var(--i, 0) * 65ms), 0s;
+  }
+  .drawer__pages { opacity: 0; transition: opacity 0.35s linear 0.62s; }
+  .drawer.is-open .drawer__board { transform: none; }
+  .drawer.is-open .drawer__cross i { transform: translate(0, 0) rotate(45deg) scaleX(1); }
+  .drawer.is-open .drawer__cross i:last-child { transform: translate(0, 0) rotate(-45deg) scaleX(1); }
+  .drawer.is-open .drawer__services a { transform: none; opacity: 1; }
+  .drawer.is-open .drawer__pages { opacity: 1; }
+  /* closing: the board rolls back up as it is, quickly */
+  .drawer.is-closing .drawer__board { transition: transform 0.28s cubic-bezier(0.5, 0, 0.75, 0); }
+  .drawer.is-closing :is(.drawer__services a, .drawer__pages) { opacity: 1; transform: none; transition: none; }
+  .drawer.is-closing .drawer__cross i { transition-duration: 0.26s; transition-delay: 0s; }
 }
 
 /* ---------- Bottom action bar (phones and tablets) ---------- */
