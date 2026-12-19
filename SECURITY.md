@@ -36,6 +36,12 @@ To report a problem: the Contact page, as `/.well-known/security.txt` says.
   0 vulnerabilities on 18 Dec 2026. The workflow has only the permissions Pages needs and does not keep its token.
 
 ## Still to do by hand
+- **GitHub → Settings → Pages: set "Source" to "GitHub Actions"** (most important). It is set to "Deploy from a
+  branch" (seen 18 Dec 2026), so on every push to `main` GitHub also runs its own "pages build and deployment" job,
+  which tries to publish the raw repository with Jekyll. It fails today only by accident (Jekyll cannot read the
+  `.astro` files); if it ever built, the repository's source code, README and docs would replace the website. With
+  "GitHub Actions" chosen, only the real deploy (`.github/workflows/deploy-pages.yml`) runs. Never add a `.nojekyll`
+  file to the repository root while the branch setting is on: it would let that build succeed.
 - **GitHub → Settings → Advanced Security: turn on Dependabot alerts and Dependabot security updates.** Security
   updates are off (checked 18 Dec 2026); the alerts setting could not be read from here.
 - **GitHub → Settings → Pages: check that "Enforce HTTPS" is ticked** for krishconsultancy.org, so `http://`
