@@ -22,6 +22,7 @@ headers on Cloudflare is done here inside the pages, where that is possible.
 | 6 | No Dependabot version updates; Dependabot security updates off in the repository settings | Low | .github/dependabot.yml: weekly pull requests for npm and GitHub Actions (mannpatel.me's settings). The settings switch is left for the owner |
 | 7 | `public/_headers` behind mannpatel.me's: HSTS for this host only; Permissions-Policy without `browsing-topics=()` | Info (GitHub Pages ignores the file) | Same as mannpatel.me: HSTS one year with subdomains (not `preload`), Topics API off |
 | 8 | No security checklist in the repository | Info | SECURITY.md, as on mannpatel.me |
+| 9 | GitHub Pages "Source" is set to "Deploy from a branch", so every push to `main` also starts GitHub's own Jekyll job on the raw repository. It has failed on every push since 12 December, only because Jekyll cannot read the `.astro` files; if it ever built, the repository's source code, README and docs would replace the website | Medium (nothing published today; found after the merge on 18 December) | Left for the owner: Settings > Pages > Source: "GitHub Actions" (a setting this sandbox cannot reach). Never add a `.nojekyll` file while the branch setting is on |
 
 ## Checked and fine
 
@@ -63,6 +64,7 @@ headers on Cloudflare is done here inside the pages, where that is possible.
 
 ## Left for the owner (settings this repository can't change)
 
-See SECURITY.md → "Still to do by hand": Dependabot alerts and security updates, Enforce HTTPS, the email DNS
+See SECURITY.md → "Still to do by hand": the Pages "Source" setting (finding 9), Dependabot alerts and security
+updates, Enforce HTTPS, the email DNS
 records that stop anyone sending mail as the domain, an optional CAA record, and optionally
 Cloudflare Pages for real headers.

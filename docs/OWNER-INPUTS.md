@@ -42,6 +42,7 @@ These describe how the business works, so they need his word before launch:
 - [ ] Confirm the domain (the site uses **krishconsultancy.org**). If it is different, change `site` in `astro.config.mjs` or set the `SITE_URL` environment variable.
 - [ ] Pick a free host. All of these work with the files in `dist/`:
   - **GitHub Pages:** repo Settings > Pages > Source: "GitHub Actions", then run the "Deploy to GitHub Pages" workflow from the Actions tab
+- [ ] **Switch GitHub Pages to "GitHub Actions"** (repo Settings > Pages > Source). On 18 December 2026 it was still "Deploy from a branch": GitHub then also tries to publish the raw repository with Jekyll on every push, which fails today but would replace the website with the source code if it ever built (SECURITY.md)
   - **Cloudflare Pages** or **Netlify:** connect the repo, build command `npm run build`, output folder `dist`
 - [ ] Point the domain's DNS at the host and turn on HTTPS
 - [ ] On GitHub Pages, tick **Enforce HTTPS** (Settings > Pages) once the domain shows there. On Cloudflare Pages or Netlify nothing more is needed: they read `public/_headers`, which adds the security headers GitHub Pages cannot send (no framing by other sites, HSTS, no camera or location access)
