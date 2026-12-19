@@ -16,3 +16,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Stays on v3: from v4 it drops every dot-folder from the upload, so
+      # .well-known/security.txt would no longer be published (the deploy
+      # workflow says the same). Minor and patch updates of v3 still come.
+      - dependency-name: actions/upload-pages-artifact
+        update-types: ["version-update:semver-major"]

@@ -32,10 +32,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # The build only reads the code: the token is not kept in the checkout.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -49,6 +49,10 @@ jobs:
       # guard, and no source maps, notes or settings in what is published.
       # If it finds a problem nothing is published and the site stays as it was.
       - run: npm run check:security
+      # Held on v3 on purpose. From v4 this action leaves out every file and
+      # folder whose name starts with a dot, with no setting to keep them, so
+      # .well-known/security.txt would vanish from the site (tested 19 December
+      # 2026). .github/dependabot.yml tells Dependabot not to propose v4+.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -60,4 +64,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
