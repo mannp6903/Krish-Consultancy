@@ -34,6 +34,9 @@ To report a problem: the Contact page, as `/.well-known/security.txt` says.
   dotfiles published, security.txt in date. Any problem stops the deploy.
 - Dependabot opens weekly pull requests for npm and GitHub Actions updates (.github/dependabot.yml). `npm audit`:
   0 vulnerabilities on 18 Dec 2026. The workflow has only the permissions Pages needs and does not keep its token.
+  Its first round (19 Dec 2026: Astro 7.5.1 and four other packages, checkout v7, setup-node v7, deploy-pages v5)
+  was tested and merged together. `actions/upload-pages-artifact` stays on v3: from v4 it leaves dot-folders out of
+  the upload, which would take `/.well-known/security.txt` off the site, so Dependabot is told not to propose it.
 
 ## Still to do by hand
 - **GitHub → Settings → Pages: set "Source" to "GitHub Actions"** (most important). It is set to "Deploy from a
