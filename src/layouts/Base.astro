@@ -62,6 +62,8 @@ const tone = toneFor(path.slice(url('').length));
 const year = new Date().getFullYear();
 const isHere = (href: string) => (href === '' ? path === url('') : isCurrent(href));
 const inServices = services.some((s) => isCurrent(s.href));
+// The phone menu lists the services on their own, then the other pages.
+const pages = nav.flatMap((item) => ('href' in item ? [item] : []));
 const instagram = `https://www.instagram.com/${site.instagram}/`;
 const office = offices[0];
 
@@ -235,42 +237,44 @@ for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insert
       <li><a href={instagram} rel="noopener" aria-label={`Instagram @${site.instagram}`}><Icon name="instagram" /><span>@{site.instagram}</span></a></li>
     </ul></aside>
 
-    {/* The phone menu: a navy panel from the right. */}
+    {/* The phone menu, a departures board: the header stays where it is, its
+        menu button becomes a cross, and a navy board rolls down from under it.
+        The four services are its big lines; the other pages a quiet row
+        under them; WhatsApp and Call at its foot, as in the phone's own bar.
+        Its head is drawn exactly like the header, so nothing seems to move
+        but the board. */}
     <dialog class="drawer" id="site-menu" aria-label="Menu" aria-modal="true" data-drawer>
-      <div class="drawer__scrim" data-drawer-close aria-hidden="true"></div>
-      <div class="drawer__panel">
+      {/* on tablets the information bar shows above the header: it stays in view, and a tap on it closes the menu */}
+      <div class="drawer__above" data-drawer-close aria-hidden="true"></div>
+      <div class="drawer__sheet">
         <div class="drawer__head">
-          {/* drawn smaller than in the header, from the same image file */}
-          <a class="brand" href={url('')}><BrandLogo height={52} eager /></a>
-          <button class="drawer__close" type="button" data-drawer-close><Icon name="close" /> <span class="drawer__close-text">Close</span></button>
+          <div class="wrap site-header__inner">
+            <a class="brand" href={url('')}><BrandLogo height={52} flags eager /></a>
+            <button class="theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Dark mode" title="Dark mode" data-theme-toggle>
+              <Icon name="moon" class="icon-moon" /><Icon name="sun" class="icon-sun" />
+            </button>
+            <button class="menu-toggle drawer__close" type="button" aria-label="Close menu" data-drawer-close>
+              <span class="drawer__cross" aria-hidden="true"><i></i><i></i></span>
+            </button>
+          </div>
         </div>
-        <nav aria-label="Pages">
-          <ul class="drawer__list">
-            {nav.map((item, i) => 'children' in item ? (
-              <li style={`--i: ${i}`}>
-                <span class="drawer__group">{item.label}</span>
-                <ul class="drawer__sub">
-                  {item.children.map((c) => (
-                    <li data-tone={toneFor(c.href)}><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}><Icon name={c.icon} /><span><strong>{c.title}</strong><small>{c.note}</small></span></a></li>
-                  ))}
-                </ul>
-              </li>
-            ) : (
-              <li style={`--i: ${i}`}><a class="drawer__link" href={url(item.href)} aria-current={isHere(item.href) ? 'page' : undefined}>{item.label}</a></li>
-            ))}
-          </ul>
-        </nav>
-        <button class="drawer__theme" type="button" role="switch" aria-checked="false" data-theme-toggle>
-          <Icon name="moon" class="icon-moon" /><Icon name="sun" class="icon-sun" />
-          <span class="drawer__theme-label">Dark mode</span>
-          <span class="drawer__switch" aria-hidden="true"></span>
-        </button>
-        <div class="drawer__talk">
-          <div class="drawer__btns">
-            <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span class="btn__label">{site.waLabel}</span></a>
+        <div class="drawer__board">
+          <nav class="wrap drawer__nav" aria-label="Pages">
+            <ul class="drawer__services">
+              {services.map((c, i) => (
+                <li style={`--i: ${i}`}><a href={url(c.href)} aria-current={isCurrent(c.href) ? 'page' : undefined}>{c.label}</a></li>
+              ))}
+            </ul>
+            <ul class="drawer__pages">
+              {pages.map((item) => (
+                <li><a href={url(item.href)} aria-current={isHere(item.href) ? 'page' : undefined}>{item.label}</a></li>
+              ))}
+            </ul>
+          </nav>
+          <div class="wrap drawer__foot">
+            <a class="btn btn--wa" href={waLink(site.whatsappDigits, waMessage)} rel="noopener"><Icon name="chat" /> <span class="btn__label">{waShort}{waTail && <span class="action-bar__tail">{waTail}</span>}</span></a>
             <a class="btn btn--light" href={telLink(site.phoneDigits)}><Icon name="phone" /> <span class="btn__label">Call</span></a>
           </div>
-          <p class="drawer__hours">{site.openingNote}<br />{office.city}, {office.country}, for travellers worldwide</p>
         </div>
       </div>
     </dialog>
@@ -560,11 +564,13 @@ for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insert
         drop.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hovered = false; set(false); } });
       });
 
-      // The menu behaves as a modal dialog: focus stays inside, Escape, the
-      // back gesture (where the browser offers it) or a tap outside closes
-      // it, and focus goes back to Menu. It is opened with show() rather than
+      // The menu behaves as a modal dialog: focus stays inside, the cross,
+      // Escape or the back gesture (where the browser offers it) closes it,
+      // and focus goes back to Menu. It is opened with show() rather than
       // showModal(): making the rest of the page inert restyles all of it,
-      // which stalled slow phones; the panel covers the page instead.
+      // which stalled slow phones; the board covers the page instead. Its
+      // head is drawn over the header, at the header's height and in its
+      // scrolled-down size when the header is in it.
       if (toggle && drawer) {
         let timer = 0;
         const sky = document.querySelector<HTMLElement>('[data-sky]');
@@ -584,6 +590,9 @@ for (const code of [themeScript, passScript, speculationJson]) Astro.csp?.insert
           if (drawer.open) return;
           window.clearTimeout(timer);
           drawer.classList.remove('is-closing');
+          // where the header is: below the information bar on tablets, at the top on phones
+          drawer.style.setProperty('--menu-top', `${Math.max(0, Math.round(header?.getBoundingClientRect().top ?? 0))}px`);
+          drawer.classList.toggle('is-stuck', !!header?.classList.contains('is-stuck'));
           drawer.show();
           root.classList.add('has-drawer');
           sky?.classList.add('is-covered');
