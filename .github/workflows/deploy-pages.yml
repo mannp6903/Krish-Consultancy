@@ -49,7 +49,7 @@ jobs:
       # guard, and no source maps, notes or settings in what is published.
       # If it finds a problem nothing is published and the site stays as it was.
       - run: npm run check:security
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
   deploy:
